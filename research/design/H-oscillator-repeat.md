@@ -1,0 +1,5 @@
+# H4g · Repeat one discrepant numerical comparison
+
+20 Dec 2026 about 21:56 UTC. [Initial paired check](../../results/parts/oscillator.csv) against the finest frozen grid. Clock 7, single visit with four times as many parts as cube root of K, has a capped-mean discrepancy of +2.24 simulation SE and survival at time one +2.55 SE. Both come from the same 16,384 pairs. A few batches of this corresponding microscopic arm have been saved, with a cursory look at raw mean dates in three batches. This follow-up concerns the **two methods for the limiting process**, independently of the finite-K discrepancy.
+
+Use the same cost, cap and observables with a fresh 262,144 oscillator pairs, fine resolution 1024 steps per unit and half that for coarse. Seed 71735277003. Increase the angular space and time resolutions to (3072,1280) and (6144,2560), keeping the original (1536,640) for comparison. The mean up to 32 and survival after one are the flagged checks. Retain all seven measures and all new paths. Report the signs, pointwise uncertainties and the motion with grid resolution. Do not switch forecast tables for the original finite-K test.
