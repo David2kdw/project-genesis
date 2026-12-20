@@ -21,3 +21,7 @@ Frozen before the multi-query search, 20 December 2026 UTC. This is a bounded, s
 ## Known limitations
 
 One researcher, English-language search terms, changing index and metadata, shallow relevance ranks, duplicate versions, legal access and disciplinary vocabulary all bias this map. A small rank window is meant to make every screening decision inspectable within one research cycle. A missing topic or opposing view is not evidence of absence. Deliberate additions reduce some gaps and introduce additional judgment. A broader multilingual, multi-index review with independent screeners would be needed to estimate coverage.
+
+### Amendment 1 · 06:09 UTC, before any ranked batch was obtained
+
+OpenAlex replied HTTP 429 to the first formal request. No formal records were returned. The cause of the limit is unknown. Discontinue that service for this search. Use Crossref REST `/works` with `query.title` set to the **same** literal strings, `rows=12`, `filter=until-pub-date:2026-12-19`, default relevance. Merge by normalized DOI. This restricts the sample to DOI-registered records and searches titles rather than abstract or full text. The change may miss differently worded work, notably preprints, field-specific terms and books. Deliberate supplements will be distinguished. Preserve every title including any not in English. Public-pool requests are serial with at least 1.3 s between completions and subsequent requests. Stop on rate limits.
