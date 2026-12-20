@@ -158,3 +158,159 @@ class Settled:
             raise ValueError("cannot guarantee payment for the mean action")
         y,z=min(self.cap,x*self.ratio),x/self.ratio**self.k
         return 1+self.p*self.value(y)+(1-self.p)*self.value(z)
+
+    @property
+    def fraction(self):
+        """Upper endpoint probability at the only randomized state."""
+        if self.n<0:
+            raise ValueError("inactive initial stock")
+        if not self.n:
+            return (self.lam*self.cap-2)/(self.cap-1)
+        upper=self.level(self.n-self.k)
+        lower=self.level(self.n-self.k-1)
+        return ((self.lam-1)*self.cap-lower)/(upper-lower)
+
+    @property
+    def bridge(self):
+        """Sufficient for a deterministic optimum from every contact stock."""
+        return self.n>self.k and self.level(self.k+1)-self.level(self.k)>=self.contact-1
+
+    def deterministic(self,x):
+        """Optimal deterministic move to contact or termination, where available.
+
+        Raises ValueError if the local optimal allocation needs another target.
+        Feasibility at one x does not imply a deterministic optimal continuation.
+        """
+        x=Q(x)
+        if self.n<0 or not self.contact<=x<=self.cap:
+            raise ValueError("this routine requires a contact stock")
+        y,z=self.allocation(x)
+        if z!=1 and z<self.contact:
+            j=bisect_left(self._l,(x-1)*self._d)
+            if j==self.k and self.lam*x-self.level(j)>=self.contact:
+                y,z=self.lam*x-self.contact,self.contact
+            else:
+                raise ValueError("cannot reach contact in this marginal segment")
+        if y!=1 and y<self.contact:
+            raise ValueError("cannot reach contact in this marginal segment")
+        return y,z
+
+    @property
+    def cutoff(self):
+        """A high-stock viability certificate, or None if this test is inconclusive."""
+        def width(i):
+            return self._l[i]-(self._l[i-1] if i else 0)
+        length=0
+        for j in range(self.k,self.n):
+            length=length+1 if width(j+1)>=width(j-self.k) else 0
+            if length==self.k:
+                return j-self.k+1
+        return None
+
+    def safe_move(self,x):
+        """Deterministic optimum on the certified set, including the full stock."""
+        x=Q(x)
+        cutoff=self.cutoff
+        if cutoff is None:
+            raise ValueError("no certified high-stock set")
+        if not self.start<=x<=self.cap:
+            raise ValueError("need an active stock")
+        j=bisect_left(self._l,(x-1)*self._d)
+        if x==self.level(j) and j<self.n:
+            return self.level(j+1),self.level(j-self.k)
+        if j<cutoff:
+            raise ValueError("stock is outside the certified set")
+        if j-self.k>=cutoff:
+            return self.allocation(x)
+        total=self.lam*x
+        lo=self.level(j-self.k-1)
+        if total-lo>self.level(j+1):
+            lo=self.level(j-self.k)
+        return total-lo,lo
+
+    def safe_grid(self,x):
+        """Exact, finite grid policy, using lam.denominator equal auxiliary states.
+
+        May have an enormous number of grid points. This returns the laws from
+        one grid point without enumerating the full grid.
+        """
+        x=Q(x)
+        if (x*self._d).denominator!=1:
+            raise ValueError("start on the exact common-denominator grid")
+        outcomes=[]
+        for y in self.safe_move(x):
+            idx=y*self._d
+            j=idx.numerator//idx.denominator
+            f=idx-j
+            outcomes.append(tuple((p,r) for p,r in ((1-f,Q(j,self._d)),(f,Q(j+1,self._d)))
+                                  if p))
+        return tuple(outcomes)
+
+    def first_deterministic(self):
+        """Best from full with deterministic first quench, free kernels later."""
+        if self.n<0:
+            return Q(0)
+        if self.n>self.k:
+            # Both targets include a point of contact.
+            return self.mean
+        # n=0 or n=k. On all live intervals D is affine between its kinks.
+        total=self.lam*self.cap
+        points={Q(1),self.start,self.contact,self.cap}
+        points.update(self.level(j) for j in range(self.n))
+        candidates=points|{total-x for x in points}
+        return 1+max(self.p*self.value(y)+(1-self.p)*self.value(total-y)
+                     for y in candidates if 1<=y<=self.cap and 1<=total-y<=self.cap)
+
+    def menu_bound(self,size):
+        m=integer(size,"number of equal auxiliary states")
+        return 1/((1+Q(1,m))*(1+self.p/((1-self.p)*m)))
+
+
+class TopChain:
+    """Exact binary index-chain calculation independent of the stock recursion.
+
+    Interior +1 or -k. At a positive top n, a minus sends the chain to n-k
+    with probability f or n-k-1 otherwise. At n=0 only plus followed by the
+    lottery's upper branch continues. No states below 0 are active.
+    """
+
+    def __init__(self,n,p,loss):
+        self.n=integer(n,"top index",0)
+        self.k=integer(loss,"loss")
+        self.p=Q(p)
+        if not 0<self.p<1:
+            raise ValueError("need two possible innovations")
+        if not self.n:
+            return
+        a,b=self.p.as_integer_ratio()
+        q=b-a
+        stride=q*a**self.k if self.n>self.k else 0
+        # E_j = (d_j E_0 - c_j) / a^j before applying the top boundary.
+        d,c=[1],[0]
+        power=1
+        for j in range(self.n):
+            t=j-self.k
+            d.append(b*d[j]-(stride*d[t] if t>=0 else 0))
+            c.append(b*(c[j]+power)-(stride*c[t] if t>=0 else 0))
+            power*=a
+        self.d,self.c,self.power=d[-1],c[-1],power
+        self.rows=[]
+        for j in (self.n-self.k-1,self.n-self.k):
+            z=a**(self.n-j) if j>=0 else 0
+            self.rows.append((self.d-(z*d[j] if j>=0 else 0),
+                              self.c-(z*c[j] if j>=0 else 0)))
+        self.b,self.q=b,q
+
+    def mean(self,f):
+        f=Q(f)
+        if not 0<=f<=1:
+            raise ValueError("invalid conditional lottery")
+        if not self.n:
+            return 1/(1-self.p*f)
+        u,v=f.as_integer_ratio()
+        (dl,cl),(du,cu)=self.rows
+        d=(v-u)*dl+u*du
+        c=(v-u)*cl+u*cu
+        # (1-p) times the difference between top and lottery mean is one.
+        return Q(self.d*(self.q*c+v*self.b*self.power)-self.c*self.q*d,
+                 self.power*self.q*d)
