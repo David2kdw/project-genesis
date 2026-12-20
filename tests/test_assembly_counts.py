@@ -53,6 +53,15 @@ class LabelCountsTest(unittest.TestCase):
                 self.assertAlmostEqual(gain,rule.reset*(rule.high[1+tag]-rule.base),delta=.005)
                 self.assertEqual(a["one_offset"].mean(),1.-tag)
 
+    def test_origin_moments(self):
+        z = as_dict(simulate(np.random.default_rng(68),Scheme(),128,1,0,
+                    initial=[[0,1,0,6],[0,0,0,3],[1,1,0,4],[0,0,0,7],[-1,0,0,8]]))
+        self.assertEqual(z["origins"][0,0],4)
+        for x,power in [("square",2),("fourth",4)]:
+            good = sum(n**power for n in (3,4,7))
+            self.assertEqual(z["common_"+x][0,0],good)
+            self.assertEqual(z["all_"+x][0,0],good+6**power)
+
     def test_stopping(self):
         rng = np.random.default_rng(65)
         for service in ("matching","collision"):
@@ -74,6 +83,10 @@ class LabelCountsTest(unittest.TestCase):
                 sum(a["mass_"+key] for key in ("reader","writer","simultaneous"))))
             self.assertTrue(np.all(a["occupied"]<=np.minimum(512,a["viable"])))
             self.assertTrue(np.all(a["largest"]**2<=a["complete"]**2))
+            for key,power in (("square",2),("fourth",4)):
+                self.assertTrue(np.all(a["common_"+key]<=a["all_"+key]))
+                self.assertTrue(np.all(a["all_"+key]<=n**power))
+                self.assertTrue(np.all(a["all_"+key]>=a["largest"]**power))
             self.assertTrue(np.all(a["cross"]>=a["compatible"]))
             self.assertTrue(np.all(a["matched_j"]<=a["valid_j"]))
 
