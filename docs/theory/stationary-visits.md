@@ -35,7 +35,9 @@ Take the greatest convex minorant C of the supplied points **0 through B, with n
  R_a\asymp A/B,\quad R_s\asymp R_f\asymp D_c^2,\qquad
  D_c^2\le C'\log(2B) A/B                                           \tag{2}
 \]
-with universal constants. The unrestricted temporal experiment of [I4b](visit-budget.md) with full adaptation has risk of order \(D_c^2\) too. The two differently terminated hull formulas are thus equivalent in order. They need not be identical.
+with universal constants. The unrestricted temporal experiment of [I4b](visit-budget.md) with full adaptation has risk of order \(D_c^2\) too. In fact the two differently terminated hull formulas give **identical** D and identical first-hit allocations, even though C itself can change.
+
+To see this, append the drop \(C_B\) to the nonincreasing slopes d, and pool violating drops from the right. The result gives the greatest convex minorant after appending a zero. Every convex minorant of the extended H is bounded by C on the original dates, so one can start from C. Only a final segment changes. Its new drop is at most \(1/(B+1)\) since it is the smallest of B+1 drops summing to one. Each original drop merged into that segment was below the final average, by the backward pooling rule. All those original drops are consequently strictly below \(1/B\). They contributed their mass linearly in D and still do, together with the last mass. Neither the cutoff nor any retained weight changes.
 
 **Upper estimates.** We have \(h_j\le C_j\) by (1). Hence \(M^2\le2BA\), \(0\le\pi-EZ\le C_M\), and \(E Z^2\le2A\), exactly as in I4c. The fixed n with budget cutoff and constant fallback there proves the bound for \(R_a\). This plan can use M *additional* visits, including a potential \((M+1)\)st visit in one field. The comparison plan before budget truncation uses the infinite sequence, while the actual field visits never exceed B in total. The last additional visit at the cap need not be made since the credit will be M regardless.
 
