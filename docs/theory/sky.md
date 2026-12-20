@@ -1,0 +1,35 @@
+# C4a–b · What a local catalogue can test
+
+These results concern a **finite** set of geometric locations. Where could a relay get in a static Euclidean geometry, with a fixed upper bound r on a single hop? They specify an opportunity graph. A physical process generally uses a subset of it. An unobserved exterior path or a moving target can also violate the static bound.
+
+## Two scales of proximity
+
+Join locations of separation ≤r, including coincident pairs. If connected component masses are \(s_i\), let \(n=\sum_i s_i\). A uniformly chosen vertex can reach a fraction \(s_i/n\) of the points when it belongs to component i, including itself. The resulting accessibility is \(\sum_i(s_i/n)^2\), also the chance two independent uniform vertices share a component. With distinct draws the corresponding probability is \(\sum_i s_i(s_i-1)/[n(n-1)]\). The largest component fraction is \(\max_i s_i/n\). Neither quantity is the typical distance to a nearest neighbor. Define \(r_f\) as the minimum r for which some component has at least \(\lceil f n\rceil\) points. We write r50 and r90 in software for f=.5 and .9. These are finite statistics. There is no claim of a phase transition, or of an infinite volume percolation threshold.
+
+At each radius, cutting a minimum spanning tree at that length gives the same components as building the graph with that cutoff. Otherwise a forest cut would separate a pair connected by an available edge and replacing the heavier tree edge on their path would reduce tree weight. The argument applies to each connected component of a sparse candidate graph. The [implementation](../../genesis/connectivity.py) uses a growing neighbor search, certifying that r90 and every requested radius have been covered, and a sparse minimum spanning forest. It processes all ties before reporting a fixed-radius value. Updating squared masses after merging a,b costs one addition of \(2ab\). A transitive-closure oracle on synthetic scenes checks the resulting thresholds and fractions. In code exact coincidence uses a tiny positive weight solely in the sparse solver and is restored at the sweep. The particle simulation excludes zero-length trips. These conventions differ for coincident locations.
+
+## Giving a chance explanation a test
+
+1. **Angular null.** Conditional on all distances from the Sun and the chosen sample, assign each direction independently from the uniform sphere. Spherical volume draws additionally replace distances by \(R\,U^{1/3}\) with U independent uniform on [0,1]. Both controls exactly preserve n. Neither is fitted to star positions. Under angular exchangeability of the *observed catalogue and replicates under this law*, the upper rank diagnostic \((1+\#\{X_i\ge X_{obs}\})/(m+1)\) is exact at attainable levels without ties and conservative otherwise. Conditioning on individual distances preserves a radial selection profile. Angular incompleteness, multiple systems, clustered formation or measurement errors may all break the null. A rejection is not an identification of the mechanism.
+2. **Rigid groups.** Partition the catalogue by links at a short radius b. Condition on the labeled partition and each group's full configuration relative to the Sun up to a proper rotation, including chirality if any. Under independent isotropic directions at the specified radii the product measure is invariant under separate rotations of fixed labeled subsets. Conditional on each subset's orbit under rotations, the invariant law on that orbit is its Haar push-forward, independent over the subsets. This also holds for singletons and collinear configurations, with their nonunique stabilizers. The remaining partition event is exactly that no different groups acquire links ≤b, since all internal edges are unchanged. Rejecting entire independent proposals until this event preserves the requested conditional law. This proof can be applied separately at each possible labeled partition, using the fixed subsets for that partition. It does not assume group membership was given independently of position. It requires positive acceptance probability, which holds away from intergroup ties for a finite sample by continuity. A normalized isotropic normal vector in four dimensions gives a uniform unit quaternion, hence a Haar rotation. [Code and validation](../../tests/test_grouping.py) include a soluble two-singleton problem. Its squared chord distance on a unit sphere is uniform from zero to four, or uniform from two to four given separation exceeding \(\sqrt 2\).
+
+Conditioning on very close neighbors can make a related statistic almost deterministic by construction. With grouping chosen to suit these data, rank values beyond the primary angular test are descriptive. Neither the simulation ranges nor the rank values quantify uncertainty about unobserved celestial objects or life.
+
+## Bounds without treating a multiple as one vertex
+
+Let the groups formed at b have sizes \(m_g\), centroids \(c_g\), maximum radii \(a_g\) and mean squared distances \(v_g\) to the centroid. At any r≥b every group is internally connected. Its link to h opens exactly at the least intergroup point distance \(d^{*}_{gh}\). For \(d=\|c_g-c_h\|\),
+\[
+ L_{gh}=(d-a_g-a_h)_+ \le d^{*}_{gh}
+ \le U_{gh}=\sqrt{d^2+v_g+v_h}.
+\]
+The lower bound follows by the triangle inequality. For the upper bound, square the distances and average over all pairs in the two groups. The cross terms vanish because both displacement averages are zero. The smallest squared distance cannot exceed the mean. This bound is frequently much tighter than \(d+a_g+a_h\).
+
+Let \(r_f(A,m)\) be the threshold on the group graph using link lengths A and *summing the original masses*. For the ungrouped threshold \(r_f\) we have
+\[
+ r_f(L,m)\ \le r_f \le\ \max\{b,r_f(U,m)\}.
+\]
+On the left, contraction with all internal links treated as immediately available and with smaller external distances can only facilitate connectivity at every r. On the right, at the proposed radius internal connectivity is guaranteed and every included upper-bound link can be traversed. The weighted centroid threshold \(r_f(d,m)\) lies within the envelope too. It need not be exact. A sparse search extending to \(r+2\max a_g\) in centroid distance includes all pairs whose lower bound may affect any answer at or below r. We use the upper answer itself to certify a large enough search radius. [Implementation](../../genesis/grouping.py).
+
+Example on a line with points \(0,.1,1,1.1,10,10.1\) and b=.12. The centroid threshold at half mass is 1, while the true threshold is .9. Unweighted centroids can be arbitrarily worse. Place one point at each of 0, 1 and 2 and three coincident points at each of M and 4M for M>3. Use b=.1. Among five centroids, half by *count* can be connected by r=1. Reaching five of the nine original points requires r=M−2. We can perturb duplicates slightly without bounding this ratio. This is a change of estimand, even with exact coordinates.
+
+[Evidence and acquisition](../../literature/notes/sky.md) · [results](../../results/sky/README.md)

@@ -28,6 +28,7 @@ The shallow search missed even known anchors in E1, E3 and G3. Deliberate additi
 - [Stochastic persistence](notes/extinction.md)
 - [Space and observation](notes/light.md)
 - [Alternating service and transport](notes/transport.md)
+- [Catalogue geometry and version history](notes/sky.md)
 - [Versions of documents used for closer reading](versions.tsv)
 
 Where available, versions are linked to an arXiv record or PMCID and hashed as read. Downloading a document does not qualify it as read. “Full main text” excludes separate supplements and bibliography checks unless specified. “Sections” means only the named portions, often via machine-extracted text. “Abstract” never supports unreported parameter values, critical appraisal of the methods or a claim that a result has replicated. “Indirect” is an attributed lead through a named intermediary. A title alone supports no scientific result.

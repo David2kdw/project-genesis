@@ -1,0 +1,16 @@
+utc	local_stage	url	status	file_sha256
+2026-12-20T08:53:50.235877+00:00	gcns-readme	https://cdsarc.cds.unistra.fr/ftp/J/A+A/649/A6/ReadMe	HTTP Error 404: Not Found	NA
+2026-12-20T08:53:51.231038+00:00	gcns-preview.tsv	https://vizier.cds.unistra.fr/viz-bin/asu-tsv?-source=J%2FA%2BA%2F649%2FA6&-out.max=1	HTTP Error 404: Not Found	NA
+2026-12-20T08:57:02.539860+00:00	cns-readme	https://cdsarc.cds.unistra.fr/ftp/J/A+A/670/A19/ReadMe	HTTP Error 404: Not Found	NA
+2026-12-20T08:57:03.627812+00:00	cns.tsv	https://vizier.cds.unistra.fr/viz-bin/asu-tsv?-source=J/A%2bA/670/A19&-out.max=1	HTTP Error 404: Not Found	NA
+2026-12-20T08:57:15.415361+00:00	cns.html	https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/670/A19	HTTP Error 404: Not Found	NA
+2026-12-20T08:57:19.180391+00:00	cds.html	https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/670/A19	ok	58c2a803f18a48173d9cafa6a0a03af1a0081e18f9a44b721274af9182bba47c
+2026-12-20T08:57:45.636712+00:00	cns-meta.json	https://vizier.idia.ac.za/viz-bin/cat2?q=_id:J_A%2BA_670_A19&size=1	ok	22362944feb66001c3cc004d7118c47ce4a8b8130a686542d1e6abd163694528
+2026-12-20T08:58:14.974467+00:00	cns5-query.tsv	https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FA%2BA%2F670%2FA19%2Fcns5&-out.max=6000&-out=CNS5%2CNComp%2CP%3F%2CRAdeg%2CDEdeg%2CEpoch%2Cplx%2Ce_plx%2CpmRA%2CpmDE%2CRV	ok	78920cd0d543bf3fa494ed85ea42e39941564fd388b332ce9d109906fda5bbb5
+2026-12-20T08:58:31.788934+00:00	all-columns.tsv	https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FA%2BA%2F670%2FA19%2Fcns5&-out.max=1&-out.all=1	ok	de51d7f26b7d4d2b3f46c1d0080ca84c0baedc4d820f419080a6340c4f0f5c88
+2026-12-20T08:58:42.311072+00:00	license.html	https://cds.unistra.fr/vizier-org/licences_vizier.html	HTTP Error 404: Not Found	NA
+2026-12-20T08:58:52.897609+00:00	cns5.tsv	https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FA%2BA%2F670%2FA19%2Fcns5&-out.max=6000&-out=CNS5%2CNComp%2CP%3F%2CRAJ2000%2CDEJ2000%2CEpoch%2Cplx%2Ce_plx%2CpmRA%2CpmDE%2CRV	ok	6281bfb0429bbcbcd80a26a5e56bd0182640b12da2f9dc312898df2e78731db4
+2026-12-20T09:01:06.767290+00:00	cns-readme.html	https://vizier.idia.ac.za/viz-bin/ReadMe/J/A+A/670/A19?format=html&tex=true	HTTP Error 404: Not Found	NA
+2026-12-20T09:01:07.914894+00:00	license-v.html	https://vizier.cds.unistra.fr/vizier-org/licences_vizier.html	HTTP Error 404: Not Found	NA
+2026-12-20T09:02:04.461959+00:00	index.html	https://vizier.idia.ac.za/viz-bin/VizieR?-source=J%2FA%2BA%2F670%2FA19	ok	f974ee5188db49dbf4f6a66515b968378d571eec7c48b272776b7baa4a3527f3
+2026-12-20T09:02:05.843141+00:00	cns5-alt-readme	https://cdsarc.cds.unistra.fr/ftp/cats/J/A+A/670/A19/ReadMe	HTTP Error 404: Not Found	NA

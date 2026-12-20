@@ -16,14 +16,20 @@ def _points(points) -> np.ndarray:
     return p
 
 
-def grouped(points, link: float) -> np.ndarray:
-    """One equal-weight centroid per connected group under proximity linking."""
+def groups(points, link: float):
+    """Return count and partition by proximity links without self loops."""
     p = _points(points)
     if not np.isfinite(link) or link < 0:
         raise ValueError("need a finite nonnegative linking length")
     edges = cKDTree(p).query_pairs(link, output_type="ndarray")
     graph = coo_matrix((np.ones(len(edges)), edges.T), shape=(len(p), len(p)))
-    n, labels = connected_components(graph, directed=False)
+    return connected_components(graph, directed=False)
+
+
+def grouped(points, link: float) -> np.ndarray:
+    """One equal-weight centroid per connected group under proximity linking."""
+    p = _points(points)
+    n, labels = groups(p,link)
     totals = np.zeros((n, 3))
     np.add.at(totals, labels, p)
     return totals / np.bincount(labels)[:, None]
@@ -40,11 +46,12 @@ class Connectivity:
     accessible: np.ndarray
 
 
-def _sweep(n, forest, radii):
+def _sweep(n, forest, radii, weights=None):
     """Kruskal sweep. For any cut radius, the forest keeps the same components."""
     parent = list(range(n))
-    counts = [1]*n
-    size, squares = [1], [n]
+    counts = [1]*n if weights is None else list(map(int,weights))
+    total = sum(counts)
+    size, squares = [max(counts)], [sum(w*w for w in counts)]
 
     def root(x):
         while parent[x] != x:
@@ -65,13 +72,13 @@ def _sweep(n, forest, radii):
         squares.append(squares[-1] + 2*counts[a]*counts[b])
         counts[a] += counts[b]
         size.append(max(size[-1], counts[a]))
-    if size[-1]*10 < 9*n:
+    if size[-1]*10 < 9*total:
         return None
     sizes = np.asarray(size)
-    thresholds = np.searchsorted(sizes, [(n+1)//2, (9*n+9)//10])
+    thresholds = np.searchsorted(sizes, [(total+1)//2, (9*total+9)//10])
     critical = np.r_[0., d][thresholds]
     pos = np.searchsorted(d, radii, side="right")
-    return critical, sizes[pos]/n, np.asarray(squares)[pos]/(n*n)
+    return critical, sizes[pos]/total, np.asarray(squares)[pos]/(total*total)
 
 
 def connectivity(points, radii, *, max_edges=4_000_000) -> Connectivity:
