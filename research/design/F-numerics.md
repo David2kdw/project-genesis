@@ -1,0 +1,10 @@
+# F5c numerical check · The high-exchange coefficient
+
+20 Dec 2026 16:11 UTC. After deriving [the expression](../../docs/theory/exchange.md) I ran a pilot with 512 paths per exchange value using NumPy default_rng(123) restarted separately for the common launch with exchange 0, .25, 1, 4, 16, 64. Maximum step was min(.04,.12/max(.1,exchange)), relative increment .04, scaled entrance cut .00025. Observations at 1,2,5,10,15,20,30,40,60. The estimated excess weighted by exchange at values 1 through 64 was 1.806, 1.861, 1.870, 1.874, close to the predicted limit 1.881397. Exclude these paths from the archive estimates.
+
+Test on fresh independent streams for common and fair launches using [this schedule](../../configs/exchange.json). The extra late/early rows use only the subset. At zero exchange the common launch should recover the ordinary scalar timing. The fair SDE at zero is a boundary diagnostic outside the positive joint theorem. For each path compare the following estimates.
+
+- Integrate directly to loss of both types. Keep means for the two grid returns bracketing absorption of the **split chain** and a conditional within-step time based solely on the final noise step.
+- Measure excess lifetime from the occupation identity (2), multiplied by exchange to test the \(1/\eta\) correction. Report the direct and identity means and Monte Carlo standard errors. Form a paired difference and its standard error, since the same noise drives both.
+- Include three resolutions. For a row [d,e,g,u,n], cap the time step by min(d,e/exchange) with an infinite second cap at exchange zero. Also impose step at most g times the current time. Start the two singular laws at u/max(1,exchange). Use n independent paths. Evaluate sensitivity to u alone at three exchange values. Keep per-block sufficient totals and stream names for independent replication.
+- The theory controls the infinite-exchange limit. It supplies no test that the estimate at any particular exchange must be within a given confidence interval of the limit. A visible trend with grid size warrants refinement or an explicit unresolved error.
