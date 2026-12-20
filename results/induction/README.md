@@ -24,7 +24,7 @@ The [forecasts](predictions.csv) and [settings](../../configs/induction.json) we
 |Stabilizing|Late|.02198|.11126|.000908 ± .000043|
 |Stabilizing|Mean only|.00339|.01060|−.00000214 ± .00000076|
 
-The finite forecast was closer to the measured accuracy in 174/192 comparisons against late and 122/192 against mean-only. The latter lost on average squared error for stabilizing contrasts. In that subset the absolute difference between the two corrected methods was small. The mean absolute error of the **alternative score mean** changed from 1.008 to .900 for growing contrasts and from .111 to .011 for stabilizing contrasts. Even the new mean can be badly off.
+The finite forecast was closer to the measured accuracy in 174/192 comparisons against late and 122/192 against mean-only. For stabilizing contrasts the mean-only variant had a smaller average squared error than the finite distributional calculation. In that subset the absolute difference between the two corrected methods was small. The mean absolute error of the **alternative score mean** changed from 1.008 to .900 for growing contrasts and from .111 to .011 for stabilizing contrasts. Even the new mean can be badly off.
 
 * The worst error in the original accuracy was .1266 for eight labels, K = 384, T = 22, growing with viable totals observed. The three relevant numbers were .7970 original, .6689 corrected and .6704 observed.
 * The worst corrected accuracy error was .0605 for three labels, K = 384, T = 114, growing with seated totals only. The corrected prediction was .8955 against .8350. Only 2,999 of 8,192 histories on the alternative retained all labels. The estimated score variance was 3.75 against 78.30 predicted.
