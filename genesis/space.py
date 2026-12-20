@@ -16,7 +16,7 @@ import numpy as np
 from .chain import positive
 from .finite import integer
 from .geometry import Disk, Navigation, Sites
-from .profiles import Profile, bank, contains, width
+from .profiles import Profile, bank, contains
 from .randomness import stream
 
 
@@ -170,7 +170,7 @@ class History:
 
 def _departures(profile: Profile, rate: float, rng, start: float, horizon: float):
     """Poisson points along possibly disjoint launch windows, in age order."""
-    total = width(profile.launch)
+    total = profile.mass
     if not rate or not total:
         return
     n = rng.poisson(rate*total)
@@ -179,10 +179,11 @@ def _departures(profile: Profile, rate: float, rng, start: float, horizon: float
     draws = np.sort(total*rng.random(n))
     j = 0
     offset = 0.
-    for lo,hi in profile.launch:
-        bound = offset + (hi-lo)
+    for index,(lo,hi) in enumerate(profile.launch):
+        weight = profile.weights[index] if profile.weights else 1.
+        bound = offset + (hi-lo)*weight
         while j<n and draws[j]<bound:
-            when = start+(lo+(float(draws[j])-offset))
+            when = start+(lo+(float(draws[j])-offset)/weight)
             if when>horizon:
                 return
             if not start+lo<=when<start+hi:

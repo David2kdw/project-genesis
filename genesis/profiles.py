@@ -36,11 +36,23 @@ class Profile:
     launch: Windows
     emit: Windows
     capped: bool=False
+    weights: tuple[float,...]=()
+
+    @property
+    def mass(self):
+        if not self.weights:
+            return width(self.launch)
+        return fsum(w*(b-a) for (a,b),w in zip(self.launch,self.weights))
 
     def __post_init__(self):
         positive(self.duration)
         if not isinstance(self.capped,bool):
             raise ValueError("capped must be a boolean")
+        if self.weights:
+            if len(self.weights)!=len(self.launch):
+                raise ValueError("one intensity weight required per launch interval")
+            for w in self.weights:
+                positive(w)
         for windows in (self.launch,self.emit):
             last = 0.
             for start,stop in windows:
@@ -56,11 +68,13 @@ class Profile:
         for key in ("launch","emit"):
             value = info.get(key,[(0.,info["duration"])])
             info[key] = tuple(tuple(pair) for pair in value)
+        if "weights" in info:
+            info["weights"] = tuple(info["weights"])
         return cls(**info)
 
 
 def bridge(data, step_years: float, window: int, thresholds: dict,
-           launch: str, emit: str) -> tuple[Profile,...]:
+           launch: str, emit: str, capacity: int | None=None) -> tuple[Profile,...]:
     """One-way coupling. End-of-step scores can affect only subsequent ages."""
     from .measure import classify,windows
     dt = positive(step_years)
@@ -81,10 +95,25 @@ def bridge(data, step_years: float, window: int, thresholds: dict,
         ready[1:] = eligible[label][:-1] & active[1:]
         return ready
 
-    send = gate(launch)
+    send = gate("all" if launch=="load" else launch)
     visible = gate(emit)
-    return tuple(Profile(float(n)*dt,ranges(send[:,j],dt),ranges(visible[:,j],dt),
-                         bool(data["next_n"][-1,j]>0)) for j,n in enumerate(active.sum(axis=0)))
+    output = []
+    if launch=="load":
+        integer(capacity,"capacity")
+        if np.any(data["n"]>capacity):
+            raise ValueError("entry population exceeds capacity")
+    for j,n in enumerate(active.sum(axis=0)):
+        weights = ()
+        if launch=="load":
+            counts = data["n"][:n,j]
+            cuts = [0,*(np.flatnonzero(np.diff(counts))+1).tolist(),int(n)]
+            windows_out = tuple((a*dt,b*dt) for a,b in zip(cuts,cuts[1:]))
+            weights = tuple(float(x)/capacity for x in counts[cuts[:-1]])
+        else:
+            windows_out = ranges(send[:,j],dt)
+        output.append(Profile(float(n)*dt,windows_out,ranges(visible[:,j],dt),
+                              bool(data["next_n"][-1,j]>0),weights))
+    return tuple(output)
 
 
 def from_cohorts(habitat, steps, step_years, count, seed, window, thresholds,
@@ -103,7 +132,7 @@ def from_cohorts(habitat, steps, step_years, count, seed, window, thresholds,
         row = sim.step().values
         for key,a in data.items():
             a[t] = row[key]
-    return bridge(data,step_years,window,thresholds,launch,emit)
+    return bridge(data,step_years,window,thresholds,launch,emit,h.capacity)
 
 
 def bank(config) -> tuple[Profile,...]:
