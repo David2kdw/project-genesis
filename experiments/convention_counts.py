@@ -14,7 +14,8 @@ from .numpy_kernel import build_numpy_kernel, DENSE, INT
 
 
 def compile_kernel(rebuild=False):
-    return build_numpy_kernel(Path(__file__).with_suffix(".cpp"), "counts", rebuild)
+    return build_numpy_kernel(Path(__file__).with_suffix(".cpp"), "counts", rebuild,
+                              headers=[Path(__file__).with_name("allocation.hpp")])
 
 
 @lru_cache(maxsize=1)
