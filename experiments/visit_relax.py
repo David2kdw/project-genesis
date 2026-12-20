@@ -41,8 +41,8 @@ def relief(d,budget):
     t = budget-j
     k = np.count_nonzero((t+np.arange(1,j+1))*w>denom)
     n = np.ones(j)
-    n[:k] = w[:k]*((t+k)/denom[k-1])
-    if np.min(n)<1.-1.e-8 or abs(n.sum()-budget)>1.e-7:
+    n[:k] = w[:k]*((t+k)/w[:k].sum())
+    if np.min(n)<1.-1.e-8 or abs(n.sum()-budget)>32*np.finfo(float).eps*budget:
         raise ArithmeticError("continuous profile")
     return n
 
@@ -88,7 +88,7 @@ def trial(n,b):
         s = np.diff(ks)
         u = v.copy()
         for i in np.argsort((v-n)[ks[:-1]],kind="stable"):
-            if s[i]<=left:
+            if s[i]<=left and (not i or u[ks[i]-1]>u[ks[i]]):
                 u[ks[i]:ks[i+1]] += 1
                 left -= s[i]
                 if not left:
