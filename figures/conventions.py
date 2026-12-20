@@ -43,7 +43,7 @@ def recovery():
            ylabel="Excess matches per site",ylim=(-.02,.371),xlim=(.83,1480))
     bx.xaxis.set_major_formatter(FuncFormatter(lambda x,_:str(int(x))))
     bx.legend(loc="upper left",fontsize=8)
-    save(fig,"recovery")
+    save(fig,"coordination")
 
 
 def sizes():

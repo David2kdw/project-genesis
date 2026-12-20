@@ -8,7 +8,7 @@ Default p=.95 for an unchanged input, x=.65 for the high setting, R=.8 bath repl
 
 ## One law, several summaries
 
-![Sensitivity of a balanced trajectory and the rise of public match rates](../../figures/png/recovery.png)
+![Sensitivity of a balanced trajectory and the rise of public match rates](../../figures/png/coordination.png)
 
 **A.** At λ=.60 an exactly balanced mixture thins indefinitely, whereas giving each independent founder sign mean 10⁻⁶ leads to a rare-return witness, bottoming at .183917 of capacity at t=467 and filling at t=580. This is a **deterministic** example chosen after exploration. It does not describe the typical path at a named finite size. The [symmetric spectrum](symmetric.csv) gives the dilute factor .9980246 and the balanced threshold .6073238275. **growth** and **full_check** come from the four even moments and the full twelve-type dilute matrix. For supercritical rows **c** is a self-consistent fraction accepting pooled tickets at a full balanced fixed point. **odd_radius** is the spectral radius transverse to the balanced solution at that full point when **at_full** is one, otherwise at zero density. **amplification60** measures transient growth of the writer response to a joint founder bias. [Biased trajectories](biased.csv) record both the reduced and full implementation comparison.
 
