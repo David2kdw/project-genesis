@@ -16,14 +16,12 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 QUESTIONS = Path(__file__).resolve().parents[1] / "literature/queries.json"
-FIELDS = "id,doi,display_name,publication_year,authorships,abstract_inverted_index,open_access,locations,primary_location,type"
 
 
 def fetch(query: str) -> dict:
-    url = "https://api.openalex.org/works?" + urlencode(
-        dict(search=query, filter="to_publication_date:2026-12-19", per_page=12,
-             page=1, select=FIELDS)
-    )
+    url = "https://api.crossref.org/works?" + urlencode({
+        "query.title": query, "filter": "until-pub-date:2026-12-19", "rows": 12
+    })
     req = Request(url, headers={"User-Agent": "ProjectGenesis-EvidenceMap/1.0 (academic research)"})
     try:
         response = urlopen(req, timeout=40)
@@ -33,9 +31,9 @@ def fetch(query: str) -> dict:
         raise
     with response as r:
         record = json.load(r)
-        left = r.headers.get("x-ratelimit-remaining-usd")
+    msg = record["message"]
     return {"url": url, "time": datetime.now(timezone.utc).isoformat(),
-            "remaining": left, "meta": record["meta"], "results": record["results"]}
+            "total": msg["total-results"], "results": msg["items"]}
 
 
 def search(out: Path) -> None:
@@ -46,23 +44,19 @@ def search(out: Path) -> None:
         if not path.exists():
             data = fetch(query)
             path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf8")
-            time.sleep(1.3)
+            time.sleep(22)
         data = json.loads(path.read_text(encoding="utf8"))
         print(code, len(data["results"]), data["time"], flush=True)
-        retrievals.append((code, data["time"], data["url"], data["meta"]["count"], len(data["results"])))
+        retrievals.append((code, data["time"], data["url"], data["total"], len(data["results"])))
         for rank, item in enumerate(data["results"], 1):
             label = f"{code}.{rank:02d}"
-            key = (item.get("doi") or item["id"]).lower().strip()
+            key = item["DOI"].lower().strip()
             main = seen.setdefault(key, label)
-            rows.append((label, main, item["id"].split("/")[-1],
-                         (item["doi"] or "").removeprefix("https://doi.org/"),
-                         item["publication_year"], item["type"],
-                         " ".join((item["display_name"] or "").split())))
-        if data.get("remaining") and float(data["remaining"]) < .002:
-            print("Stopped before reaching shared free quota")
-            break
+            year = item.get("published", {}).get("date-parts", [[""]])[0][0]
+            rows.append((label, main, item["DOI"], year, item["type"],
+                         " ".join(" ".join(item.get("title", [])).split())))
     for fname, hdr, records in [
-        ("hits", "rank primary openalex doi year type title", rows),
+        ("hits", "rank primary doi year type title", rows),
         ("retrievals", "query utc url total returned", retrievals),
     ]:
         with (out / f"{fname}.tsv").open("w", encoding="utf8", newline="") as f:
