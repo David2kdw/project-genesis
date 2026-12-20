@@ -65,8 +65,10 @@ def sparse_counts(m):
 
 
 def erasure(m,s,q):
-    if m>128 and m*q>8:
-        raise ValueError("insufficient coverage of the binomial tail")
+    if m>128 and m*q>0:
+        # P(K >= 129) <= (e * E[K]/129)^129 by the exponential moment.
+        if m*q>=129 or 129*(1+log(m*q/129))>log(1.e-50):
+            raise ValueError("insufficient coverage of the binomial tail")
     k,counts,weight = sparse_counts(m)
     # k ~ Bin(m,q), observed old count j ~ Bin(k,1/2)
     w = binom.pmf(np.arange(k[-1]+1),m,q)[k]*weight
