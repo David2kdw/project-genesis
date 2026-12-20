@@ -1,0 +1,15 @@
+# E2b · Can the entire store pay for a completed cycle?
+
+Follow-up after E2. A cap on debit chosen in advance trades away part of the usable store. Solve a different, fully specified comparison at **fixed total capacity** \(U\) including all emergency energy. Every started cycle must finish with nonnegative energy on every branch. Stop as soon as no action can guarantee enough energy for a full cycle. No reward for incomplete attempts. Energy \(r\in[0,U]\), \(x=e^r\in[1,A=e^U]\), \(T=\exp W\), \(c=e^{-h}\). An action requires \(cx T\ge1\) almost surely and the uniform-input expectation of \(T\) is at most one. Therefore operation is possible exactly for \(x\ge1/c\), by taking \(T=1\). This preserves equality at the boundary and permits the energy stored to protect a high-loss action. Assume temporary work can flow to the load before spillage. The same apparatus, full law knowledge and free stock observation as E2 remain. This comparison changes the meaning of the stop rule. Do not compare it to a rule secretly allowed to incur debts.
+
+### Predicted structure before numerical work
+
+The value \(D(x)\) vanishes for \(x<1/c\), equals 1 at \(1/c\), and should be increasing and concave above it by optimal allocation among lotteries over continuation stocks. Its upper concave envelope should consist of a line starting at \((1,0)\) to a contact point \(x_*\ge1/c\), followed by the actual value. Normalize this line's slope to one. The sorted slope construction of E2 should now cap the marginal slopes at one. For \(R>1,\ k\ge2,\lambda=R+R^{-k}=2c<2,\ p=R/\lambda\), the rightmost stock with normalized slope at least \(R^{-j}\) should satisfy the simpler equation
+\[
+ K_j=\min(A,(K_{j+1}+K_{j-k})/\lambda),\quad j\ge0,\qquad K_j=1,\quad j<0 .
+\]
+Compare rational solutions to direct maximization with lotteries and to an independent survival-time sampler, including the case of insufficient energy and the case where all slopes stay at one. Locate parameter regions where the policy uses random lotteries at high or low reserve. Check the *actual* value as well as its concave envelope in the region of lottery use.
+
+### Comparisons
+
+Repeat E2's \(k=3\) parameter grids at total \(U=(N+k)\ln R\), the energy required for the fixed mean-work setting on a ladder of \(N\) usable steps and a cushion \(k\ln R\). Report total-control to ladder ratios, upper relaxed comparisons and a comparison to a fixed-response policy that can rescue itself deterministically with the remaining store when the fixed response becomes infeasible. Compare to simple finite sets of controls if practical. Include shifts in capacity below the ladder's minimum debit. Look for examples in which apparent advantages result from unlimited debt or an arbitrary stopping rule, and investigate to what extent a feedback rule needs arbitrary conditional randomization in a physical implementation. A positive result in this class does not give an autonomous, finite-rate machine. Qualify all reported lifetimes in cycles and specify starting conditions.
