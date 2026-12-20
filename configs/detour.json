@@ -1,0 +1,14 @@
+{
+  "seed": 400022,
+  "eps": [0.1, 0.01, 0.0001, 0.000001, 0.00000001],
+  "sample_sizes": [1, 100, 10000, 30000, 1000000],
+  "test_repeats_per_model": 50000,
+  "external_sizes": [1, 10, 100, 1000],
+  "detection": [1, 0.5, 0.01],
+  "confidence_d": [0.03, 0.08, 0.11],
+  "confidence_n": [100, 1000, 10000],
+  "confidence_repeats": 1000,
+  "confidence_times": [6, 12, 24, 48, 72],
+  "familywise_delta": 0.05,
+  "boundary_n": [100, 1000, 10000, 1000000, 100000000, 10000000000]
+}
