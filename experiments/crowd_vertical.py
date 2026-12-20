@@ -18,7 +18,7 @@ def library():
     return lib
 
 
-def verticals(specs,h,s):
+def verticals(specs,h,s,*,collision_only=False):
     """Accept exactly the two shared arrival and two shared family schedules."""
     base = specs["matched"]
     T,p = base.T,base.p
@@ -26,15 +26,17 @@ def verticals(specs,h,s):
     if len(s)>2**21:
         raise ValueError("frequency cut too high")
     line = np.stack([s.real,s.imag]).astype(float,order="C")
-    r0,r1 = 1.-p.tickets(True)[:2,0]
-    t0,t1 = p.tickets(True)[:2,2]
+    (r0,r1),(t0,t1) = base.coefficients()
+    b = base.law.pair
     setup = np.array([*dual,p.local,r0,r1,t0,t1],dtype=float)
     a = np.ascontiguousarray(np.column_stack([specs[k].opportunities.sum(axis=1)
-                                                for k in ("matched","assembly")]),dtype=float)
+                                                for k in ("matched","assembly")])/b,dtype=float)
     if a.shape!=(T+1,4):
         raise ValueError("invalid exposure schedule")
     ret = {}
     for group in (("matched","assembly"),("family","collision")):
+        if collision_only and group[0]=="matched":
+            continue
         clear = np.ascontiguousarray(specs[group[0]].q,dtype=float)
         if clear.shape!=(T,):
             raise ValueError("invalid service schedule")
@@ -42,8 +44,8 @@ def verticals(specs,h,s):
         library().backward_crowd(len(s),T,N,line,setup,a,clear,buf)
         for i,k in zip((0,2),group):
             spec = specs[k]
-            if (spec.p!=p or spec.T!=T or not np.array_equal(spec.q,clear) or
-                    not np.array_equal(spec.opportunities.sum(axis=1),a[:,i:i+2])):
+            if (spec.law!=base.law or spec.T!=T or not np.array_equal(spec.q,clear) or
+                    not np.array_equal(spec.opportunities.sum(axis=1)/b,a[:,i:i+2])):
                 raise ValueError("a common schedule is required")
             phi = np.exp(-buf[i]-1j*buf[i+1])
             if not np.isfinite(phi).all() or np.max(np.abs(phi))>1.+1.e-9:

@@ -23,14 +23,14 @@ def start(spec: Forecast, h, s):
             not np.isfinite(s).all() or np.any(s.real!=1.) or abs(s[-1])<np.abs(s).max()*(1-5.e-15)):
         raise ValueError("expect a vertical line ordered by maximum frequency")
     p = spec.p
-    rho,_,v = p.perron()
+    rho,_,v = spec.law.perron()
     last = max(spec.T,ceil((54.-log(h))/log(rho)))
     initial = exp(-last*log(rho)-log(h))
     if last>300000 or not 0.<initial or initial*v.max()*abs(s[-1])**2>2.:
         raise ValueError("inadmissible transform scale")
-    second,mean,_ = moments(p)
+    second,mean,_ = moments(p,spec.law.keep)
     taylor = .5*np.max(second/v)*mean*initial/h
-    return last,initial*v,taylor
+    return last,initial*v*spec.law.pair,taylor
 
 
 def vertical(spec: Forecast, h, s):
@@ -38,12 +38,10 @@ def vertical(spec: Forecast, h, s):
     last,v,taylor = start(spec,h,s)
     p = spec.p
     u0,u1 = v[0]*s,v[1]*s
-    law = p.tickets(True)
-    r0,r1 = 1.-law[:2,0]
-    t0,t1 = law[:2,2]
+    (r0,r1),(t0,t1) = spec.coefficients()
     l = p.local
     total = np.zeros_like(s)
-    immigration = spec.opportunities.sum(axis=1)
+    immigration = spec.opportunities.sum(axis=1)/spec.law.pair
     clear = spec.q
     for j in range(last,0,-1):
         if j<=spec.T:
@@ -98,21 +96,27 @@ class Band:
 
 
 def clocks(p,Hs,*,depth=1040,window=DEFAULT,lowest=-14,highest=8,
-           methods=("matched","assembly","family","collision"),joint=None):
+           methods=("matched","assembly","family","collision"),joint=None,
+           retain=1.,time_roots=None):
     """Monotone probability envelopes for hitting H, reusing transforms."""
     Hs = list(Hs)
-    specs = services(p,depth)
-    rho = p.perron()[0]
+    specs = services(p,depth,retain=retain)
+    rho = specs['matched'].law.perron()[0]
     if (not Hs or lowest>=highest or (highest-lowest)%2 or not methods or
             len(set(methods))!=len(methods) or len(Hs)!=len(set(Hs))):
         raise ValueError("invalid scales, bands or mechanisms")
     args = {}
     for H in Hs:
         integer(H,"threshold",4)
-        hi = int(ceil(log(H*2.**(-lowest))/log(rho)))
-        if hi>100000:
-            raise ValueError("too many rounds for inversion")
-        args[H] = H*np.exp(-np.arange(hi+1)*log(rho))
+        for name,root in ((None,rho),) if time_roots is None else time_roots.items():
+            if not isfinite(root) or root<=1.:
+                raise ValueError("clock root must exceed one")
+            hi = int(ceil(log(H*2.**(-lowest))/log(root)))
+            if hi>100000:
+                raise ValueError("too many rounds for inversion")
+            args[H if time_roots is None else (H,name)] = H*np.exp(-np.arange(hi+1)*log(root))
+    if not args:
+        raise ValueError("no clock requested")
     n = sum(map(len,args.values()))
     x = np.concatenate(list(args.values()))
     lower,upper = np.zeros((len(methods),n)),np.ones((len(methods),n))
