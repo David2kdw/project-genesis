@@ -16,7 +16,7 @@ def values(v):
     return v.mean(),v.std(ddof=1)/np.sqrt(len(v))
 
 
-def audit(cfg,g,K,n,seed):
+def audit(cfg,g,K,n,seed,*extra):
     x,w = Cell(g,K,"zero",n).initial()
     rule = cfg["rule"]
     B = adjacency(g)
@@ -30,7 +30,7 @@ def audit(cfg,g,K,n,seed):
         raise ArithmeticError("aggregate noise mismatch")
     v,Q = np.linalg.eigh(B)
     for method in ("grouped","matrix"):
-        rng = stream(seed,"regular audit",g,method)
+        rng = stream(seed,"regular audit",g,method,*extra)
         if method=="grouped":
             out,y,_ = regular.simulate(rng,rule,K,g,[x,w],n,[1])
             data = dict(zip(regular.FIELDS,out[:,0].T))
