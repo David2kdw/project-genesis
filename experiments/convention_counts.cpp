@@ -49,11 +49,33 @@ void copy_signs(Draw& d,Census& out,int parent,int k,count n,double mu) {
     out[3*(parent^3)+k]+=both;
 }
 
+int place(Draw &d,count open,count pool,count (&destinations)[3],
+          count (&spare)[4],Census &offers) {
+    // Pad the shorter side with dummy entries. A fourth (loss) destination
+    // and fifth (vacancy) source need no explicit memory.
+    count universe=std::max(open,pool);
+    for (int i=0;i<4;++i) {
+        count left=spare[i], total=universe;
+        for (int k=0;k<3 && left>0;++k) {
+            const count available=destinations[k];
+            if (available<0 || total<available || total<left) return -1;
+            count assigned=d.hyper(total,available,left);
+            if (assigned<0 || assigned>std::min(left,available)) return -2;
+            destinations[k]-=assigned;
+            offers[3*i+k]+=assigned;
+            total-=available;
+            left-=assigned;
+        }
+        universe-=spare[i];
+    }
+    return 0;
+}
+
 // Each row of chances holds the chance of two viable tickets followed
 // by that of one conditional on not having two. These are the parameters
 // for a sequential binomial factorization of the three-way distribution.
 count step(Draw& d,const double* chances,double local,double mu,
-           count capacity,Census& x) {
+           count capacity,Census& x,bool shuffle=false,bool collision=false) {
     count destinations[3]={0,0,capacity}, spare[4]={0,0,0,0};
     count pool=0,reserved=0;
     Census offers{};
@@ -77,22 +99,38 @@ count step(Draw& d,const double* chances,double local,double mu,
         pool+=spare[i];
         offers[3*i+w]=home;
     }
-    // Pad the shorter side with dummy entries. A fourth (loss) destination
-    // and fifth (vacancy) source need no explicit memory.
-    count universe=std::max(capacity-reserved,pool);
-    for (int i=0;i<4;++i) {
-        count left=spare[i], total=universe;
-        for (int k=0;k<3 && left>0;++k) {
-            const count available=destinations[k];
-            if (available<0 || total<available || total<left) return -1;
-            count assigned=d.hyper(total,available,left);
-            if (assigned<0 || assigned>std::min(left,available)) return -2;
-            destinations[k]-=assigned;
-            offers[3*i+k]+=assigned;
-            total-=available;
-            left-=assigned;
+    count open=capacity-reserved;
+    if(collision && pool) {
+        // Count distinct positions hit by iid offers. Conditional on this
+        // number, exchangeability gives a uniform winning subset of tickets,
+        // a uniform destination subset and a uniform pairing.
+        count wins=0;
+        for(count i=0;i<pool && wins<open;++i) {
+            if(d.gen->next_double(d.gen->state)*open>=wins) ++wins;
         }
-        universe-=spare[i];
+        count draws=wins,total=pool;
+        for(auto &amount:spare) {
+            count won=d.hyper(total,amount,draws);
+            if(won<0 || won>amount || won>draws) return -4;
+            draws-=won;
+            total-=amount;
+            amount=won;
+        }
+        if(draws) return -5;
+        pool=wins;
+    }
+    if(place(d,open,pool,destinations,spare,offers)) return -1;
+    if(shuffle) {
+        for(auto &amount:destinations) amount=0;
+        for(auto &amount:spare) amount=0;
+        for (int i=0;i<4;++i)
+            for (int k=0;k<3;++k) {
+                destinations[k]+=offers[3*i+k];
+                spare[i]+=offers[3*i+k];
+            }
+        count n=mass(offers);
+        offers.fill(0);
+        if(place(d,n,n,destinations,spare,offers)) return -2;
     }
     Census next{};
     for (int i=0;i<4;++i)
@@ -182,6 +220,33 @@ extern "C" int histories(bitgen_t* gen,count cap,const double* prob,double local
                 break;
             }
             if(current && stop) break;
+        }
+    }
+    return 0;
+}
+
+// Conditional continuations from supplied counts. Checkpoints include zero.
+extern "C" int continue_paths(bitgen_t* gen,count cap,const double* prob,double local,
+                              double mu,count trials,const count* matrix,
+                              int number,const count* times,int shuffle,int collision,
+                              count* output) {
+    if(!valid(cap,prob,local,mu) || trials<1 || number<1) return 1;
+    for(int j=0;j<number;++j)
+        if(times[j]<0 || (j && times[j]<=times[j-1])) return 2;
+    Draw d{gen};
+    for (count w=0;w<trials;++w) {
+        Census x{};
+        std::copy_n(matrix+12*w,12,x.begin());
+        for(auto a:x) if(a<0 || a>cap) return 3;
+        count n=mass(x), clock=0;
+        if(n>cap) return 4;
+        for(int j=0;j<number;++j) {
+            while(n && clock<times[j]) {
+                n=step(d,prob,local,mu,cap,x,shuffle!=0,collision!=0);
+                if(n<0) return 5;
+                ++clock;
+            }
+            std::copy(x.begin(),x.end(),output+12*(w*number+j));
         }
     }
     return 0;

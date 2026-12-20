@@ -21,6 +21,7 @@ class SiteRule:
     opening: str = "random"
     mode: str = "normal"
     placement: str = "matching"
+    shuffle: bool = False
 
     def __post_init__(self):
         if not isinstance(self.rule, Convention):
@@ -32,6 +33,8 @@ class SiteRule:
             raise ValueError("unknown opening")
         if self.mode not in ("normal", "bypass", "random", "shift"):
             raise ValueError("unknown mode")
+        if not isinstance(self.shuffle, bool):
+            raise ValueError("shuffle must be a Boolean")
         if self.placement not in ("matching", "collision"):
             raise ValueError("unknown placement")
 
@@ -106,6 +109,7 @@ class Round:
         distinct = valid & (old.writer_origin>=0) & (old.origin != old.writer_origin)
         ranks = np.bincount(old.r[lined & (old.w == old.r)], minlength=d)
         return dict(t=self.t, mode=self.regime.mode, local=rule.local, before=n, after=int(on.sum()),
+                    shuffle=self.regime.shuffle, placement=self.regime.placement,
                     previous=n0, valid=int(valid.sum()), matched=int(lined.sum()),
                     compatible_after_filter=interpreted,
                     own=int(same.sum()), own_matches=int((same & lined).sum()),
@@ -141,7 +145,7 @@ class MarkHistory:
         active = K if habitat.initial is None else habitat.initial
         self.rng = {label: stream(seed, "marks", label)
                     for label in ("initial", "drive", "bath", "tickets", "routing",
-                                  "mask", "change", "intervention")}
+                                  "mask", "change", "intervention", "shuffle")}
         rng = self.rng["initial"]
         w = rng.integers(0, d, size=K)
         r = rng.integers(0, d, size=K)
@@ -165,7 +169,7 @@ class MarkHistory:
     def fork(self, **changes):
         out = deepcopy(self)
         params = {k: changes.pop(k) for k in tuple(changes) if k in asdict(self.habitat.rule)}
-        if {"d"} & params.keys() or not set(changes) <= {"mode", "placement"}:
+        if {"d"} & params.keys() or not set(changes) <= {"mode", "placement", "shuffle"}:
             raise ValueError("cannot change the sites, founders or alphabet at a fork")
         out.habitat = replace(self.habitat, rule=replace(self.habitat.rule, **params), **changes)
         return out
@@ -225,6 +229,13 @@ class MarkHistory:
         w = np.where(use, (old.w[parent]+delta[0]) % d, -1)
         r = np.where(use, (old.r[parent]+delta[1]) % d, -1)
         roots = np.where(use, old.origin[parent], -1)
+        # Permute complete winners after copying. Previous writers and marks
+        # remain attached to sites. The reservation flag follows the winner.
+        route = rng["shuffle"].permutation(K)
+        if habitat.shuffle:
+            source = route[use[route]]
+            for field in (w, r, roots, parent, reserved):
+                field[use] = field[source]
         self.sites = Sites(w, r, mark_type, x, new_mark, roots, parent, reserved, old.origin.copy())
         t = self.t
         self.t += 1

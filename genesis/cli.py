@@ -57,7 +57,7 @@ def local(args):
 
 def marks(args):
     from .marks import SiteRule, record
-    changes = {k: getattr(args,k) for k in ("local","mode","placement","change","reset","same")
+    changes = {k: getattr(args,k) for k in ("local","mode","placement","shuffle","change","reset","same")
                if getattr(args,k) is not None}
     return record(SiteRule.load(args.config),args.seed,args.steps,site=args.site,
                   detail=args.detail,fork=args.fork,duration=args.duration,changes=changes)
@@ -154,6 +154,8 @@ def build_parser():
     sub.add_argument("--duration",type=int,help="rounds of intervention, then revert the rule")
     sub.add_argument("--mode",choices=("normal","bypass","shift","random"))
     sub.add_argument("--placement",choices=("matching","collision"))
+    sub.add_argument("--shuffle",action=argparse.BooleanOptionalAction,
+                     help="uniformly permute seated winners after selection")
     for name in ("local","same","reset","change"):
         sub.add_argument("--"+name,type=float,help="intervention probability")
     sub.add_argument("--out",type=Path)

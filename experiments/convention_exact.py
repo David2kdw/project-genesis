@@ -31,7 +31,7 @@ def delivered(rule, r, k):
     return [(h, s, p) for (h, s), p in total.items() if p > 0]
 
 
-def exact(rule, sites):
+def exact(rule, sites, shuffle=False, collision=False):
     """Key is sorted tuple of child (w,r,k) class indices, 0..11. Empty = ()."""
     K = len(sites)
     if rule.d != 2 or K > 3 or K == 0:
@@ -46,16 +46,29 @@ def exact(rule, sites):
         kept = [(i, i) for i, a in enumerate(draw) if a[0]]
         def pairings():
             s, f = len(pool), len(free)
-            if s >= f:
+            if collision and s and f:
+                for dest in product(free, repeat=s):
+                    groups = sorted(set(dest))
+                    applicants = [[p for p, b in zip(pool, dest) if b == c] for c in groups]
+                    den = f**s*prod(len(ids) for ids in applicants)
+                    for winners in product(*applicants):
+                        yield zip(winners, groups), den
+            elif s >= f:
                 for labels in permutations(pool, f):
                     yield zip(labels, free), perm(s, f)
             else:
                 for destinations in permutations(free, s):
                     yield zip(pool, destinations), perm(f, s)
         for pairs, den in pairings():
-            types = tuple(sorted((sites[a][0], sites[a][1], marks[b])
-                                 for a, b in kept+list(pairs)))
-            pre[types] += prob/den
+            paired = kept+list(pairs)
+            parents = [a for a, _ in paired]
+            destinations = [b for _, b in paired]
+            if shuffle:
+                den *= perm(len(parents), len(parents))
+            for order in permutations(parents) if shuffle else (parents,):
+                types = tuple(sorted((sites[a][0], sites[a][1], marks[b])
+                                     for a, b in zip(order, destinations)))
+                pre[types] += prob/den
     answer = defaultdict(float)
     for types, prob in pre.items():
         for flips in product((0, 1), repeat=2*len(types)):

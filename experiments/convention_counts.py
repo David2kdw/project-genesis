@@ -44,7 +44,8 @@ def kernel():
     first = [ct.c_void_p, ct.c_int64, DENSE, ct.c_double, ct.c_double, ct.c_int64]
     lib.transition.argtypes = first+[INT]
     lib.histories.argtypes = first+[ct.c_int, DENSE, ct.c_int, ct.c_int, INT, ct.c_int, INT, INT]
-    for method in (lib.transition, lib.histories):
+    lib.continue_paths.argtypes = first+[INT, ct.c_int, INT, ct.c_int, ct.c_int, INT]
+    for method in (lib.transition, lib.histories, lib.continue_paths):
         method.restype = ct.c_int
     return lib
 
@@ -94,3 +95,28 @@ def histories(rng, rule, capacity, worlds, horizon, thresholds, checkpoints=(),
     if error:
         raise ArithmeticError(f"invalid count simulation, status {error}")
     return summary, traces
+
+def continuation(rng, rule, capacity, counts, times, mode="normal",
+                 shuffle=False, placement="matching"):
+    """Output axes batch, checkpoint, writer, reader, prior mark."""
+    x = np.asarray(counts)
+    if x.dtype.kind not in "iu" or x.shape[1:] != (2, 2, 3):
+        raise ValueError("expected integer batch of 12-state censuses")
+    initial = np.ascontiguousarray(x, dtype=np.int64)
+    args = setup(rng, rule, capacity, len(initial), mode)
+    if placement not in ("matching", "collision") or not isinstance(shuffle, bool):
+        raise ValueError("invalid routing controls")
+    schedule = np.asarray(times)
+    if schedule.dtype.kind not in "iu" or schedule.ndim != 1 or not 1 <= schedule.size <= 10**6:
+        raise ValueError("need integer checkpoints")
+    schedule = np.ascontiguousarray(schedule, dtype=np.int64)
+    if (np.any(np.diff(schedule)<=0) or schedule[0] < 0 or schedule[-1]>10**7 or
+            len(schedule)*len(initial)>10**7):
+        raise ValueError("invalid or excessive checkpoint list")
+    out = np.empty((len(initial), len(schedule), 2, 2, 3), dtype=np.int64)
+    with rng.bit_generator.lock:
+        error = kernel().continue_paths(*args, initial, len(schedule), schedule, int(shuffle),
+                                        int(placement == "collision"), out)
+    if error:
+        raise ArithmeticError(f"invalid batch, status {error}")
+    return out
