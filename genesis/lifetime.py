@@ -6,7 +6,8 @@ import numpy as np
 from .finite import integer, Renewal
 
 
-def mean_time(transition: Renewal, *, block: int = 64, overwrite: bool = False):
+def mean_time(transition: Renewal, *, block: int = 64, overwrite: bool = False,
+              band: int | None = None):
     """Solve m = 1 + T m for a proper finite discrete chain.
 
     The probability of entering the loss state MUST be provided explicitly.
@@ -14,6 +15,8 @@ def mean_time(transition: Renewal, *, block: int = 64, overwrite: bool = False):
     exit flows, even when the diagonal rounds to 1. Treats each input row
     as normalized up to floating point roundoff. Rows without a path to loss
     eventually cause a zero pivot. In overwrite mode the arrays are consumed.
+    An optional verified half-bandwidth skips known zeros. Elimination in
+    natural order never creates a nonzero outside the original band.
     """
     step=integer(block,"panel size")
     p=transition.active
@@ -29,26 +32,33 @@ def mean_time(transition: Renewal, *, block: int = 64, overwrite: bool = False):
         raise ValueError("invalid transition probabilities")
     if np.max(np.abs(p.sum(axis=1)+d-1))>1.e-10:
         raise ValueError("active and absorbing probabilities must sum to one")
+    width=n if band is None else integer(band,"half-bandwidth",0)
+    if width<n-1:
+        for i in range(n-width-1):
+            if np.any(p[i,i+width+1:]) or np.any(p[i+width+1:,i]):
+                raise ValueError("specified band omits nonzero flows")
     rhs=np.ones(n)
     for start in range(0,n,step):
         end=min(start+step,n)
+        stop=min(n,end+width)
+        local,absorbed,cost=p[:stop,:stop],d[:stop],rhs[:stop]
         # Defer the large trailing update to a dense matrix product.
         for i in range(start,end):
-            out=d[i]+p[i,i+1:].sum()
+            out=absorbed[i]+local[i,i+1:].sum()
             if out<=0.:
                 raise ArithmeticError("unresolved probability of loss or nonabsorbing class")
-            rhs[i]/=out
-            d[i]/=out
-            p[i,i+1:]/=out
-            rhs[i+1:]+=p[i+1:,i]*rhs[i]
-            d[i+1:]+=p[i+1:,i]*d[i]
+            cost[i]/=out
+            absorbed[i]/=out
+            local[i,i+1:]/=out
+            cost[i+1:]+=local[i+1:,i]*cost[i]
+            absorbed[i+1:]+=local[i+1:,i]*absorbed[i]
             # Eliminate from the remaining rows of this panel and the columns
             # that supply their future incoming flows, exactly once.
             if i+1<end:
-                p[i+1:end,i+1:]+=p[i+1:end,i,None]*p[i,None,i+1:]
-                p[end:,i+1:end]+=p[end:,i,None]*p[i,None,i+1:end]
-        for j in range(end,n,max(step,256)):
-            p[j:j+max(step,256),end:]+=p[j:j+max(step,256),start:end]@p[start:end,end:]
+                local[i+1:end,i+1:]+=local[i+1:end,i,None]*local[i,None,i+1:]
+                local[end:,i+1:end]+=local[end:,i,None]*local[i,None,i+1:end]
+        for j in range(end,stop,max(step,256)):
+            local[j:j+max(step,256),end:]+=local[j:j+max(step,256),start:end]@local[start:end,end:]
     for i in range(n-2,-1,-1):
         rhs[i]+=p[i,i+1:]@rhs[i+1:]
     if not np.isfinite(rhs).all() or rhs.min()<1.-1.e-10:
