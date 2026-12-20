@@ -109,7 +109,7 @@ def separation(tracks):
     return dist.mean(),dist.max()
 
 
-def aligned(tracks,stride=5):
+def synchronized(tracks,stride=5):
     """Common observation grid plus start/end knots for both trajectories.
 
     Each real segment is extended by a straight line from START and to HOME
@@ -125,7 +125,11 @@ def aligned(tracks,stride=5):
         y[grid<x.time[0]] = START
         y[grid>x.time[-1]] = HOME
         result.append(y)
-    return np.array(result)
+    return grid,np.array(result)
+
+
+def aligned(tracks,stride=5):
+    return synchronized(tracks,stride)[1]
 
 
 def length(path):
