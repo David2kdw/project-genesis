@@ -50,9 +50,10 @@ def numbers(x,start,end):
 
 
 def simulate(rng,rule: Scheme,K,worlds,deadline,*,thresholds=(),times=(),
-             initial=None,placement="matching",halt=True):
+             initial=None,placement="matching",halt=True,wait_for_times=False):
     """Rows are first hits in order, scheduled censuses and final census.
 
+    With wait_for_times a final hit only stops after every scheduled census.
     Unobserved slots have time -1. Empty positions in the initial census
     receive no arrivals. Optional initial rows are w,r,mark class,count. Missing
     offsets are -1. The mark classes are blank (0), matched (1), incompatible
@@ -62,7 +63,8 @@ def simulate(rng,rule: Scheme,K,worlds,deadline,*,thresholds=(),times=(),
     K = integer(K,"capacity",1,1<<27)
     worlds = integer(worlds,"trials",1,10**6)
     deadline = integer(deadline,"deadline",0,10**6)
-    if placement not in ("matching","collision") or not isinstance(halt,bool):
+    if (placement not in ("matching","collision") or not isinstance(halt,bool)
+            or not isinstance(wait_for_times,bool)):
         raise ValueError("unsupported run flags")
     levels = numbers(thresholds,1,K)
     checks = numbers(times,0,deadline)
@@ -86,7 +88,7 @@ def simulate(rng,rule: Scheme,K,worlds,deadline,*,thresholds=(),times=(),
     with rng.bit_generator.lock:
         err = library().simulate_assembly(rng.bit_generator.ctypes.bit_generator,rule.d,K,
             int(placement=="collision"),params,rule.theta,len(init),init,worlds,deadline,
-            len(levels),levels,len(checks),checks,int(halt),out)
+            len(levels),levels,len(checks),checks,int(halt)*(1+int(wait_for_times)),out)
     if err:
         raise ArithmeticError(f"assembly engine status {err}")
     data = as_dict(out)

@@ -15,14 +15,14 @@ using allocation::Draw;
 using Triple=std::array<count,3>;
 
 // These names define the read-only output schema exposed by assembly_columns.
-constexpr int NC=40;
+constexpr int NC=41;
 const char* names =
     "time active bare writer reader complete aligned origins one_offset largest "
     "mass_simultaneous mass_reader mass_writer n_simultaneous n_reader n_writer "
     "birth_simultaneous birth_reader birth_writer common_square common_fourth "
     "cross compatible positive negative cross_now compatible_now positive_now negative_now "
     "valid_j matched_j same_origin other_valid viable held occupied any_writer any_reader "
-    "all_square all_fourth";
+    "all_square all_fourth compatible_mass";
 
 struct Config {
     int d;
@@ -306,6 +306,7 @@ struct World {
 
     count record(count t,double* out) const {
         count v=0,r=0,matched=0,complete=0,largest=0,valid=0,aligned=0,inherited=0;
+        std::array<double,64> writers{},readers{};
         double sq=0.,fourth=0.,all_sq=0.,all_fourth=0.;
         int offset=-1;
         bool common=true;
@@ -327,6 +328,8 @@ struct World {
                 ++origins[line.route];
                 parts[line.route]+=n;
             }
+            writers[line.w]+=n;
+            readers[line.r]+=n;
             double a2=static_cast<double>(n)*n;
             all_sq+=a2;
             all_fourth+=a2*a2;
@@ -373,6 +376,10 @@ struct World {
         out[j++]=r+complete;
         out[j++]=all_sq;
         out[j++]=all_fourth;
+        // Count ordered pairs from distinct origins with compatible offsets.
+        double margin=-sq;
+        for(int i=0;i<rule.d;++i) margin+=writers[i]*readers[i];
+        out[j++]=margin;
         if(j!=NC) throw std::logic_error("wrong record width");
         return complete;
     }
@@ -407,7 +414,8 @@ extern "C" int simulate_assembly(bitgen_t* g,int d,count K,int collision,
                 if(check<fixed && times[check]==t) {
                     std::copy_n(row,NC,result+(levels+check++)*NC);
                 }
-                if(t==deadline || row[1]==0 || (halt && levels && step==levels)) {
+                if(t==deadline || row[1]==0 || (halt && levels && step==levels
+                        && (halt==1 || check==fixed))) {
                     std::copy_n(row,NC,result+(levels+fixed)*NC);
                     break;
                 }

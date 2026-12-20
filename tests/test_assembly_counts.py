@@ -57,6 +57,7 @@ class LabelCountsTest(unittest.TestCase):
         z = as_dict(simulate(np.random.default_rng(68),Scheme(),128,1,0,
                     initial=[[0,1,0,6],[0,0,0,3],[1,1,0,4],[0,0,0,7],[-1,0,0,8]]))
         self.assertEqual(z["origins"][0,0],4)
+        self.assertEqual(z["compatible_mass"][0,0],(3+7+6)*(3+7)+4*(6+4)-(3**2+4**2+7**2))
         for x,power in [("square",2),("fourth",4)]:
             good = sum(n**power for n in (3,4,7))
             self.assertEqual(z["common_"+x][0,0],good)
@@ -89,6 +90,15 @@ class LabelCountsTest(unittest.TestCase):
                 self.assertTrue(np.all(a["all_"+key]>=a["largest"]**power))
             self.assertTrue(np.all(a["cross"]>=a["compatible"]))
             self.assertTrue(np.all(a["matched_j"]<=a["valid_j"]))
+
+    def test_fixed_visit_after_hit(self):
+        initial = [[0,0,1,240]]
+        for wait in (False,True):
+            z = as_dict(simulate(np.random.default_rng(350),Scheme(),256,16,32,
+                          initial=initial,times=[3],thresholds=[10],wait_for_times=wait))
+            np.testing.assert_array_equal(z["time"][:,0],0)
+            np.testing.assert_array_equal(z["time"][:,1],3 if wait else -1)
+            np.testing.assert_array_equal(z["time"][:,2],3 if wait else 0)
 
     def test_invalid(self):
         args = (np.random.default_rng(5),Scheme(),128,4,3)

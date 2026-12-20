@@ -28,7 +28,7 @@ def _lag(data, step, rate):
     return out
 
 
-def transform(rule: Scheme, *, low=32., high=76., step=2):
+def transform(rule: Scheme, *, low=32., high=76., step=2, center=0.):
     """Laplace data on the positive axis, per-generation log increment subdivided."""
     step = integer(step,"log grid subdivisions",1,128)
     rho,_,h = rule.perron()
@@ -37,7 +37,10 @@ def transform(rule: Scheme, *, low=32., high=76., step=2):
     delta = log(rho)/step
     if (low+high)/delta > 1.e6:
         raise ValueError("growth too close to criticality for this implementation")
-    axis = np.arange(-int(np.ceil(low/delta)),int(np.ceil(high/delta))+1)*delta
+    if not -low<=center<=high:
+        raise ValueError("center outside transform range")
+    axis = center+np.arange(-int(np.ceil((low+center)/delta)),
+                            int(np.ceil((high-center)/delta))+1)*delta
     # Advance all phases of the recurrence. At the lower end u=E[1-exp(-tH)]
     # is t*h to first order. Keeping u directly avoids subtracting from unity.
     a = np.zeros((len(axis),2,3))
