@@ -62,3 +62,36 @@ def moments(values, confidence, noise):
     v = np.mean((y-center[...,None])**2,axis=-1)
     radius = np.sqrt(np.maximum(0.,v-noise))
     return _orient(y,h,noise,center,radius)
+
+
+def finite(values, confidence, noise):
+    """Exact mask sum for one small archive (at most 20 records).
+
+    Return the equivariant minimax estimate of the current contrast and
+    variance of its error conditional on the centered data and age reports.
+    Uses the N(0,2) common change, additive normal noise of variance `noise`
+    and independent posterior old probabilities (1+confidence)/2. A common
+    unknown level is never estimated from a level prior.
+    """
+    y,h = _check(values, confidence, noise)
+    if y.ndim!=1 or len(y)>20:
+        raise ValueError("exact finite reader requires one archive with 1 to 20 records")
+    n = len(y)
+    center = y.mean()
+    r = y-center
+    p = .5*(1+h)
+    ix = np.flatnonzero((p>0)&(p<1))
+    seq = np.arange(1<<len(ix),dtype=np.uint32)
+    mask = ((seq[:,None]>>np.arange(len(ix),dtype=np.uint32))&1).astype(float)
+    k = (mask.sum(axis=1)+np.count_nonzero(p==1))/n
+    t = (mask @ r[ix])+r[p==1].sum()
+    q = n*k*(1-k)+noise/2
+    a = p[ix]
+    # The log weights can share a constant independent of the mask.
+    logw = mask @ (np.log(a)-np.log1p(-a))-.5*np.log(q)+.5*t*t/(noise*q)
+    w = np.exp(logw-logw.max())
+    w /= w.sum()
+    diff = k*t/q
+    shift = w @ diff
+    v = noise/n+w @ ((diff-shift)**2+k*k*noise/q)
+    return float(center-shift),float(v)
