@@ -24,6 +24,10 @@ ALPHA = D(".05")
 @lru_cache(maxsize=None)
 def root_floor(x,b):
     """floor(x**(1/b)), nonnegative integers. Verify the integer certificate."""
+    if x<0 or b<1:
+        raise ValueError("nonnegative radicand and positive degree needed")
+    if x==0:
+        return 0
     u = 1<<((x.bit_length()+b-1)//b)
     while True:
         w = ((b-1)*u+x//u**(b-1))//b
@@ -55,7 +59,7 @@ def parameters(case,b,unit,shift):
             return round(star,4)
         if case=="high":
             return (star+1)/2
-        if case not in CASES:
+        if case not in CASES and case!="matched":
             raise ValueError(case)
         return star+Fraction(shift)
     return math.floor(unit*transform(left)), math.ceil(unit*transform(right))
