@@ -8,7 +8,7 @@ from experiments.prism_bounds import (MOVING,PRISM,intervals,read_rows,
 class FormulaBounds(unittest.TestCase):
     def test_series(self):
         self.assertEqual(two_sided(num(0)).lo,SCALE)
-        # NIST 2 * (1-Phi(1)) rounded toward zero in the last place.
+        # 2 * (1-Phi(1)) rounded toward zero in the last place.
         v = num(".3173105078629141028")
         q = two_sided(num(1))
         self.assertGreater(q.lo,v.hi)

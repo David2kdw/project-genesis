@@ -58,7 +58,8 @@ def enclose(key,setting,bounds,scale):
     if not 0<a.hi<b.lo:
         raise ArithmeticError("cut bracket")
     z = scale*Box(a.lo,b.hi)/sd
-    p = two_sided(z)
+    # Monotonicity avoids reusing an uncertain interval across all terms.
+    p = Box(two_sided(Box(z.hi,z.hi)).lo,two_sided(Box(z.lo,z.lo)).hi)
     d = 10**13
     out = dict(**key,denominator=d)
     for k,w in (("noise",sd),("z",z),("prob",p)):
