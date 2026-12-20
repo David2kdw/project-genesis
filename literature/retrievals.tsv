@@ -1,0 +1,16 @@
+query	utc	url	total	returned
+L1	2026-12-20T06:10:07.718010+00:00	https://api.crossref.org/works?query.title=definition+of+life+astrobiology+universal+life&filter=until-pub-date%3A2026-12-19&rows=12	1213133	12
+L2	2026-12-20T06:10:10.051143+00:00	https://api.crossref.org/works?query.title=thermodynamics+information+self+replication+nonequilibrium&filter=until-pub-date%3A2026-12-19&rows=12	2346189	12
+L3	2026-12-20T06:10:12.963765+00:00	https://api.crossref.org/works?query.title=adaptive+information+fitness+fluctuating+environments+memory&filter=until-pub-date%3A2026-12-19&rows=12	2276243	12
+C1	2026-12-20T06:11:38.721734+00:00	https://api.crossref.org/works?query.title=collective+intelligence+decentralized+cognition+nonhuman&filter=until-pub-date%3A2026-12-19&rows=12	660172	12
+C2	2026-12-20T06:12:01.615881+00:00	https://api.crossref.org/works?query.title=cumulative+cultural+evolution+nonhuman+transmission&filter=until-pub-date%3A2026-12-19&rows=12	1495059	12
+C3	2026-12-20T06:12:24.722052+00:00	https://api.crossref.org/works?query.title=major+evolutionary+transitions+individuality+cooperation&filter=until-pub-date%3A2026-12-19&rows=12	646211	12
+E1	2026-12-20T06:12:47.671190+00:00	https://api.crossref.org/works?query.title=abiogenesis+Bayesian+anthropic+selection+Earth&filter=until-pub-date%3A2026-12-19&rows=12	746477	12
+E2	2026-12-20T06:13:11.267826+00:00	https://api.crossref.org/works?query.title=hard+steps+model+evolution+intelligent+life+planetary+conditions&filter=until-pub-date%3A2026-12-19&rows=12	5758412	12
+E3	2026-12-20T06:13:33.807894+00:00	https://api.crossref.org/works?query.title=extraterrestrial+intelligence+convergence+contingency+evolution&filter=until-pub-date%3A2026-12-19&rows=12	1247781	12
+G1	2026-12-20T06:13:56.384826+00:00	https://api.crossref.org/works?query.title=galactic+colonization+percolation+Fermi+paradox&filter=until-pub-date%3A2026-12-19&rows=12	158598	12
+G2	2026-12-20T06:14:18.883069+00:00	https://api.crossref.org/works?query.title=technosignatures+longevity+detectability+extraterrestrial&filter=until-pub-date%3A2026-12-19&rows=12	35152	12
+G3	2026-12-20T06:14:42.951850+00:00	https://api.crossref.org/works?query.title=SETI+radio+survey+upper+limits+nearby+stars&filter=until-pub-date%3A2026-12-19&rows=12	1171378	12
+M1	2026-12-20T06:15:07.804329+00:00	https://api.crossref.org/works?query.title=extinction+recolonization+occupancy+imperfect+detection&filter=until-pub-date%3A2026-12-19&rows=12	1572080	12
+M2	2026-12-20T06:15:30.589140+00:00	https://api.crossref.org/works?query.title=identifiability+hidden+Markov+models+capture+recapture&filter=until-pub-date%3A2026-12-19&rows=12	1275639	12
+M3	2026-12-20T06:15:53.559692+00:00	https://api.crossref.org/works?query.title=persistence+environmental+fluctuations+bet+hedging+stochastic+growth&filter=until-pub-date%3A2026-12-19&rows=12	2340693	12

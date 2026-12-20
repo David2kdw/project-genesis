@@ -1,0 +1,181 @@
+rank	primary	doi	year	type	title
+L1.01	L1.01	10.1111/1462-2920.15499	2021	journal-article	Astrobiology of life on Earth
+L1.02	L1.02	10.1126/science.315.5810.318	2007	journal-article	Astrobiology Fights for Its Life
+L1.03	L1.03	10.2110/carnets.2026.2607	2026	journal-article	Toward a universal geometry of life: Implications for biological theory and astrobiology
+L1.04	L1.04	10.1017/9781139046893.009	2019	book-chapter	Searching for Extraterrestrial Life Without a Definition or Universal Theory of Life
+L1.05	L1.05	10.1016/s0262-4079(11)61008-7	2011	journal-article	Astrobiology: The hunt for alien life
+L1.06	L1.06	10.1007/978-3-030-22169-0_1	2019	book-chapter	Introduction: Astrology, Extraterrestrial Life and Astrobiology
+L1.07	L1.07	10.5860/choice.47-0845	2009	journal-article	Life in space: astrobiology for everyone
+L1.08	L1.08	10.1042/bio03101040	2009	journal-article	Life from space: Astrobiology and panspermia
+L1.09	L1.09	10.1117/12.832640	2009	proceedings-article	Life in ice: implications to astrobiology
+L1.10	L1.10	10.1017/s1743921324001248	2024	journal-article	The definition of life and its role in astrobiology and the search for evidence of life in the universe
+L1.11	L1.11	10.1017/s2049929900010400	1990	journal-article	Universal Life
+L1.12	L1.12	10.1017/cbo9780511730191.031	2010	book-chapter	A universal definition of life: autonomy and open-ended evolution
+L2.01	L2.01	10.1109/tmbmc.2016.2623598	2016	journal-article	Nonlinear Stochastic Dynamics of Complex Systems, III: Nonequilibrium Thermodynamics of Self-Replication Kinetics
+L2.02	L2.02	10.1016/j.physleta.2021.127756	2021	journal-article	Nonequilibrium thermodynamics of self-supervised learning
+L2.03	L2.03	10.1115/1.3423177	1973	journal-article	An Information Theory Approach to Nonequilibrium Thermodynamics
+L2.04	L2.04	10.1002/9783527658701.ch6	2013	other	Information Thermodynamics: Maxwell's Demon in Nonequilibrium Dynamics
+L2.05	L2.05	10.1063/5.0097802	2022	journal-article	Nonequilibrium thermodynamics of Janus particle self-assembly
+L2.06	L2.06	10.1103/1j7n-6x11	2026	journal-article	Nonequilibrium thermodynamics in driven macroscopic self-assembly
+L2.07	L2.07	10.1016/b978-0-444-53079-0.x5000-7	2007	edited-book	Nonequilibrium Thermodynamics
+L2.08	L2.08	10.1016/0009-2509(63)85019-8	1963	journal-article	Nonequilibrium thermodynamics
+L2.09	L2.09	10.7551/mitpress/8255.003.0004	1993	book-chapter	Nonequilibrium Thermodynamics
+L2.10	L2.10	10.1016/c2012-0-00459-0	2014	edited-book	Nonequilibrium Thermodynamics
+L2.11	L2.11	10.1016/b978-0-444-50886-7.x5000-0	2002	edited-book	Nonequilibrium Thermodynamics
+L2.12	L2.12	10.1063/1.3050931	1963	journal-article	Nonequilibrium Thermodynamics
+L3.01	L3.01	10.1038/s41559-024-02475-9	2024	journal-article	Environmental memory alters the fitness effects of adaptive mutations in fluctuating environments
+L3.02	L3.02	10.1371/journal.pgen.1004556	2014	journal-article	Memory and Fitness Optimization of Bacteria under Fluctuating Environments
+L3.03	L3.03	10.1371/journal.pgen.1004793	2014	journal-article	Correction: Memory and Fitness Optimization of Bacteria under Fluctuating Environments
+L3.04	L3.04	10.1016/j.tree.2015.03.007	2015	journal-article	The concept of fitness in fluctuating environments
+L3.05	L3.05	10.1371/journal.pbio.3000952	2020	journal-article	Subpopulations of sensorless bacteria drive fitness in fluctuating environments
+L3.06	L3.06	10.1101/2020.01.04.894766	2020	posted-content	Subpopulations of sensorless bacteria drive fitness in fluctuating environments
+L3.07	L3.07	10.56472/25835238/irjems-v4i5p137	2025	journal-article	Adaptive Timekeeping Systems for Fluctuating Workload Environments
+L3.08	L3.08	10.1371/journal.pone.0026770	2011	journal-article	Choosing Fitness-Enhancing Innovations Can Be Detrimental under Fluctuating Environments
+L3.09	L3.09	10.1016/j.cognition.2011.10.001	2012	journal-article	Adaptive memory: Young children show enhanced retention of fitness-related information
+L3.10	L3.10	10.64898/2026.09.01.748641	2026	posted-content	Rapid evolution can select for fitness tradeoffs in fluctuating environments
+L3.11	L3.11	10.3389/fevo.2021.715381	2021	journal-article	Adaptive Phenotypic Plasticity Stabilizes Evolution in Fluctuating Environments
+L3.12	L3.12	10.1101/2021.05.25.445672	2021	posted-content	Adaptive phenotypic plasticity stabilizes evolution in fluctuating environments
+C1.01	C1.01	10.7551/mitpress/3585.003.0011	2006	book-chapter	Collective Intelligence: Cognition from Interaction
+C1.02	C1.02	10.1037/e428432008-001	2008	dataset	Emergence, cognition, and collective intelligence
+C1.03	C1.03	10.18848/1447-9494/cgp/v16i04/46223	2009	journal-article	Collective Learning: Applying Distributed Cognition for Collective Intelligence
+C1.04	C1.04	10.1093/oso/9780195106237.003.0012	1997	book-chapter	Nonhuman Primate Cognition
+C1.05	C1.05	10.1007/978-3-030-63092-8_70	2020	book-chapter	Developing Blockchain Supported Collective Intelligence in Decentralized Autonomous Organizations
+C1.06	C1.06	10.1109/smc58881.2025.11342454	2025	proceedings-article	Consensus Without Authority: A Meta-Protocol Framework for Decentralized Collective Cognition
+C1.07	C1.07	10.1007/978-3-319-19650-3_3110	2021	book-chapter	Nonhuman Intelligence
+C1.08	C1.08	10.1007/978-3-319-55065-7_301545	2022	book-chapter	Nonhuman Intelligence
+C1.09	C1.09	10.1037/10520-190	2000	book-chapter	Nonhuman intelligence.
+C1.10	C1.10	10.1007/978-3-319-16999-6_3110-1	2016	book-chapter	Nonhuman Intelligence
+C1.11	C1.11	10.1093/pnasnexus/pgae029	2024	journal-article	Collective privacy recovery: Data-sharing coordination via decentralized artificial intelligence
+C1.12	C1.12	10.1109/icsmc.2008.4811458	2008	proceedings-article	Probability Collectives for decentralized, distributed optimization: A Collective Intelligence Approach
+C2.01	C2.01	10.1038/s41598-026-62734-6	2026	journal-article	Intentional transmission of knowledge optimises cumulative cultural evolution
+C2.02	C2.02	10.1017/9781009468862.010	2024	book-chapter	Cumulative Cultural Evolution
+C2.03	C2.03	10.4324/9781003221289-6	2022	book-chapter	Cumulative Cultural Evolution
+C2.04	C2.04	10.1016/b978-0-12-804042-3.00095-6	2017	book-chapter	The Cultural Capacity of Human and Nonhuman Primates: Social Learning, Innovation, and Cumulative Cultural Evolution
+C2.05	C2.05	10.1038/s41598-023-47018-7	2023	journal-article	Conditions under which faithful cultural transmission through teaching promotes cumulative cultural evolution
+C2.06	C2.06	10.7551/978-0-262-33936-0-ch082	2016	proceedings-article	Divergent Cumulative Cultural Evolution
+C2.07	C2.07	10.1162/978-0-262-33936-0-ch082	2016	proceedings-article	Divergent Cumulative Cultural Evolution
+C2.08	C2.08	10.1073/pnas.1610005113	2016	journal-article	Understanding cumulative cultural evolution
+C2.09	C2.09	10.1007/s40614-026-00496-2	2026	journal-article	Behavior and Cumulative Cultural Evolution
+C2.10	C2.10	10.1098/rspb.2018.0712	2018	journal-article	What is cumulative cultural evolution?
+C2.11	C2.11	10.1093/oxfordhb/9780198869252.013.13	2023	book-chapter	What Is Cumulative Cultural Evolution?
+C2.12	C2.12	10.1371/journal.pone.0040989	2012	journal-article	Cumulative Cultural Evolution and Demography
+C3.01	C3.01	10.1073/pnas.1421402112	2015	journal-article	Major evolutionary transitions in individuality
+C3.02	C3.02	10.1098/rstb.2021.0414	2023	journal-article	Human cooperation and evolutionary transitions in individuality
+C3.03	C3.03	10.1111/j.1420-9101.2006.01142.x	2006	journal-article	Cooperation and conflict during evolutionary transitions in individuality
+C3.04	C3.04	10.1098/rstb.2021.0408	2023	journal-article	Major evolutionary transitions in individuality between humans and AI
+C3.05	C3.05	10.1098/rspb.2019.2805	2020	journal-article	Operationalizing evolutionary transitions in individuality
+C3.06	C3.06	10.1007/s12064-019-00294-2	2019	journal-article	Evolutionary transitions in heritability and individuality
+C3.07	C3.07	10.1101/192443	2017	posted-content	Evolutionary Transitions in Heritability and Individuality
+C3.08	C3.08	10.1093/jeb/voag007	2026	journal-article	Evolutionary transitions and reversions in individuality
+C3.09	C3.09	10.7551/mitpress/9780262015240.003.0010	2011	book-chapter	Evolutionary Transitions in Individuality: Multicellularity and Sex
+C3.10	C3.10	10.1201/9780429343001-13	2021	book-chapter	Phenotypic Plasticity and Evolutionary Transitions in Individuality
+C3.11	C3.11	10.7551/mitpress/8775.003.0015	2011	book-chapter	Evolutionary Transitions in Individuality: Multicellularity and Sex
+C3.12	C3.12	10.1038/374227a0	1995	journal-article	The major evolutionary transitions
+E1.01	E1.01	10.1007/978-3-031-58757-3_20	2024	book-chapter	Anthropic Selection
+E1.02	E1.02	10.1142/9789812799678_0012	2001	proceedings-article	ANTHROPIC SELECTION
+E1.03	E1.03	10.1007/978-3-319-57040-2_20	2017	book-chapter	Anthropic Selection
+E1.04	E1.04	10.1093/acprof:oso/9780199587049.003.0005	2011	book-chapter	The anthropic Earth
+E1.05	E1.05	10.1515/9780773557703-056	2019	book-chapter	Abiogenesis
+E1.06	E1.06	10.1145/2341836.2341838	2012	proceedings-article	Abiogenesis
+E1.07	E1.07	10.1007/978-3-642-11274-4_2	2011	book-chapter	Abiogenesis
+E1.08	E1.08	10.2307/j.ctvhrd17j.58	2019	book-chapter	ABIOGENESIS
+E1.09	E1.09	10.2210/rcsb_pdb/goodsell-gallery-034	2021	journal-article	Abiogenesis
+E1.10	E1.10	10.1007/978-1-4020-6754-9_49	2008	book-chapter	Abiogenesis
+E1.11	E1.11	10.1002/0471684228.egp00025	2004	other	Abiogenesis
+E1.12	E1.12	10.1007/978-3-662-65093-6_2	2023	book-chapter	Abiogenesis
+E2.01	E2.01	10.1126/sciadv.ads5698	2025	journal-article	A reassessment of the “hard-steps” model for the evolution of intelligent life
+E2.02	E2.02	10.1007/978-0-387-74288-5_6	2007	book-chapter	Water, Life, and Planetary Geodynamical Evolution
+E2.03	E2.03	10.1007/s11214-007-9149-7	2007	journal-article	Water, Life, and Planetary Geodynamical Evolution
+E2.04	E2.04	10.1098/rsta.1988.0072	1988	journal-article	Planetary environments and the conditions of life
+E2.05	E2.05	10.1007/s11084-008-9135-4	2008	journal-article	Habitability of Enceladus: Planetary Conditions for Life
+E2.06	E2.06	10.1016/j.pss.2014.04.015	2014	journal-article	Editorial: Special issue “Planetary evolution and life”
+E2.07	E2.07	10.1038/306129a0	1983	journal-article	Intelligent steps
+E2.08	E2.08	10.1016/0307-4412(93)90077-d	1993	journal-article	Steps towards life: a perspective on evolution
+E2.09	E2.09	10.5860/choice.30-3812	1993	journal-article	Steps towards life: a perspective on evolution
+E2.10	E2.10	10.1098/rstb.2024.0105	2025	journal-article	The hard steps model and whole Earth-system transitions
+E2.11	E2.11	10.1007/978-94-010-3473-9_40	1968	book-chapter	Dynamical Evolution of a Model Planetary Nebula
+E2.12	E2.12	10.1017/s0074180900020702	1968	journal-article	Dynamical Evolution of a Model Planetary Nebula
+E3.01	E3.01	10.1126/science.260.5107.475.b	1993	journal-article	Extraterrestrial Intelligence
+E3.02	E3.02	10.1142/9789812816818_0010	1998	book-chapter	EXTRATERRESTRIAL INTELLIGENCE
+E3.03	E3.03	10.5860/choice.33-2709	1996	journal-article	Extraterrestrial intelligence
+E3.04	E3.04	10.1126/science.260.5107.474	1993	journal-article	Extraterrestrial Intelligence
+E3.05	E3.05	10.1038/scientificamerican0610-40a	2010	journal-article	Extraterrestrial Intelligence
+E3.06	E3.06	10.1007/978-1-85233-897-8_13	2004	book-chapter	Extraterrestrial intelligence
+E3.07	E3.07	10.1126/science.260.5107.475.a	1993	journal-article	Extraterrestrial Intelligence
+E3.08	E3.08	10.1038/242355a0	1973	journal-article	Extraterrestrial Intelligence
+E3.09	E3.09	10.1017/9781108355162.010	2018	book-chapter	Extraterrestrial INtelligence
+E3.10	E3.10	10.1126/science.260.5107.475	1993	journal-article	Extraterrestrial Intelligence
+E3.11	E3.11	10.1126/science.260.5107.475-a	1993	journal-article	Extraterrestrial Intelligence
+E3.12	E3.12	10.1126/science.475-a	1993	journal-article	Extraterrestrial Intelligence
+G1.01	G1.01	10.1007/978-3-642-27437-4_4	2012	book-chapter	Statistical Fermi paradox and Galactic travels
+G1.02	G1.02	10.1093/acprof:oso/9780198723547.003.0009	2016	book-chapter	Space colonization and the Fermi Paradox
+G1.03	G1.03	10.1016/j.actaastro.2026.04.003	2026	journal-article	Redshifted civilizations, galactic empires, and the Fermi paradox
+G1.04	G1.04	10.1017/s1473550418000101	2018	journal-article	Invasion percolation solves Fermi Paradox but challenges SETI projects
+G1.05	G1.05	10.1007/978-3-662-44185-5_1862	2015	book-chapter	Fermi Paradox
+G1.06	G1.06	10.1007/978-3-642-11274-4_1862	2011	book-chapter	Fermi Paradox
+G1.07	G1.07	10.1145/2897841.2964192	2016	proceedings-article	Fermi paradox
+G1.08	G1.08	10.1007/978-3-642-27833-4_1862-4	2014	book-chapter	Fermi Paradox
+G1.09	G1.09	10.1007/978-3-662-65093-6_1862	2023	book-chapter	Fermi Paradox
+G1.10	G1.10	10.22323/1.096.0023	2010	proceedings-article	Fermi – Galactic Sources
+G1.11	G1.11	10.1089/ast.2015.1411	2016	journal-article	Interstellar Travel and Galactic Colonization: Insights from Percolation Theory and the Yule Process
+G1.12	G1.12	10.66311/jccdrrs.01.01.02	2026	journal-article	The Fermi Paradox
+G2.01	G2.01	10.3847/1538-3881/ad217d	2024	journal-article	Technosignatures Longevity and Lindy's Law
+G2.02	G2.02	10.1360/tb-2022-1033	2022	journal-article	Progress of radio search for extraterrestrial intelligence technosignatures
+G2.03	G2.03	10.3847/1538-3881/ac5e3d	2022	journal-article	Setigen: Simulating Radio Technosignatures for the Search for Extraterrestrial Intelligence
+G2.04	G2.04	10.5194/epsc2026-690	2026	posted-content	Surface Technosignatures: Searching for Signs of Artificial Patterning on Extraterrestrial Terrain
+G2.05	G2.05	10.3847/1538-3881/abec48	2021	journal-article	Longevity Is the Key Factor in the Search for Technosignatures
+G2.06	G2.06	10.52202/078358-0002	2024	proceedings-article	Lindy's Technosignatures
+G2.07	G2.07	10.3847/1538-3881/acf12a	2023	journal-article	A Search for Extraterrestrial Technosignatures in Archival FAST Survey Data Using a New Procedure
+G2.08	G2.08	10.1017/9781009411257.015	2024	book-chapter	Technosignatures
+G2.09	G2.09	10.1002/essoar.10503784.1	2020	posted-content	Astrophysical Technosignatures
+G2.10	G2.10	10.1088/2514-3433/adf5aech13	2026	book-chapter	Optical Communication Technosignatures
+G2.11	G2.11	10.1088/2514-3433/adf5aech12	2026	book-chapter	Radio Technosignatures
+G2.12	G2.12	10.3847/1538-4357/ae29b6	2026	journal-article	Microlensing Signatures of Dyson Sphere–like Structures around Primordial Black Holes as Technosignatures of Extraterrestrial Advanced Civilizations
+G3.01	G3.01	10.1051/0004-6361/202556298	2025	journal-article	The Nearby Evolved Stars Survey
+G3.02	G3.02	10.3847/1538-4357/ac5b09	2022	journal-article	Nonthermal Radio Continuum Emission from Young Nearby Stars
+G3.03	G3.03	10.22201/ia.14052059p.2026.61.33	2026	journal-article	Search for nearby stars in the radio frequencies
+G3.04	G3.04	10.1086/191401	1989	journal-article	A VLA survey of nearby flare stars
+G3.05	G3.05	10.1111/j.1749-6632.1975.tb31457.x	1975	journal-article	UPPER MASS LIMITS FOR NEUTRON STARS
+G3.06	G3.06	10.1086/115143	1989	journal-article	Radio observations of a complete sample of nearby stars
+G3.07	G3.07	10.1016/j.actaastro.2013.09.009	2014	journal-article	A novel SETI strategy targeting the solar focal regions of the most nearby stars
+G3.08	G3.08	10.1093/mnrasl/slt177	2014	journal-article	Fast radio bursts may originate from nearby flaring stars
+G3.09	G3.09	10.1017/s1743921313008776	2013	journal-article	‘Dust around Nearby Stars’ The Survey Observational Results
+G3.10	G3.10	10.1051/0004-6361/200911716	2010	journal-article	Deep imaging survey of young, nearby austral stars
+G3.11	G3.11	10.1051/0004-6361/201321050	2013	journal-article	DUst around NEarby Stars. The survey observational results
+G3.12	G3.12	10.22323/1.277.0020	2018	proceedings-article	All-sky radio SETI
+M1.01	M1.01	10.1111/csp2.427	2021	journal-article	Imperfect detection biases extinction‐debt assessments
+M1.02	M1.02	10.1111/j.2041-210x.2010.00017.x	2010	journal-article	Design of occupancy studies with imperfect detection
+M1.03	M1.03	10.1111/2041-210x.12761	2017	journal-article	Graphical diagnostics for occupancy models with imperfect detection
+M1.04	M1.04	10.1534/genetics.166.2.1105	2004	journal-article	Selection, Subdivision and Extinction and Recolonization
+M1.05	M1.05	10.1093/genetics/166.2.1105	2004	journal-article	Selection, Subdivision and Extinction and Recolonization
+M1.06	M1.06	10.1890/10-2403.1	2011	journal-article	Estimating thresholds in occupancy when species detection is imperfect
+M1.07	M1.07	10.1111/2041-210x.12815	2017	journal-article	Estimating occupancy and abundance using aerial images with imperfect detection
+M1.08	M1.08	10.1214/aoap/1177004605	1995	journal-article	Stepping-Stone Models with Extinction and Recolonization
+M1.09	M1.09	10.4080/are.2017/010	2017	book-chapter	Accounting for imperfect detection in estimates of yearly site occupancy
+M1.10	M1.10	10.1016/s0025-5564(01)00092-x	2002	journal-article	Population extinction and recolonization in human demographic history
+M1.11	M1.11	10.1016/0169-5347(91)90139-o	1991	journal-article	Genetic consequences of local population extinction and recolonization
+M1.12	M1.12	10.1007/s10182-017-0292-5	2017	journal-article	Species occupancy estimation and imperfect detection: shall surveys continue after the first detection?
+M2.01	M2.01	10.1111/j.1541-0420.2006.00637_1.x	2006	journal-article	On Identifiability in Capture–Recapture Models
+M2.02	M2.02	10.29244/jmap.4.1.13-22	2005	journal-article	IDENTIFIABILITY OF HIDDEN MARKOV MODELS
+M2.03	M2.03	10.1201/9781003244097	2026	monograph	Bayesian Analysis of Capture-Recapture Data with Hidden Markov Models
+M2.04	M2.04	10.32800/abc.2004.27.0087	2004	journal-article	Individual heterogeneity and identifiability in capture-recapture models
+M2.05	M2.05	10.1002/wics.1326	2014	journal-article	Semiparametric hidden Markov models: identifiability and estimation
+M2.06	M2.06	10.1007/s40300-019-00156-3	2019	journal-article	Parameter redundancy and identifiability in hidden Markov models
+M2.07	M2.07	10.1109/icassp.2012.6288268	2012	proceedings-article	On the identifiability of multi-observer hidden Markov models
+M2.08	M2.08	10.1214/15-sts542	2016	journal-article	Multivariate State Hidden Markov Models for Mark-Recapture Data
+M2.09	M2.09	10.1101/025569	2015	posted-content	Multivariate State Hidden Markov Models for Mark-Recapture Data
+M2.10	M2.10	10.1080/01621459.2000.10473926	2000	journal-article	Capture-Recapture Models
+M2.11	M2.11	10.1101/052266	2016	posted-content	EM and component-wise boosting for Hidden Markov Models: a machine-learning approach to capture-recapture
+M2.12	M2.12	10.3389/fevo.2021.598325	2021	journal-article	A Test for the Underlying State-Structure of Hidden Markov Models: Partially Observed Capture-Recapture Data
+M3.01	M3.01	10.1103/physreve.95.052404	2017	journal-article	Delayed bet-hedging resilience strategies under environmental fluctuations
+M3.02	M3.02	10.1103/physrevlett.119.108103	2017	journal-article	Bet Hedging against Demographic Fluctuations
+M3.03	M3.03	10.1007/978-3-319-19650-3_3695	2021	book-chapter	Environmental Unpredictability and Bet-Hedging
+M3.04	M3.04	10.1007/978-3-319-16999-6_3695-1	2018	book-chapter	Environmental Unpredictability and Bet-Hedging
+M3.05	M3.05	10.1086/303355	2000	journal-article	Bet‐Hedging Diapause Strategies in Stochastic Environments
+M3.06	M3.06	10.1109/cdc.2016.7798903	2016	proceedings-article	Dynamic analysis of bet-hedging strategies as a protection mechanism against environmental fluctuations
+M3.07	M3.07	10.1007/978-1-4020-6754-9_1698	2008	book-chapter	Bet‐Hedging
+M3.08	M3.08	10.1007/978-1-4020-6359-6_290	2008	book-chapter	Bet-Hedging
+M3.09	M3.09	10.1007/0-306-48380-7_461	2004	book-chapter	Bet-Hedging
+M3.10	M3.10	10.4161/cib.14161	2011	journal-article	Bacterial persistence and bet hedging in<i>Sinorhizobium meliloti</i>
+M3.11	M3.11	10.1101/2020.04.08.032904	2020	posted-content	Bet hedging buffers budding yeast against environmental instability
+M3.12	M3.12	10.1093/oed/4026689387	2023	book-chapter	bet-hedging, adj.

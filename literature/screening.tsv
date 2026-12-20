@@ -1,0 +1,181 @@
+rank	decision	extent	reason
+L1.01	keep	abstract	Earth extremophiles broaden priors on environments, no independent genesis
+L1.02	exclude	title	News item on the discipline
+L1.03	keep	abstract	Geometric signatures proposed conditionally, needs an abiotic null
+L1.04	open	title	Search without a universal definition could weaken our use of proxies, no abstract here
+L1.05	exclude	title	General popular overview, no targeted decision
+L1.06	exclude	title	Introductory history, no targeted decision
+L1.07	exclude	title	Book notice
+L1.08	keep	abstract	Extraterrestrial origin assertion, useful challenge to independence, no support assessed
+L1.09	exclude	title	Particular habitat, no general criterion apparent
+L1.10	keep	abstract	Definitions affect the target of searches
+L1.11	exclude	abstract	Insurance, wrong meaning
+L1.12	open	title	Autonomy plus open-endedness could disqualify our finite proxies, seek article version
+L2.01	open	title	Specific replication physics, no abstract here
+L2.02	exclude	title	Machine learning task, weak link to copying or persistence
+L2.03	exclude	abstract	General framework, no direct copying or control constraint
+L2.04	open	title	Information and costs, seek primary work on logical irreversibility
+L2.05	keep	abstract	Driven nonliving structures warn against defining life by dissipation
+L2.06	keep	abstract	Detailed balance can be broken without life
+L2.07	exclude	title	Generic thermodynamics, no specified mechanism
+L2.08	exclude	title	Generic thermodynamics, no specified mechanism
+L2.09	exclude	title	Generic thermodynamics, no specified mechanism
+L2.10	exclude	title	Generic thermodynamics, no specified mechanism
+L2.11	exclude	title	Generic thermodynamics, no specified mechanism
+L2.12	exclude	title	Generic thermodynamics, no specified mechanism
+L3.01	keep	abstract	History can break static averaging in a terrestrial example, Europe PMC
+L3.02	open	title	Memory trade-off, verify correction before relying on it
+L3.03	open	title	Correction to L3.02, do not count as independent evidence
+L3.04	keep	abstract	Density and environmental stochasticity complicate a single fitness score, Europe PMC
+L3.05	keep	abstract	Heterogeneous responses challenge identical-agent timing
+L3.06	duplicate	title	Same title and leading authors as L3.05, preprint
+L3.07	exclude	title	Workload timekeeping
+L3.08	keep	abstract	Rapid reversals can punish short-term improvement in a model, Europe PMC
+L3.09	exclude	title	Children's recall task, different meaning of fitness
+L3.10	keep	abstract	Preprint contests universal geometric-mean rankings in evolving competitive populations
+L3.11	keep	abstract	Digital evolution model links conditional responses with retention
+L3.12	duplicate	title	Same title and leading authors as L3.11, preprint
+C1.01	open	title	Interaction as a cognitive unit, no abstract here
+C1.02	open	title	Emergent cognition, insufficient metadata
+C1.03	exclude	title	Education application, no nonhuman comparison apparent
+C1.04	keep	abstract	Comparative capacities suggest multiple cognitive dimensions
+C1.05	exclude	title	Specific organization and computing platform
+C1.06	exclude	title	Designed consensus protocol, no evolutionary contrast apparent
+C1.07	open	title	Comparative overview, no abstract here
+C1.08	open	title	Comparative overview, unclear relationship to C1.07
+C1.09	open	title	Comparative overview, no abstract here
+C1.10	duplicate	title	Same encyclopedia entry by Vonk as C1.07 in another version
+C1.11	exclude	title	Data-sharing application
+C1.12	exclude	title	Designed optimization algorithm
+C2.01	keep	abstract	Human evidence for strategic selection of transmitted information in a specific task
+C2.02	open	title	General chapter, no abstract here
+C2.03	open	title	General chapter, no abstract here
+C2.04	open	title	Comparative account could delimit a cumulative criterion
+C2.05	keep	abstract	Model of task-dependent transmission costs
+C2.06	open	title	Divergence could counter a single accumulation index
+C2.07	duplicate	title	Same authors, chapter number and title as C2.06
+C2.08	open	title	Interpretive piece, no abstract here
+C2.09	open	title	Alternative conceptualization, no abstract here
+C2.10	keep	abstract	Core versus extended criteria matter for nonhuman attribution
+C2.11	keep	abstract	Borderline cases sensitive to definitions
+C2.12	keep	abstract	Demographic models differ in sensitivity to assumptions, Europe PMC
+C3.01	keep	abstract	Cooperation and integration are distinct
+C3.02	keep	abstract	Conflict could separate human coordination and collective individuality
+C3.03	open	title	Conflict is a possible omitted mechanism
+C3.04	keep	abstract	Speculative example of a substrate-spanning collective
+C3.05	keep	abstract	Quantitative indicators, proposes near irreversibility of inseparability
+C3.06	open	title	Published version of C3.07 may differ, do not double-count
+C3.07	keep	abstract	Preprint on how collective inheritance depends on aggregation
+C3.08	keep	abstract	Conceptual challenge via two types of reversion
+C3.09	exclude	title	Specific path involving sex, outside selected mechanisms
+C3.10	open	title	Links plasticity and individuality, no abstract here
+C3.11	duplicate	title	Same Michod chapter title as C3.09
+C3.12	open	title	Foundational synthesis, seek comparative accounts
+E1.01	open	title	Observer selection theory, no abstract here
+E1.02	open	title	Observer selection theory, no abstract here
+E1.03	duplicate	title	Same chapter authors and title as E1.01, earlier edition
+E1.04	open	title	Title may connect habitability and observation, no abstract here
+E1.05	exclude	title	Generic entry without chronological inference in title
+E1.06	exclude	title	Generic entry without chronological inference in title
+E1.07	exclude	title	Generic entry without chronological inference in title
+E1.08	exclude	title	Generic entry without chronological inference in title
+E1.09	exclude	title	Gallery record
+E1.10	exclude	title	Generic entry without chronological inference in title
+E1.11	exclude	title	Generic entry without chronological inference in title
+E1.12	exclude	title	Generic entry without chronological inference in title
+E2.01	keep	abstract	Environmental windows can mimic intrinsically unlikely steps
+E2.02	open	title	Geodynamics could gate conditions, no direct timing model apparent
+E2.03	duplicate	title	Matching chapter and journal title and authors, treat as E2.02 for screening
+E2.04	keep	abstract	Historical example of a speculative geophysical prerequisite
+E2.05	exclude	title	Single Solar System object
+E2.06	exclude	title	Editorial introduction
+E2.07	exclude	title	No explicit link with evolutionary timing
+E2.08	exclude	title	Book review
+E2.09	exclude	title	Book notice
+E2.10	keep	abstract	Long coupled transitions can coexist with a reduced count of rare steps
+E2.11	exclude	title	Planetary nebula dynamics
+E2.12	exclude	title	Planetary nebula dynamics
+E3.01	open	title	Letter cluster lacks indication of position on contingency
+E3.02	open	title	Unspecified treatment of intelligence, no abstract here
+E3.03	exclude	title	Book notice
+E3.04	open	title	Letter cluster lacks indication of position on contingency
+E3.05	exclude	title	Popular overview without indicated mechanism
+E3.06	open	title	Unspecified treatment of intelligence, no abstract here
+E3.07	open	title	Letter cluster lacks indication of position on contingency
+E3.08	open	title	Unspecified treatment, no abstract here
+E3.09	open	title	Unspecified treatment of intelligence, no abstract here
+E3.10	duplicate	title	Apparent duplicate within letter cluster E3.07, same author journal page and year
+E3.11	duplicate	title	Apparent duplicate within letter cluster E3.01, same author journal page and year
+E3.12	duplicate	title	Apparent duplicate within letter cluster E3.01, same author journal page and year
+G1.01	open	title	Statistical travel model might inform timing
+G1.02	open	title	Space colonization assumptions, no abstract here
+G1.03	open	title	Galactic scale hypothesis, no abstract here
+G1.04	keep	abstract	Spatial voids under an invasion process
+G1.05	duplicate	title	Earlier Prantzos entry, relate to G1.09
+G1.06	duplicate	title	Earlier Prantzos entry, relate to G1.09
+G1.07	exclude	title	ACM item with no indicated travel mechanism
+G1.08	duplicate	title	Earlier Prantzos entry, relate to G1.09
+G1.09	open	title	General reference, no mechanism specified
+G1.10	exclude	title	Fermi instrument, wrong meaning
+G1.11	keep	abstract	Percolation and correlations as potential diagnostics
+G1.12	keep	abstract	Self-destruction generalized from humans, case of a premise to question
+G2.01	keep	abstract	Lifetime distribution may challenge expectations of very long-lived first finds
+G2.02	open	title	Radio review, target populations uncertain
+G2.03	keep	abstract	Injection tests for specific radio morphologies
+G2.04	keep	abstract	Proposal for surface searches, human training examples can bias recognition
+G2.05	keep	abstract	Signature timescale separable from producer lifetime
+G2.06	open	title	Related to G2.01, do not assume independent evidence
+G2.07	keep	abstract	Interference removal can also suppress synthetic signals
+G2.08	open	title	General chapter on signatures
+G2.09	keep	abstract	Speculative channels beyond familiar communication
+G2.10	open	title	Optical communication assumptions
+G2.11	open	title	Radio communication assumptions
+G2.12	exclude	title	Specific speculative engineering and source configuration
+G3.01	exclude	title	Stellar evolution
+G3.02	exclude	title	Nonthermal emission of young stars
+G3.03	exclude	title	Stellar radio search, no indicated SETI analysis
+G3.04	exclude	title	Flare stars
+G3.05	exclude	title	Neutron-star masses
+G3.06	exclude	title	General stellar observations, no indicated SETI analysis
+G3.07	open	title	Focused strategy but no limits in title
+G3.08	exclude	title	Astrophysical bursts
+G3.09	exclude	title	Dust
+G3.10	exclude	title	Imaging of young stars
+G3.11	exclude	title	Dust
+G3.12	open	title	Search strategy, no survey limits in record
+M1.01	keep	abstract	Simulated imperfect lists bias assessments of extinction
+M1.02	keep	abstract	Trade-off between sites and replication depends on objective
+M1.03	keep	abstract	Separate diagnostics for state and observation models
+M1.04	duplicate	title	Same Cherry paper as M1.05 by author title year and page
+M1.05	exclude	title	Genetic subdivision, no detection process indicated
+M1.06	open	title	Thresholds and imperfect detection
+M1.07	exclude	title	Specific remote imagery and abundance application
+M1.08	keep	abstract	Spatial heterogeneity can change effects of local losses in a particular process
+M1.09	open	title	Annual occupancy measurement
+M1.10	exclude	title	Human demographic history
+M1.11	exclude	title	Genetic consequences only
+M1.12	open	title	Sequential stopping could affect inference
+M2.01	keep	abstract	Restricted mixing families can restore identifiability
+M2.02	keep	abstract	Finite mixture link, assumptions not given in summary
+M2.03	open	title	Book on HMM inference, no detail on identifiability
+M2.04	keep	abstract	Population size can be unidentified across detection mixtures
+M2.05	keep	abstract	Dependence can aid identifiability, avoid blanket impossibility claims
+M2.06	open	title	Parameter redundancy potentially central
+M2.07	open	title	Multiple channels may break degeneracy
+M2.08	keep	abstract	Partial knowledge of multivariate latent states
+M2.09	duplicate	title	Same title and authors as M2.08, preprint
+M2.10	exclude	title	General overview, no identification problem indicated
+M2.11	exclude	title	Fitting algorithm, no identification problem indicated
+M2.12	keep	abstract	State tests for a mixture of partial and perfectly labelled data
+M3.01	keep	abstract	Delays need not monotonically hurt in a theoretical model, Europe PMC
+M3.02	keep	abstract	Demographic variation alone may favor diversification in a model, Europe PMC
+M3.03	open	title	General treatment, no summary here
+M3.04	duplicate	title	Another version of M3.03
+M3.05	keep	abstract	Population limits matter for modeled timing strategies, Europe PMC
+M3.06	open	title	Related to M3.01, no direct comparison available
+M3.07	exclude	title	Generic reference entry
+M3.08	exclude	title	Generic reference entry
+M3.09	exclude	title	Generic reference entry
+M3.10	exclude	title	Narrow case, no broader comparison in record
+M3.11	exclude	title	Single system, already have a fluctuating-condition counterexample in L3.01
+M3.12	exclude	title	Dictionary entry
