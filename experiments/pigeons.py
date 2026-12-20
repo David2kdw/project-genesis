@@ -18,22 +18,24 @@ SIZE = 1231215640
 URL = "https://ndownloader.figshare.com/files/31043605"
 BASE = "figshare/data/"
 RAW = BASE + "raw/"
-# Half-open offsets for two small text members, then raw data, third map
+# Half-open offsets for two mapping tables and a selection mask,
+# followed by raw data, third map
 # and ZIP central directory. No need for a 1.23 GB download. No extraction.
 PARTS = (
     (738637,738789,"f8e080e139fe6e19b95cb5d515a39d941c6e7789f4a36fbc1c1f18d88e4d3a7b"),
+    (38100559,38101419,"5605ded9b0676f4e95448f84ad8ea09e5334e969351c41998174614683fcb4f8"),
     (1002073485,1002073616,"c893ac5c6801e51f6ea8fc553717be9aaf714e0844928ea1e0b6a7d60b2b249b"),
     (1041122989,SIZE,"5fa11d50d161ddd4cad1f9679e9bacb4c1cb7ab6c39c0eaa1c8f75b77385aae6"),
 )
 
 
-def verify(path=PATH):
+def verify(path=PATH,*,size=SIZE,parts=PARTS):
     """The digest is of each needed segment, not the unrequested remainder."""
     path = Path(path)
-    if path.stat().st_size != SIZE:
+    if path.stat().st_size != size:
         raise ValueError("wrong archive size")
     with path.open("rb") as f:
-        for a,b,want in PARTS:
+        for a,b,want in parts:
             f.seek(a)
             left = b-a
             h = sha256()
@@ -47,7 +49,7 @@ def verify(path=PATH):
                 raise ValueError(f"unexpected data at offset {a}. Check the version.")
 
 
-def fetch(path=PATH):
+def fetch(path=PATH,*,url=URL,size=SIZE,parts=PARTS):
     """Optional serial transfer, no access by default. Retry only by hand."""
     path = Path(path)
     if path.exists():
@@ -56,27 +58,27 @@ def fetch(path=PATH):
     tmp = path.with_suffix(path.suffix+".part")
     step = 10_000_000
     with tmp.open("xb") as dest:
-        dest.truncate(SIZE)
-        for low,high,_ in PARTS:
+        dest.truncate(size)
+        for low,high,_ in parts:
             dest.seek(low)
             for start in range(low,high,step):
                 end = min(start+step,high)
                 section = f"{start}-{end-1}"
                 print("Fetching",section,flush=True)
-                request = Request(URL,headers={
+                request = Request(url,headers={
                     "User-Agent":"ProjectGenesis-EvidenceMap/1.0 (academic research)",
                     "Range":f"bytes={section}","Accept-Encoding":"identity"})
                 with urlopen(request,timeout=90) as response:
                     if (response.status!=206 or
-                            response.headers.get("Content-Range")!=f"bytes {section}/{SIZE}"):
+                            response.headers.get("Content-Range")!=f"bytes {section}/{size}"):
                         raise ValueError("server did not return the requested range")
                     data = response.read(end-start+1)
                     if len(data)!=end-start:
                         raise ValueError("incomplete segment")
                 dest.write(data)
-                if end!=SIZE:
+                if end!=size:
                     time.sleep(5)
-    verify(tmp)
+    verify(tmp,size=size,parts=parts)
     tmp.rename(path)
 
 
