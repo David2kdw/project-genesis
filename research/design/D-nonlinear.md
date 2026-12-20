@@ -1,0 +1,21 @@
+# D2e · What if records can be interpreted together?
+
+After proving D2d for linear estimates. The result could be an artifact of requiring weights to ignore the measured field. In a collection of records from two instants, the distribution of observed values may itself identify the two field levels, leaving only the orientation in time unresolved. Test this with the **same ages, measurements, mutual information and squared loss**. This is a restriction to parallel records of a single contrast and two real epochs, not a general assertion about cognition.
+
+Let the change of the contrast be centered normal of variance 2, with arbitrary unknown initial contrast. Independent instrument errors are centered normal of known variance \(s>0\), independent of the true ages (0/1 equiprobable) and reports. All old records refer to one state, all fresh records to the other. The desired quantity is the current contrast. N and E have a fixed **total** \(b\) bits as in D2d. Allow all measurable readers. Aim for a minimax risk over the arbitrary initial level, averaging over its changes, measurements and reports. A reader equivariant to a common shift gives a natural upper bound. An oracle for the two unordered current and previous levels provides a lower bound after handling the location nuisance.
+
+## Preliminary analytical predictions before computing
+
+Write \(U=D^2/4\) for the squared half-separation, \(x=U/s\), \(c=2\ln2\) and \(\Psi(t)=\mathbb E\operatorname{sech}^2(t+\sqrt t\,Z)\) for \(Z\) standard normal. It is the mean square error of inferring a fair sign in a Gaussian observation with that signal-to-noise ratio. With \(m\to\infty\) I expect
+\[
+ R_N=\mathbb E U\Psi(cb[1-\Psi(x)]),\qquad
+ R_E=\mathbb E U\Psi(Kx),\quad K\sim\operatorname{Poisson}(b).
+\]
+Check the limiting normal log odds for N and the mixture over measured signs for E. Prove attainability without a hidden common zero, or state what remains unproved. Compare to both linear risks at every sampled setting. Decompose any apparent violation (numerical, decision criterion, or statistical model error).
+
+- Small \(b\) should favor N, whose initial improvement may be a factor \(c\) larger. For fixed noise and sufficiently large \(b\), I now predict N is **again** better. The risk may decrease as \((s/b)^{3/2}\) with \(R_N/R_E\to c^{-3/2}\). Prove or disprove. This order takes the large-record limit first. In the opposite low-noise regime exact dates might still win at intermediate \(b\).
+- One approach uses the Laplace mixture for \(\Psi\) given by the cosine transform of the hyperbolic secant. At a fixed normalized separation \(x\), compare the exponents \(1-\exp(-Lx)\) and \(cL(1-\Psi(x))\) with \(L=(1+t^2)/2,\ t\ge0\) of density \(\operatorname{sech}(\pi t/2)\). Their order may switch only once in \(t\). Try to obtain a unique boundary in \(s\) at fixed budget via single crossing in \(x\). Do not assume a single boundary in \(b\) at fixed \(s\).
+- Use independent quadrature or analytic bounds, including the two orders of integration. At minimum \(s=.0001,.001,.01,.05,.125,.25,.5,1,2,5,10\) and \(b=.01,.1,.5,1,2,4,8,16,32,64,128\). Validate any selected reversal using a second method. For each budget where it exists, bracket the matching variance. At small noise avoid quadrature that can miss a narrow transition near zero. Confirm large-\(b\) limits, and be explicit about numerical tolerances versus sign proofs.
+- Hold out fresh simulation for testing attainability. At \(s=.01,.125,1\) and \(b=1,4,16\), simulate at least 16,384 histories each at \(m=32,256,2048\) (seeds starting at 52850000). Compare the oracle for unordered levels, a data-only nonlinear rule estimating center and half-gap from sample mean and second moment, and the linear solution using identical observations in a trial. Include Monte Carlo SEs, the larger finite-sample failures and any non-negligible gap from the ideal limit. The moment reader need not dominate finite-sample linear rules. State any refinements prior to reruns on fresh seeds.
+
+Further question. The self-revelation of two levels owes much to all changes occurring between only two dates. Study robustness to imbalanced ages or extra states after these checks.
