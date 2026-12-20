@@ -82,3 +82,44 @@ class Regular(unittest.TestCase):
                 np.testing.assert_array_equal(y,0)
             with self.assertRaises(ValueError):
                 simulate(np.random.default_rng(7),self.p,11,"squares",v,8,[10,10])
+
+    def test_reachable_cliques(self):
+        from experiments.regular_score import clique
+        rng = np.random.default_rng(498132)
+        from itertools import combinations
+        for g in GRAPHS:
+            adj = adjacency(g)
+            x = np.zeros((21,36),int)
+            for row in x:
+                present = rng.choice(36,9,replace=False)
+                row[present] = 1
+                m = max(len(v) for k in range(1,10) for v in combinations(present,k)
+                        if adj[np.ix_(v,v)].sum()==k*(k-1))
+                self.assertEqual(clique(g,row),m)
+
+    def test_monotone_boxes(self):
+        from experiments.regular_proof import update,num,N
+        def floats(z):
+            return np.array([t.lo/N for t in z])
+        for s in (".03312376",".63","1"):
+            z = tuple(num(v) for v in (".35",".35",s,0))
+            for t,n,m,y,w,e,G in reduce(self.p,"squares",50,float(s)):
+                np.testing.assert_allclose(floats(z),[n,m,y,w],atol=3.e-15,rtol=2.e-14)
+                z = update(*z)
+
+    def test_proxy_limits(self):
+        from experiments.regular_forecast import proxy
+        from experiments.regular_plan import design
+        cfg,cells = design()
+        cfg["time"] = [1,2,10]
+        cfg["proxy"]["n"] = 2048
+        for g in GRAPHS:
+            z = proxy(self.p,g,144000,cfg)
+            x = np.array([r[1] for r in reduce(self.p,g,10)])
+            d,u = noise(self.p,.35,.35,1)
+            self.assertLess(abs(z[:,0].var()*144000/u-1),.12)
+            np.testing.assert_allclose(z.mean(0),x[cfg["time"]],atol=.00035)
+            for c in cells:
+                if c.kind==g:
+                    v = c.initial()
+                    self.assertAlmostEqual(v[0]@adjacency(g)@v[1]/np.prod(v.sum(1)),KAPPA)
