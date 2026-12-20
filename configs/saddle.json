@@ -1,0 +1,13 @@
+{
+  "seed": 619578123974,
+  "block": 16, "n": 1024, "critical_n": 2048,
+  "K": [1000,8000,64000,512000,4096000,32768000,125000000],
+  "lambda": [-1.0,0.0,0.5],
+  "start": ["high","center"], "high": 0.8, "cut_fraction": 0.5,
+  "laplace": [0.1,0.5], "bins": 8192,
+  "scenarios": {
+    "once": {"d":8,"setting":0.15,"reset":0.97,"success":0.99,"retry":0.0},
+    "partial": {"d":6,"setting":0.21,"reset":0.96,"success":0.96,"retry":0.5},
+    "again": {"d":16,"setting":0.15,"reset":1.0,"success":0.91,"retry":1.0}
+  }
+}
