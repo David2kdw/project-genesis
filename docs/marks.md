@@ -27,3 +27,14 @@ Across all sites, net work changes from +67 to −115 activation units. Viable t
 - **--site** appends a readable per-round ledger for one location. **--detail** additionally saves every site's columns, suitable for reconstructing the complete path for small runs. In these arrays x is the most recent symbol, m the actual incoming mark, k the old writer's offset (d for blank), w and r the current offsets, origin the current founder index, writer_origin the previous writer's founder and parent the previous source location. A missing index is −1. The individual view converts missing labels to JSON null. The age of a physical mark is one step. Further memory can persist in the configuration of copied settings.
 
 Simulation evidence in the JSON belongs to this one seed. The [large binary count experiments](../experiments/convention_counts.cpp) integrate out symbols, identities and ancestry. They use the same allocation law in distribution with matching enabled, without guaranteeing the same sample given a numeric seed.
+
+### Separate priority and continuity
+
+~~~sh
+python -m genesis marks configs/marks.json --seed 5 --steps 300 \
+  --site 13 --fork 120 --shuffle --detail --out runs/shuffle.json
+~~~
+
+After all claims are settled and the winners' offsets are copied, **shuffle** permutes the winners over precisely the places they occupy. The substrate, mark, old writer label, and input stream remain attached to each site. A selected controller moves with its settings, founder, parent index and reservation status. After shuffling, **arrived_by_reservation** says how that controller qualified. Its destination may differ from its parent's site. For a single step, the unchanged branch and the shuffled branch have the same tickets, places filled, complete winners, statuses and newly written marks. Subsequent reads can differ. Use **--no-shuffle** to suspend this rule when starting from a configuration with **shuffle** set to true.
+
+See the [matched, shuffled and collision experiments](../results/handoff/README.md) for unconditional differences and [the global loss result](theory/offers.md) for independent offers. The site engine always samples finite populations. No inference of stationarity can be made from one trace.
