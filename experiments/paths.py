@@ -63,7 +63,7 @@ class Track:
             raise Unusable("malformed")
         times = a[:,2]*HZ
         ticks = np.rint(times).astype(np.int64)
-        if np.abs(times-ticks).max()>1.e-5 or np.ptp(ticks)>HZ*86400:
+        if np.abs(times-ticks).max()>HZ*.002+1.e-7 or np.ptp(ticks)>HZ*86400:
             raise Unusable("clock")
         if np.any(np.diff(ticks)<=0):
             index = np.sort(np.unique(ticks,return_index=True)[1])

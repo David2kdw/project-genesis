@@ -111,3 +111,9 @@ if __name__=="__main__":
     args = p.parse_args()
     rows,routes = compute(args.path,args.workers)
     write_measures(rows)
+    from .flight_shape import report
+    from .flight_summary import summarize
+    report(rows,routes,OUT,eligible,CUT)
+    import csv
+    with (OUT/"measures.csv").open(encoding="utf8") as f:
+        summarize(list(csv.DictReader(f)))
