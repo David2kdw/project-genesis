@@ -53,8 +53,14 @@ class Ladder:
         return out
 
     def full_mean(self):
-        """Only f(H), O(n) recurrence steps with O(loss) stored integers."""
+        """Expected duration from a full reserve."""
+        return self.full_reward()
+
+    def full_reward(self,payments=None):
+        """Integer payments, only f(H). O(n) steps with O(loss) working integers."""
         n = self.capacity+1
+        if payments is not None and len(payments)!=n:
+            raise ValueError("one integer payment per stock level required")
         a,b = self.p.numerator,self.p.denominator
         # Accumulate a^j times the sum of the previous coefficients.
         size = min(self.loss,n)
@@ -69,7 +75,8 @@ class Ladder:
             window_d = a*window_d+d-cutoff*dp[i]
             window_c = a*window_c+c-cutoff*cp[i]
             dp[i],cp[i] = d,c
-            d,c = (b-a)*window_d,(b-a)*window_c+b*power
+            amount = 1 if payments is None else integer(payments[j],"reward",0)
+            d,c = (b-a)*window_d,(b-a)*window_c+b*power*amount
             power *= a
         return Fraction(total_d*c-total_c*d,(power//a)*d)
 
