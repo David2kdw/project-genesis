@@ -69,3 +69,60 @@ For fixed positive endpoints and \(\beta\ge1\),
  C_M=\frac{\beta L^2}{2M}+O(M^{-2}). \tag{4}
 \]
 The Fisher metric is \(\sum_i dx_i^2/x_i\), the ordinary spherical metric after mapping \(x\mapsto2\sqrt{x}\). Its distance is \(L\). All optimal nodes remain in a compact interior set by the ratio bounds. So do nodes of an equally spaced shortest great-circle arc, since it stays in the positive orthant. Uniformly there, for nearby nodes of Fisher distance \(l\), Taylor expansion gives \(D_\beta=\beta l^2/2+O(l^3)\). Summing this along the equally spaced arc proves the upper bound. In the minimizing path the largest step tends to zero because the sum tends to zero, each divergence is nonnegative and the nodes stay in a compact set. For a fixed sufficiently large \(C\), the lower bound \(\beta l^2/2-C l^3\) is convex and increasing on this shrinking range. Jensen and the triangle inequality give at least \(M[\beta (L/M)^2/2-C(L/M)^3]\). This proves (4). The reasoning is uniform on compact families of interior endpoints and bounded \(\beta\ge1\). Thermodynamic length as a leading approximation to dissipation in step equilibrations has a long history. Equality at every finite step count is not needed for (4).
+
+## The correction can have either sign
+
+[Post-hoc design E3b](../../research/design/E-curvature.md). The first diagnostics prompted a closer look at (4). A directed divergence distinguishes the start and end of a small jump, even when the length does not. For the constant-speed shortest Fisher arc \(x(t)\) from the tilted law \(x_0\) to \(u\), let
+\[
+ \mathcal T(x)=\int_0^1\sum_i\frac{\dot x_i^3}{x_i^2}\,dt .
+\]
+Then the **minimum** cost, allowing every node to move, satisfies
+\[
+ C_M=\frac{\beta L^2}{2M}
+       -\frac{\beta(2\beta-1)}{12M^2}\mathcal T(x)
+       +O(M^{-3}). \tag{5}
+\]
+The assumptions are those of (4). The correction need not be negative. In particular, a one-sided finite bound cannot in general be obtained merely by dropping the remainder after the first term.
+
+**Step expansion.** Put \(v=b-a\) for one edge of Fisher length \(l\). On compact subsets of the interior, expanding powers and the logarithm gives
+\[
+ D_\beta(a\|b)=
+ \frac{\beta}{2}\sum_i\frac{v_i^2}{a_i}
+ -\frac{\beta(\beta+1)}{6}\sum_i\frac{v_i^3}{a_i^2}+O(l^4).
+\]
+The same holds at \(\beta=1\) by expanding the logarithm directly. Squared chord differs from squared arc length on the square-root sphere by \(O(l^4)\). Expanding the squared chord gives \(l^2=\sum_i v_i^2/a_i-\frac12\sum_i v_i^3/a_i^2+O(l^4)\). Substitution gives the cubic coefficient in (5).
+
+**Uniform shortness of the optimal steps.** In the proof of (4), the lower comparison function \(f(l)=\beta l^2/2-C l^3\) has second derivative bounded below by a positive constant on the range of the minimizing steps for all large \(M\). Thus
+\[
+ \sum_j (l_j-\overline l)^2=O(M^{-2})
+\]
+by strong convexity and the \(O(M^{-2})\) gap between the upper and lower bounds used there. Also \(\sum_j l_j^2=O(M^{-1})\) by the local quadratic bound, so \(\overline l=O(M^{-1})\). In particular the largest minimizing step is \(O(M^{-1})\).
+
+**Allowing the optimizer to move.** Interpolate the minimizing nodes by constant-speed shortest arcs on subintervals of duration \(1/M\), with probabilities \(p(t)\) and \(y=2\sqrt{p}\) on the sphere. Speeds are uniformly bounded by shortness, and these arcs stay in a compact interior subset. On each smooth piece, accelerations are also uniformly bounded by the equation of spherical geodesics. Therefore the edge expansion summed over the path gives, for this interpolant and also for the evenly sampled reference arc,
+\[
+ \frac{\beta}{2M}\int_0^1|y'|^2 dt
+ -\frac{\beta(2\beta-1)}{12M^2}\mathcal T(p)+O(M^{-3}).
+\]
+Indeed on each piece \(v_i=p'_i(t_{\rm left}+)/M+O(M^{-2})\), and the integrand is uniformly Lipschitz within the piece.
+
+Let \(y_*=2\sqrt x\), \(b=y-y_*\). The endpoints of \(b\) vanish. Using \(y_*''=-(L^2/4)y_*\) and \(2b\cdot y_*=-|b|^2\), integration by parts and the interval Poincaré inequality give
+\[
+ \int |y'|^2-L^2=\|b'\|_2^2-(L^2/4)\|b\|_2^2
+ \ \ge\ (1-L^2/(4\pi^2))\|b'\|_2^2.
+\]
+Here \(L<\pi\) for positive laws. Since the cubic integrand equals \(2\sum_i (y_i')^3/y_i\), the bounded speeds and interior bound give \(|\mathcal T(p)-\mathcal T(x)|\le C'\|b'\|_2\). The minimizing path cannot have larger cost than the evenly sampled reference. Comparing their expansions yields \(\|b'\|_2^2\le C''(\|b'\|_2/M+M^{-2})\), hence \(\|b'\|_2=O(M^{-1})\). Both effects of reoptimization enter only at \(O(M^{-3})\), as claimed. ∎
+
+**Closed form and reversal.** Put \(\eta=L/2\), \(y^0_i=2\sqrt{x_{0,i}},\ y^1_i=2\sqrt{u_i}\). For \(L>0\) the quantity \(c_i=(y'_{*,i})^2+\eta^2 y_{*,i}^2\) is constant, equal to
+\[
+ c_i=\left(\frac{\eta}{\sin\eta}\right)^2
+ [(y^0_i)^2+(y^1_i)^2-2\cos\eta\,y^0_i y^1_i].
+\]
+Integrating \(2(y'_{*,i})^3/y_{*,i}\) gives \(2 c_i\ln(y_i^1/y_i^0)-\eta^2[(y_i^1)^2-(y_i^0)^2]\). The last differences cancel in the sum. Thus
+\[
+ \mathcal T(x)=\sum_i c_i\ln(u_i/x_{0,i}).
+\]
+Use zero at identical endpoints. For one high state and \(d-1\) identical lower states, combine the latter into one coordinate of the sphere. The cubic integral is unchanged since the conditional shares remain constant. In this two-coordinate description both \(c_i=L^2\). If \(q=x_{0,1}\),
+\[
+ \mathcal T(x)=L^2\ln\!\frac{(1/d)(1-1/d)}{q(1-q)} .
+\]
+For \(d>2,\ q>1/d\), it switches sign at \(q=1-1/d\). The corresponding \(z_*=\ln(P_1/P_2)/(2\ln(d-1))-1\) is positive when the initial contrast exceeds \((d-1)^2\). In this case the cost approaches its leading term from below for \(z<z_*\), and from above for \(z>z_*\), for sufficiently many steps at each fixed exponent. This does not require the sign to agree at small \(M\). A leading-term equality at \(z=z_*\) does not extend to a finite-step identity.
