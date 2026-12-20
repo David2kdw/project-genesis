@@ -114,3 +114,27 @@ class Relations:
         cov = self.average(increment_mean, half_between)
         f = self._solve(cov)
         return f, float(variance(f, cov))
+
+
+    def binary_covariance(self, confidence) -> np.ndarray:
+        """Posterior contrast covariance for independent ages 0 or 1.
+
+        confidence is 2 P(old | report) - 1 for each record. The ages must be
+        independent conditional on all reports, which are independent of the
+        field and noise given ages. Confidence zero is a completely missing
+        report under the fair prior. Network weights use the reported values.
+        """
+        h = np.asarray(confidence, dtype=float)
+        if h.shape[-1:] != (len(self.b),) or not np.isfinite(h).all() or np.any(abs(h)>1):
+            raise ValueError("provide one signed confidence in [-1,1] per edge")
+        p = .5*(1+h)
+        joint = p[..., :, None]*p[..., None, :]
+        i = np.arange(len(self.b))
+        joint[...,i,i] = p
+        return self.edge_cov*joint + self.noise*np.eye(len(self.b))
+
+    def binary(self, confidence) -> tuple[np.ndarray, np.ndarray]:
+        """Optimal conditional weights and risk given independent binary age reports."""
+        cov = self.binary_covariance(confidence)
+        f = self._solve(cov)
+        return f, variance(f, cov)
