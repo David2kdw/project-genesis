@@ -42,7 +42,26 @@ def load(c,path):
         or (not g.modes and (np.any(t[:,:2]<0) or np.any(t[:,2:]>=0)))
         or (g.modes and np.any(t>c.times[-1]))):
         raise ArithmeticError("event, label or capacity inconsistency")
+    initial = k*c.per
+    seen,votes,first,retry,extra = f.T
+    if (np.any(f<0) or np.any(seen>initial) or np.any(votes>2*initial)
+        or np.any(retry+first>votes) or np.any(extra>retry) or np.any(first+extra>c.K)
+        or np.any((first+extra<=c.low)!=(t[:,0]==1)) or np.any((first==0)!=(t[:,1]==1))
+        or (g.service.retry==1 and np.any(retry+first!=votes))
+        or (g.service.retry==0 and np.any(retry))):
+        raise ArithmeticError("inconsistent first transition")
+    for j,date in enumerate(c.times):
+        i,h = np.where(t==date)
+        if not np.array_equal(x[i,j],s[i,h]):
+            raise ArithmeticError("scheduled snapshot at event time")
     if g.modes:
+        for j in range(2,len(EVENTS)):
+            if np.any((t[:,j]>0)&(t[:,1]>0)&(t[:,j]>=t[:,1])):
+                raise ArithmeticError("event cannot follow extinction")
+        for a,level in enumerate(c.crossing,2):
+            for b,other in enumerate(c.crossing,2):
+                if level<=other and np.any((t[:,b]>0)&((t[:,a]<0)|(t[:,a]>t[:,b]))):
+                    raise ArithmeticError("threshold order")
         for j in range(2,len(EVENTS)):
             ok = t[:,j]>0
             z = v[ok,j]
