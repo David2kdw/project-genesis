@@ -6,12 +6,13 @@ A row is a prediction from the limiting law, never a guarantee at finite K.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import ceil, cosh, exp, isfinite, log, pi
+from math import ceil, cosh, exp, expm1, isfinite, log, pi
 
 import numpy as np
 
 from .assembly import Scheme
 from .finite import integer
+from .recovery import Retention
 
 
 @dataclass(frozen=True)
@@ -55,20 +56,22 @@ class Window:
         return 1.-hi-err,1.-lo+err+self.alias
 
 
-def moments(rule: Scheme):
+def moments(rule: Scheme,retain=1.):
     """Matched origin H second moments, then total D first and second moments."""
-    rho,_,h = rule.perron()
+    law = Retention(rule,retain)
+    rho,_,h = law.perron()
     t = rule.tickets(True)[:2,2]
     # A two-child event yields one blank and one child with the mixed mark.
-    b = 2*t*h[0]*((1-rule.local)*h[0]+rule.local*h[1])
-    second = np.linalg.solve(rho**2*np.eye(2)-rule.growth(),b)
+    b = 2*t*law.pair**2*h[0]*((1-rule.local)*h[0]+rule.local*h[1])
+    second = np.linalg.solve(rho**2*np.eye(2)-law.pair*rule.growth(),b)
 
     def value(r,hv):
         m = rule.writer*rule.reader
         x = rule.local*rule.keep
         sa = rule.success/(r-rule.success)
-        sr = rule.reader_blank/(r-rule.reader_blank)
-        sw = rule.g/(r-rule.g)
+        w_rate,r_rate = law.single_rates
+        sr = r_rate/(r-r_rate)
+        sw = w_rate/(r-w_rate)
         return sa/rule.d * ((m*(rule.simultaneous+sr)+rule.linked)*hv[0]+
                             m*sw*((1-x)*hv[0]+x*hv[1]))
     mean = value(rho,h)
@@ -96,7 +99,7 @@ class Curve:
 
 
 def calendar(rules: dict[str,Scheme], m: float, last: int, *,
-             window=Window(), start=52.) -> dict[str,Curve]:
+             window=Window(), start=52., retain=1.) -> dict[str,Curve]:
     """Bounds for P(D >= m / rho^j) at all integers j from zero to last.
 
     Reuse every branching recursion for mixtures with the same growth rules.
@@ -108,7 +111,8 @@ def calendar(rules: dict[str,Scheme], m: float, last: int, *,
     first = next(iter(rules.values()))
     if not all(dynamics(rule)==dynamics(first) for rule in rules.values()):
         raise ValueError("separate growth laws require separate recursions")
-    rho,_,h = first.perron()
+    stock = Retention(first,retain)
+    rho,_,h = stock.perron()
     step = log(rho)
     extra = max(0,int(ceil((start-log(m))/step)))
     z0 = -log(m)-extra*step
@@ -120,13 +124,13 @@ def calendar(rules: dict[str,Scheme], m: float, last: int, *,
         raise ValueError("need an earlier transform start")
     u0,u1 = factor*h[0]*s,factor*h[1]*s
     # Closed initialization over all past arguments for the linearized law.
-    a,g,y = first.success,first.g,first.reader_blank
+    a,g,y = first.success,*stock.single_rates
     sh0,sh1 = (a/(rho-a))*u0,(a/(rho-a))*u1
     read = (y/(rho-y))*sh0
     wr0,wr1 = (g/(rho-g))*sh0,(g/(rho-g))*sh1
     law = first.tickets(True)
     r0,r1 = 1.-law[:2,0]
-    t0,t1 = law[:2,2]
+    t0,t1 = stock.pair*law[:2,2]
     local = first.local
     work = {}
     values = {}
@@ -146,7 +150,7 @@ def calendar(rules: dict[str,Scheme], m: float, last: int, *,
             read = y*(read+sh0)
             wr0,wr1 = g*(wr0+sh0),g*(wr1+sh1)
             sh0,sh1 = a*(sh0+u0),a*(sh1+u1)
-            x = u0+local*(u1-u0)
+            x = stock.pair*(u0+local*(u1-u0))
             both = u0*(1-x)
             u0,u1 = r0*x+t0*both,r1*x+t1*both
 
@@ -154,8 +158,8 @@ def calendar(rules: dict[str,Scheme], m: float, last: int, *,
     base = np.max(np.abs(coeff)@(np.abs(s)**2))*factor*np.exp(step*np.arange(last+1)-log(m))
     for name,sums in values.items():
         rule = rules[name]
-        probability = rule.summary()["establish"]
-        second,mean,_ = moments(rule)
+        probability = -expm1(-Retention(rule,retain).rate())
+        second,mean,_ = moments(rule,retain)
         initial = .5*np.max(second/h)*mean*base
         lower,upper = window.bounds(sums,initial)
         lower = np.maximum.accumulate(np.maximum(lower,0.))

@@ -10,6 +10,7 @@ from scipy.signal import lfilter
 
 from .assembly import Scheme
 from .finite import integer
+from .recovery import Retention
 
 
 @dataclass
@@ -28,10 +29,11 @@ def _lag(data, step, rate):
     return out
 
 
-def transform(rule: Scheme, *, low=32., high=76., step=2, center=0.):
+def transform(rule: Scheme, *, low=32., high=76., step=2, center=0., retain=1.):
     """Laplace data on the positive axis, per-generation log increment subdivided."""
     step = integer(step,"log grid subdivisions",1,128)
-    rho,_,h = rule.perron()
+    stock = Retention(rule,retain)
+    rho,_,h = stock.perron()
     if not (4.<=low<=120. and 4.<=high<=500.):
         raise ValueError("invalid log integration range")
     delta = log(rho)/step
@@ -49,12 +51,14 @@ def transform(rule: Scheme, *, low=32., high=76., step=2, center=0.):
     r0,r1 = (1.-law[:2,0]).tolist()
     t0,t1 = law[:2,2].tolist()
     loc = rule.local
+    t0,t1 = stock.pair*t0,stock.pair*t1
     for i in range(step,len(axis)):
         u,v,w = a[i-step,0]
         q,y,z = a[i-step,1]
         x = u+loc*(q-u)
         m = v+loc*(y-v)
         s = w+loc*(z-w)
+        x,m,s = stock.pair*x,stock.pair*m,stock.pair*s
         av = u*(1-x)
         first = v*(1-x)-u*m
         second = w*(1-x)-u*s+2*v*m
@@ -64,8 +68,8 @@ def transform(rule: Scheme, *, low=32., high=76., step=2, center=0.):
     ordered = rule.writer*rule.reader
     mix = loc*rule.keep
     direct = shared[:,0]*(rule.simultaneous*ordered+rule.linked)
-    read = _lag(shared[:,0],step,rule.reader_blank)*ordered
-    write = _lag((1-mix)*shared[:,0]+mix*shared[:,1],step,rule.g)*ordered
+    read = _lag(shared[:,0],step,retain*rule.reader_blank)*ordered
+    write = _lag((1-mix)*shared[:,0]+mix*shared[:,1],step,retain*rule.g)*ordered
     intensity = np.stack([direct,read,write],axis=1)/rule.d
     if not np.isfinite(intensity).all() or intensity.min() < -1.e-10:
         raise ArithmeticError("unphysical transform")
@@ -81,7 +85,7 @@ def weights(rule: Scheme, **kwargs):
     same = trapezoid(phi*w,x=axis)
     distinct = trapezoid(phi*v*v,x=axis)
     repeated = trapezoid(phi*w*w,x=axis)/6
-    rate = rule.summary()["rate"]
+    rate = Retention(rule,kwargs.get("retain",1.)).rate()
     miss = exp(-rate)
     omitted = max(0.,1.-phi[0])+max(0.,phi[-1]-miss)
     return dict(share_simultaneous=direct,share_reader=read,share_writer=write,
