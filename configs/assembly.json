@@ -1,0 +1,28 @@
+{
+  "seed": 7305110749483,
+  "power": [12,18,22,26],
+  "block": 128,
+  "sample": 4096,
+  "primary_sample": 8192,
+  "primary": ["many","biased"],
+  "fourier": {"period": 18, "n": 32768, "order": 8, "width": 0.004},
+  "growth": {"d":2, "same":0.95, "setting":0.65, "reset":0.8, "success":0.95,
+             "penalty":0.04, "local":0.88, "writer":0.33, "reader":0.33},
+  "adverse": ["collision"],
+  "cases": {
+    "base": {"writer":0.12, "reader":0.12},
+    "first_blank": {"writer":0.12, "reader":0.12, "keep":0},
+    "many": {},
+    "biased": {"reader_law":[0.9,0.1]},
+    "single": {"reader_law":[1,0]},
+    "ordered": {"simultaneous":0},
+    "jump": {"writer":0, "reader":0, "linked":1.5},
+    "loss": {"loss":0.35},
+    "marginal": {"local":0.8},
+    "four": {"d":4, "local":0.99},
+    "strong_cost": {"d":4, "local":1, "penalty":0.10},
+    "low_priority": {"local":0.715},
+    "free": {"penalty":0},
+    "collision": {}
+  }
+}
