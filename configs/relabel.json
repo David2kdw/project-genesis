@@ -1,0 +1,6 @@
+{
+  "K": [2880,5760,14400,144000],
+  "time": [120,200,400,620,1024,1536],
+  "n": 512, "block": 16, "seed": 154319802692,
+  "primary": 1536, "arms": ["natural","floor","members","blocks","balanced","flat"]
+}
