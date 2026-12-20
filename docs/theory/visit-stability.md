@@ -92,4 +92,4 @@ For any observation strategy, the per-visit conditional **chi-squared** bound of
 \]
 Cauchy–Schwarz bounds \(|E_1(\widehat\pi-\pi_0)|\) by \(O(\sqrt{a r^{1/32}})=o(t)\) for the stated estimator. Hence its second-world squared risk is at least \((t-o(t))^2\), proving the claim. The stationary and nearby alternatives are compared as statistical experiments, without assuming stationarity can be decided from finite records.
 
-This argument uses a constrained-risk comparison by a likelihood ratio. The method is standard in adaptive minimax estimation. The alternatives, recurrence constraint and hard-budget accounting here are specific to the repeated-visit problem. The separate mixture-contamination question in the [design note](../../research/design/I-stability.md) remains open.
+This argument uses a constrained-risk comparison by a likelihood ratio. See [Brown–Low and Duchi–Ruan](../../literature/notes/intervals.md) for this method. The alternatives, recurrence constraint and hard-budget accounting here are specific to the repeated-visit problem. The separate mixture-contamination question in the [design note](../../research/design/I-stability.md) remains open.
