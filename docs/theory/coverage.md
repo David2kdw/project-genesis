@@ -25,7 +25,7 @@ The marked Poisson process splits over disjoint sets of time and mark. Thus numb
  \log E z^N=\sum_{m\ge1}u_m(z^m-1),\qquad
  R=\sum_m u_m,\quad\kappa_j=\sum_m m^j u_m .
 \]
-Here \(\kappa_1=\mu\) and \(\kappa_2=\operatorname{Var}N\). Comparing coefficients after differentiating gives \(nP_n=\sum_{j=1}^n j u_j P_{n-j}\). This is a standard compound Poisson law, used here for a particular observation problem. For a deterministic inhomogeneous intensity replace each rate times width by its intensity integral. Conditioning on a shared random universe gives a **mixture of laws**, usually with a different void probability from averaging the marks independently.
+Here \(\kappa_1=\mu\) and \(\kappa_2=\operatorname{Var}N\). Comparing coefficients after differentiating gives \(nP_n=\sum_{j=1}^n j u_j P_{n-j}\). This is a standard compound Poisson law. [Lacki (2024), §§2.4, 3.7 and 4.2](../../literature/notes/light.md) already treats hierarchical compound Poisson sampling, shared ancestry and null criteria in this setting. Here the mark is one entire time-resolved family. Within-family causal correlations can be arbitrary. For a deterministic inhomogeneous intensity replace each rate times width by its intensity integral. Conditioning on a shared random universe gives a **mixture of laws**, usually with a different void probability from averaging the marks independently.
 
 For a single instant let \(W=|\bigcup_i I_i|\) and \(S=\sum_i L_i\) after any detection marks. Then \(R=\lambda E W\), \(\mu=\lambda E S\) and
 \[
