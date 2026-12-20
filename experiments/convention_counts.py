@@ -3,39 +3,18 @@ from __future__ import annotations
 
 import ctypes as ct
 from functools import lru_cache
-import os
 from pathlib import Path
-import subprocess
-import sysconfig
-import tempfile
 
 import numpy as np
 
 from genesis.conventions import Convention
 from genesis.finite import integer
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT/".build"/"conventions"
-DENSE = np.ctypeslib.ndpointer(np.float64, flags=("C_CONTIGUOUS", "ALIGNED"))
-INT = np.ctypeslib.ndpointer(np.int64, flags=("C_CONTIGUOUS", "ALIGNED"))
-ABI = f"{np.__version__}-{sysconfig.get_config_var('SOABI')}"
-TARGET = OUT / f"counts-{ABI}.so"
-SOURCE = Path(__file__).with_suffix(".cpp")
+from .numpy_kernel import build_numpy_kernel, DENSE, INT
 
 
 def compile_kernel(rebuild=False):
-    OUT.mkdir(exist_ok=True, parents=True)
-    if rebuild or not TARGET.exists() or TARGET.stat().st_mtime_ns < SOURCE.stat().st_mtime_ns:
-        numpy = Path(np.get_include())
-        with tempfile.TemporaryDirectory(dir=OUT) as tmp:
-            temp = Path(tmp)/"counts.so"
-            cmd = [os.environ.get("CXX", "c++"), "-O3", "-std=c++17", "-fPIC", "-shared",
-                   "-Wall", "-Wextra", "-I"+sysconfig.get_paths()["include"], "-I"+str(numpy),
-                   str(SOURCE), str(numpy.parent.parent/"random/lib/libnpyrandom.a"),
-                   str(numpy.parent/"lib/libnpymath.a"), "-o", str(temp)]
-            subprocess.run(cmd, check=True)
-            os.replace(temp, TARGET)
-    return TARGET
+    return build_numpy_kernel(Path(__file__).with_suffix(".cpp"), "counts", rebuild)
 
 
 @lru_cache(maxsize=1)
