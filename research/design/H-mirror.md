@@ -1,0 +1,9 @@
+# H3b extension · A sharper first-step control
+
+20 Dec 2026 20:01 UTC. [Original plan](H-balance.md). The deterministic four-arm results are now known. With equal numbers in either layer, all 97 initial exposure means are the same between the two one-layer controls, but balancing the present is classified positive in each case, balancing the past negative in each. No finite draws have been taken for this extension. The old and current unbalanced layers in these two controls differ in actual counts and even their exact first-step variance may differ.
+
+Add a fifth arm **mirror**. For each selected checkpoint, compare the original current layer x against a balanced old layer u (the previous arm) with a balanced current layer u against old counts equal to x. This deliberate counterfactual overwrites old provenance by the present provenance distribution. The numbers of users, marks and active labels are unchanged. All tags have common meaning and the aggregate filtering experiment is symmetric in x and u because a uniformly random assignment can be inverted. The visible count and first-step aggregate occupancy have the same law. Subsequent updates need not agree. Check against exact small-scale enumeration.
+
+Use the same 24 replicates per checkpoint, random scheme for remainders and the same high endpoint as the original study. Conditional on a chosen u, use that u for previous and mirror but independent continuation noises. Equalization on both dates uses an independent remainder draw at each. Estimate the mirror versus previous difference along with the originally planned comparisons. The deterministic prediction for the new arm is persistence despite very uneven prior supplies. Try to prove this for every old share distribution. Preserve the earlier four-arm results.
+
+All five finite arms remain conditional on a selective set of starts. This comparison is about tag assignment. No change of the physical age of a mark or meaning of a setting.
