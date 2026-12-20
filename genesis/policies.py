@@ -26,6 +26,7 @@ class Change:
     read: str | None=None
     switch: float | None=None
     cue: float | None=None
+    access: float | None=None
 
     def __post_init__(self):
         integer(self.start,"intervention step",0)
@@ -34,7 +35,7 @@ class Change:
             raise ValueError("reset, wipe and reverse must be boolean")
         if self.read is not None and self.read not in READS:
             raise ValueError("unknown reading intervention")
-        for x in [self.switch,self.cue]:
+        for x in [self.switch,self.cue,self.access]:
             if x is not None:
                 probability(x)
 
@@ -106,7 +107,7 @@ class Habitat:
         for i,c in enumerate(self.schedule):
             for d in self.schedule[:i]:
                 if max(c.start,d.start)<min(c.stop,d.stop):
-                    for field in ("read","switch","cue"):
+                    for field in ("read","switch","cue","access"):
                         if getattr(c,field) is not None and getattr(d,field) is not None:
                             raise ValueError(f"conflicting changes to {field}")
 
@@ -142,10 +143,10 @@ class Habitat:
 
     def at(self,t:int):
         fields=dict(reset=False,wipe=False,reverse=False,read=self.read,
-                    switch=self.rule.switch,cue=self.rule.cue)
+                    switch=self.rule.switch,cue=self.rule.cue,access=1.)
         for c in self.schedule:
             if c.start<=t<c.stop:
-                for key in ("read","switch","cue"):
+                for key in ("read","switch","cue","access"):
                     if getattr(c,key) is not None:
                         fields[key]=getattr(c,key)
                 for key in ("reset","wipe","reverse"):

@@ -56,11 +56,12 @@ def diagnostics(policies,rule,settings,n,counts,base,p,latest,valid,signal_proba
     weighted=freq*a.weight
     change=p-base
     long_change=p-latest
-    private=(1-valid[:,None]*a.use)*a.sense
+    gate=valid*settings.access
+    private=(1-gate[:,None]*a.use)*a.sense
     return dict(reliance=freq@a.use,signed_reliance=freq@a.x,
                 sensor=freq@a.sensor,signed_sensor=freq@a.sense,
                 private_use=weighted_sum(freq,abs(private)),
-                record_use=(freq@a.use)*valid,
+                record_use=(freq@a.use)*gate,
                 expected_match=weighted_sum(freq,p),
                 expected_output=weighted_sum(weighted,rule.low+rule.spread*p),
                 cue_gain=rule.spread*(settings.cue-.5)*weighted_sum(weighted,private),
@@ -180,7 +181,7 @@ class Cohorts:
         if settings.read=="off":
             valid[:]=False
         base=a.baseline(env,settings.cue)
-        match=a.action(base,f,valid)
+        match=a.action(base,f,valid*settings.access)
         good=local["actions"].binomial(counts,match)
         positive=good*r.high*a.weight
         negative=(counts-good)*r.low*a.weight
@@ -226,7 +227,7 @@ class Cohorts:
         detail=None
         if measure:
             one,valid_one=signal(signs[:,:1],env,r.readout)
-            latest=(base if settings.read=="off" else a.action(base,one,valid_one))
+            latest=(base if settings.read=="off" else a.action(base,one,valid_one*settings.access))
             values.update(diagnostics(a,r,settings,n,counts,base,match,latest,valid,f))
             occupied=dates>0
             values.update(oldest_age=np.where(occupied,t+1-dates,0).max(axis=1),

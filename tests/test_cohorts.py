@@ -95,6 +95,24 @@ class TestCohorts(unittest.TestCase):
             np.testing.assert_allclose(frame["expected_match"][idx],h.rule.cue)
             np.testing.assert_allclose(frame["cue_gain"][idx],h.rule.spread*(h.rule.cue-.5))
 
+    def test_partial_access(self):
+        h=Habitat.fixed(Rule(write="external",error=0.,switch=0.),.8,100,60,
+                        schedule=(Change(1,access=.5),))
+        run=Cohorts(h,234)
+        run.step()
+        f=run.step().values
+        np.testing.assert_allclose(f["record_use"],.4)
+        np.testing.assert_allclose(f["reliance"],.8)
+        np.testing.assert_allclose(f["expected_match"],.4+.6*h.rule.cue)
+        np.testing.assert_allclose(f["private_use"],.6)
+        np.testing.assert_allclose(f["deep_effect"],0.)
+        a=Cohorts(replace(h,schedule=(Change(0,30,access=0.),)),512,15)
+        b=Cohorts(replace(h,schedule=(),read="off"),512,15)
+        for t in range(30):
+            x,y=a.step().values,b.step().values
+            for key in ("next_n","correct","cue_gain","deep_effect","record_gain","record_use"):
+                np.testing.assert_array_equal(x[key],y[key])
+
     def test_orientation_symmetry(self):
         h=Habitat(schedule=(Change(0,reverse=True),),seed_probability=.3)
         x=Cohorts(h,103,54)
