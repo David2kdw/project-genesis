@@ -120,3 +120,19 @@ For observed probabilities \(P_k=1-\psi_A+\psi_A V_k\), the analysis leading to 
 ## 3. Scope
 
 Excluding \(\psi=1\) keeps all examples in the interior. The upper argument still works for \(0<\psi\le1\). Cases such as \(b=0\) have a different answer. Then the conditional law is iid Bernoulli with success probability \(1-\exp(-q\ell)\), so no number of visits separates q from \(\ell\). With **known** \(\psi\) the first three visits identify the interior conditional parameters by (5). With **general contiguous intervals**, the slope argument does not apply. With unknown field heterogeneity or arbitrary intermittent phases, even the four-parameter description itself can fail. The model parameters refer to a specified hierarchy of cells, episodes and recoveries. A structurally empty cell has no unique physical interpretation. In a signal search an unsuitable region and a permanently masked receiver can implement the same state.
+
+## 4. What is the cost of a distinction?
+
+For an exchangeable m-visit record with k positive bits, the count probability is
+\[
+ p_k=\binom{m}{k}\sum_{j=0}^{k}(-1)^j\binom{k}{j}F(m-k+j).
+\]
+The number of positive visits suffices here. If two laws first differ at m, their difference at each **pattern** with k ones is \((-1)^k\delta\) for \(\delta\) their difference at \(F(m)\). Their total variation distance is \(2^{m-1}|\delta|\).
+
+Suppose the two candidates A,B are specified exactly, have equal prior odds and there are n independently sampled, statistically identical cells, each visited m times. The optimal average probability of a correct choice equals \((1+\operatorname{TV}(A^n,B^n))/2\), by choosing the larger likelihood on each possible outcome. Put \(\rho=\sum_k\sqrt{p^A_kp^B_k}\). Then
+\[
+ 1-\rho^n\le\operatorname{TV}(A^n,B^n)\le\sqrt{1-\rho^{2n}}.
+\]
+For the first inequality bound the sum of pointwise minima by the sum of geometric means. For the second apply Cauchy–Schwarz to the difference of the square roots times their sum. Independence multiplies the affinities. Thus 90% accuracy **requires** \(\rho^n\le0.6\) and is **assured** if \(\rho^n\le0.2\). These are bounds for one binary decision with known parameters. Neither gives a sample size for estimating unknown parameters.
+
+There is no finite uniform guarantee for distinguishing arbitrary nearby parameter values. Nor does a minimum gap in eligible fraction alone suffice. Take fixed, different \(\psi\)'s and send q to zero at fixed means. Both laws approach complete silence for every fixed sample design. This is a case where even exact global identification leaves the question of practical distinguishability open.
