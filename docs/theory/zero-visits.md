@@ -70,3 +70,53 @@ For \(w<P\) combine one low and two high. For \(w\ge P\) combine three low and z
 At any common value of \(v_1(x)=v_2(x)\), their inverses \(x_i(v)\) coincide. The derivative of \(x_1-x_2\) is \(1/S_2-1/S_1\), vanishing at most three times by the lemma. Thus \(v_1-v_2\) has at most four distinct zeros. The derivative of \(\log(-F_1')-\log(-F_2')\) equals \(v_2-v_1\), so equality of the first derivatives is possible at most five times. A final application of Rolle gives at most **six** distinct zeros of \(F_1-F_2\).
 
 For the omitted case of identical a,p, unequal b orders g and hence v strictly at every x. If also b is equal, equality of F at a single positive x forces equality of \(\psi\). This treats all cases. Since 0 and six positive visit counts give seven distinct points, equality of the six-visit laws implies identical parameters. Marginalizing a longer record proves the same for every \(m>6\).
+
+## 2. Five can fail
+
+Here is a constructive lower bound. Put \(V_k=\exp[-ak-b(1-t^k)]\) with \(t=1-q\), and suppose the first eligible fraction is \(x/2\) with \(0<x<1\). Try \(1/2\) for a second eligible fraction. The *conditional* void probabilities the second model must realize are
+\[
+ U_k=1-x+xV_k,\quad L_k=\log U_k,\quad D_j=L_j-2L_{j+1}+L_{j+2}.
+\]
+A conditional log void of this family has \(D_j=b'q'^2(1-q')^j\). Whenever \(D_0>0\), the first three values force
+\[
+ q'=1-D_1/D_0,\quad b'=D_0/q'^2,\quad
+ \ell'=(-L_1-D_0/q')/q'.                                        \tag{5}
+\]
+Require \(0<q'<1,\ b',\ell'>0\). The remaining equations through visit m are exactly
+\[
+ E_j=D_0D_j-D_1D_{j-1}=0,\qquad j=2,\ldots,m-2.                  \tag{6}
+\]
+Sufficiency follows because the second differences then form the required geometric sequence and \(L_0,L_1\) determine the two remaining integration constants. With (5) the second model realizes \(U_k\) for every \(k\le m\), so the two *unconditional* laws coincide. This is also a one-dimensional inversion method with observed V replaced by the unconditional void vector and x by the reciprocal of a proposed \(\psi\), subject to positive U and admissible parameters.
+
+The table gives **rounded coordinates** of two pairs of interior solutions. Use the certified roots described next for exact equality.
+
+| m | model | \(\psi\) | \(\ell\) | b | q |
+|---:|---|---:|---:|---:|---:|
+| 4 | A | .24258066 | .40000000 | 1 | .10000000 |
+| 4 | B | .50000000 | .05112226 | .36598640 | .15698575 |
+| 5 | A | .49932381 | 1 | 4.63158912 | .50000000 |
+| 5 | B | .50000000 | .13343168 | 6.09748215 | .44853386 |
+
+The four-visit pair has a much larger ambiguity in \(\psi\). The five-visit pair has a large ambiguity in the mean of the transient component. For the latter, \(F_B(6)-F_A(6)\) lies strictly between \(-4.523\) and \(-4.522\) times \(10^{-6}\).
+
+### Computer-assisted existence proof
+
+For \(m=4\) hold \((\ell,b,q)=(2/5,1,1/10)\) fixed, solve for x. For \(m=5\) hold \((\ell,q)=(1,1/2)\) fixed, solve for \((x,b)\). The exact center strings c are in [CASES](../../experiments/zero_visits.py). Work on each closed sup-norm box of radius \(R=10^{-43}\) around c. Let E denote the vector in (6), and let A be the inverse of the rational midpoint matrix of the interval evaluation of \(E'(c)\). The code encloses A, without assuming that a floating-point estimate is invertible. Use \(G(z)=z-AE(z)\).
+
+The [integer bounds](../../results/zero_visits/witnesses.csv) show that every coordinate of \(|AE(c)|/R\) is below \(3\cdot10^{-17}\) and every absolute row sum of \(I-AE'(z)\) throughout the relevant box is below \(3\cdot10^{-35}\). By the mean value bound, G maps the box into itself and contracts there, hence has a unique fixed point in the box. Since A is invertible, this certifies a root. All range checks in (5) and on the original parameters hold throughout the box. This proves existence using equations, independently of whether equality to many decimal places could have been obtained by rounding. It does not claim that these are all the solutions outside the box.
+
+The implementation uses [integer intervals](../../experiments/provision_proof.py) with scale \(10^{170}\), outward division by positive intervals and first derivatives by the chain rule. To bound \(\exp(-z)\) for \(0\le z\le16\), divide z by eight, use alternating sums for \(1-\exp(-z/8)\) at orders 180 and 181 and square three times. For the logarithm multiply by a power of two to put y in the positive series domain, subtract the corresponding multiple of \(\log 2\), and use
+\[
+ \log y=2\sum_{j=0}^{124}\frac{t^{2j+1}}{2j+1}+\epsilon,\quad
+ t=\frac{y-1}{y+1}\in[0,1/2],\quad
+ 0\le\epsilon\le4\,t^{251}/251.
+\]
+The last inequality follows by summing a geometric upper bound on the tail. Failure to enclose derivatives, to divide within range or to contract stops the calculation.
+
+### Regular local estimates can coexist with distant alternatives
+
+For observed probabilities \(P_k=1-\psi_A+\psi_A V_k\), the analysis leading to (5) uses \(U_k=1+(P_k-1)/\psi\), so \(x=\psi_A/\psi\) at this observation. The first residual \(E_2\) has nonzero derivative with respect to x both at \(x=1\) and at the other certified root for **each** pair. The columns slope_base and slope_rival in the certificate bound these derivatives with the A-model conditional parameters held fixed. The derivative with respect to \(\psi\) is thus nonzero as well. The implicit function theorem solves smoothly for \(\psi\) from \(P_1,\ldots,P_4\) near each solution. Formula (5) then supplies a smooth local inverse for the other three parameters. Therefore both four-dimensional parameter maps have full local rank. In the four-visit case their images contain overlapping open neighborhoods. Nonuniqueness there cannot be removed by discarding a lower-dimensional exception. This argument does not establish open-set nonuniqueness with five visits.
+
+## 3. Scope
+
+Excluding \(\psi=1\) keeps all examples in the interior. The upper argument still works for \(0<\psi\le1\). Cases such as \(b=0\) have a different answer. Then the conditional law is iid Bernoulli with success probability \(1-\exp(-q\ell)\), so no number of visits separates q from \(\ell\). With **known** \(\psi\) the first three visits identify the interior conditional parameters by (5). With **general contiguous intervals**, the slope argument does not apply. With unknown field heterogeneity or arbitrary intermittent phases, even the four-parameter description itself can fail. The model parameters refer to a specified hierarchy of cells, episodes and recoveries. A structurally empty cell has no unique physical interpretation. In a signal search an unsuitable region and a permanently masked receiver can implement the same state.
