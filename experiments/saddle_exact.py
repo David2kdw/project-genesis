@@ -5,6 +5,7 @@ Independent of the native count sampler and of the diffusion calculation.
 from __future__ import annotations
 
 from collections import Counter,defaultdict
+from functools import lru_cache
 from itertools import combinations
 from math import comb
 
@@ -18,6 +19,11 @@ from .saddle import simulate
 from .saddle_plan import OUT,design,scenarios
 
 
+@lru_cache(maxsize=4096)
+def ways(K,open,count):
+    return tuple(seats(K,open,count,1.))
+
+
 def path_probs(rule,eta,K,h,now,old):
     """Law of overlap, viable tickets, first coverage, retries, extra coverage."""
     z = defaultdict(float)
@@ -29,20 +35,20 @@ def path_probs(rule,eta,K,h,now,old):
         for i in range(now):
             p = np.convolve(p,full if i<n else law[-1])
         for v,x in enumerate(p):
-            for f,y in seats(K,K,v,1.):
+            for f,y in ways(K,K,v):
                 if not y:
                     continue
                 for r in range(v-f+1):
                     q = comb(v-f,r)*eta**r*(1.-eta)**(v-f-r)
                     if q:
-                        for e,m in seats(K,K-f,r,1.):
+                        for e,m in ways(K,K-f,r):
                             if m:
                                 z[n,v,f,r,e] += x*y*q*m
     return dict(z)
 
 
-def times(rule,service,K,h,now,old,cut):
-    """Mean, variance and transform at .1 from the transient matrix."""
+def times(rule,service,K,h,now,old,cut,discount=.1):
+    """Mean, variance and transform at a fixed discount from the transient matrix."""
     integer(K,"tiny capacity",2,6)
     states = [(x,y) for x in range(cut+1,K+1) for y in range(K+1)]
     index = {key:i for i,key in enumerate(states)}
@@ -57,7 +63,7 @@ def times(rule,service,K,h,now,old,cut):
     I = np.eye(len(Q))
     m = np.linalg.solve(I-Q,np.ones(len(Q)))
     v = np.linalg.solve(I-Q,2*m-1)-m*m
-    u = np.linalg.solve(np.exp(.1)*I-Q,1-Q.sum(1))
+    u = np.linalg.solve(np.exp(discount)*I-Q,1-Q.sum(1))
     j = index[now,old]
     return m[j],v[j],u[j]
 

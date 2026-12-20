@@ -72,6 +72,18 @@ def passage(lam,starts=(inf,0.),s=(.1,.5),*,radius=13.,order=18,tol=2.e-11):
         or any(x!=inf and not abs(x)<=radius for x in starts)
         or s.ndim!=1 or not (np.isfinite(s)&(s>=0)&(s<=4.)).all()):
         raise ValueError("invalid passage controls")
+    sol,total,_ = _solution(lam,s,radius,order,tol)
+    d = 2+len(s)
+    laws = []
+    for x in starts:
+        v = total if x==inf else total-sol.sol(x)[d:]
+        if not (np.isfinite(v).all() and np.all(v> -1.e-12)):
+            raise ArithmeticError("passage solution failed")
+        laws.append(Law(v[0],v[1],tuple(np.exp(-v[2:]))))
+    return laws
+
+
+def _solution(lam,s,radius,order,tol):
     a = _tails(lam,s,order)
     n = np.arange(2,order+1,dtype=float)[:,None]
     deriv = np.sum(a*radius**(-n),0)
@@ -92,13 +104,38 @@ def passage(lam,starts=(inf,0.),s=(.1,.5),*,radius=13.,order=18,tol=2.e-11):
     if not sol.success:
         raise ArithmeticError(sol.message)
     total = sol.y[d:,-1]+lower
-    laws = []
-    for x in starts:
-        v = total if x==inf else total-sol.sol(x)[d:]
-        if not (np.isfinite(v).all() and np.all(v> -1.e-12)):
-            raise ArithmeticError("passage solution failed")
-        laws.append(Law(v[0],v[1],tuple(np.exp(-v[2:]))))
-    return laws
+    return sol,total,a
+
+
+def discounted_table(lam,bins=8192,s=(.1,.5)):
+    """Tabulate (1+x²) u'(x), for u(x) = E_x exp(-s T), in x/(1+|x|).
+
+    For control variates only. Continue far tails by the truncated asymptotic
+    series used in passage(). Small errors here do not bias the estimates.
+    """
+    _valid(lam)
+    s = np.asarray(s,dtype=float)
+    if (not 32<=bins<=65536 or bins%2 or s.ndim!=1 or not len(s)
+            or not ((s>0)&(s<=4)).all()):
+        raise ValueError("invalid grid or transform")
+    R = 13.
+    sol,total,a = _solution(lam,s,R,18,2.e-11)
+    t = np.linspace(-1.,1.,bins+1)[1:-1]
+    x = t/(1.-abs(t))
+    middle = abs(x)<=R
+    y = np.empty((len(s),bins+1))
+    y[:,0],y[:,-1] = -s,-s*np.exp(-total[2:])
+    tail = x[~middle,None]
+    n = np.arange(2,len(a)+2,dtype=float)
+    slope = (tail**(-n))@a[:,2:]
+    loglap = (tail**(1.-n)/(n-1.))@a[:,2:]-total[2:]*(tail>0.)
+    y[:,1:-1][:,~middle] = (-(1.+tail*tail)*slope*np.exp(loglap)).T
+    z = sol.sol(x[middle])
+    y[:,1:-1][:,middle] = (-(1.+x[middle]**2)*z[2:2+len(s)]
+                           *np.exp(z[4+len(s):]-total[2:,None]))
+    if not np.isfinite(y).all() or np.any(y>=0.):
+        raise ArithmeticError("transform derivative failure")
+    return y
 
 
 def slope_table(lam,bins=8192):
