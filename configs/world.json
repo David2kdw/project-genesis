@@ -1,0 +1,46 @@
+{
+  "name": "Reversible capacities",
+  "unit": "model time",
+  "start": "empty",
+  "states": {
+    "empty": [],
+    "residue": ["legacy"],
+    "cycle": ["active"],
+    "response": ["active", "control"],
+    "commons": ["active", "legacy"],
+    "joint": ["active", "legacy", "control"],
+    "closed": ["terminal"]
+  },
+  "marks": {
+    "activity": ["cycle", "response", "commons", "joint"],
+    "feedback": ["response", "joint"],
+    "shared": ["commons", "joint"],
+    "conjunction": ["joint"]
+  },
+  "edges": [
+    ["empty",    "cycle",    0.24, "origin"],
+    ["empty",    "closed",   0.08, "window ends"],
+    ["residue",  "empty",    0.32, "passive decay"],
+    ["residue",  "cycle",    0.12, "origin without reuse"],
+    ["residue",  "commons",  0.08, "origin with reuse"],
+    ["residue",  "closed",   0.08, "window ends"],
+    ["cycle",    "response", 0.28, "feedback gain"],
+    ["cycle",    "commons",  0.17, "shared retention gain"],
+    ["cycle",    "empty",    0.23, "local extinction"],
+    ["cycle",    "closed",   0.08, "window ends"],
+    ["response", "joint",    0.17, "shared retention gain"],
+    ["response", "cycle",    0.20, "feedback loss"],
+    ["response", "empty",    0.23, "local extinction"],
+    ["response", "closed",   0.08, "window ends"],
+    ["commons",  "joint",    0.28, "feedback gain"],
+    ["commons",  "cycle",    0.15, "shared retention loss"],
+    ["commons",  "residue",  0.16, "extinction leaving residue"],
+    ["commons",  "empty",    0.07, "extinction and erasure"],
+    ["commons",  "closed",   0.08, "window ends"],
+    ["joint",    "commons",  0.20, "feedback loss"],
+    ["joint",    "response", 0.15, "shared retention loss"],
+    ["joint",    "residue",  0.16, "extinction leaving residue"],
+    ["joint",    "empty",    0.07, "extinction and erasure"],
+    ["joint",    "closed",   0.08, "window ends"]
+  ]
+}
