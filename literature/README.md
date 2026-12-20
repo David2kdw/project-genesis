@@ -48,6 +48,7 @@ The shallow search missed even known anchors in E1, E3 and G3. Deliberate additi
 - [Collective performance, comparative evidence and data reuse](notes/collective.md)
 - [Stochastic persistence](notes/extinction.md)
 - [Space and observation](notes/light.md)
+- [Repeated visits, occupancy models and queue inference](notes/intervals.md)
 - [Alternating service and transport](notes/transport.md)
 - [Catalogue geometry and version history](notes/sky.md)
 - [Density dependence, noisy passage and martingale limits](notes/density.md)
