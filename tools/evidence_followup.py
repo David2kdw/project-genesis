@@ -129,7 +129,7 @@ def run(args):
         if args.action=="read":
             print(row["title"])
             for r in entries_found:
-                print("match",r["match"],r["titles"][:3],r["authors"][:8])
+                print("match",r["match"],r["pids"],r["titles"][:3],r["authors"][:8])
                 for i,s in enumerate(r["texts"]):
                     print(i,s)
     if args.action=="inventory":

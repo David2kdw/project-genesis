@@ -1,0 +1,23 @@
+rank	outcome	extent	other_id	note
+L1.04	open	title		No description. Arguments against definitional prerequisites warrant a closer reading.
+L1.12	group	graph-description	10.1023/B:ORIG.0000016440.53346.dc	Grouped with the already abstract-read journal article. No chapter-specific evidence.
+L2.01	use	sections	arXiv:1606.02391v1	Thermodynamic interpretation of reverse transitions can fail under coarse graining. Do not infer dissipated heat from count trajectories.
+L2.04	open	title		No matching record returned. Broader information thermodynamics covered by other papers.
+L3.02	use	abstract	PMID:25255314	A distinction between short persistence of responses and memory across replacement. Organism-specific example only. Correction checked separately.
+L3.03	group	full-notice	PMC4199515	Correction concerns author spelling and citation. Part of L3.02's history.
+C1.01	open	title		Chapter on interactions and collective cognition lacks a usable description.
+C1.02	open	title		No matching record. The distinction between emergence and assumed cognitive units matters here.
+C1.07	open	title	10.1007/978-3-319-16999-6_3110-1	Vonk entry grouped with another DOI. No comparison criterion verified.
+C1.08	open	title		No description. Relationship to C1.07 unknown.
+C1.09	open	title		Author names supplied. No evidence for a particular comparative test.
+C2.02	open	title		Chapter with no abstract, possible alternative definitions.
+C2.03	open	title		Different book, same generic title as C2.02. No argument verified.
+C2.04	lead	graph-description		Scope includes homology versus analogy and transmission biases. Does not specify the comparative verdict.
+C2.06	use	sections	arXiv:1604.07110v1	Simulation of conflicting transmission routes. Necessity hypotheses not isolated. Denominator ambiguity in collapse example.
+C2.08	lead	fragment	PMID:27791123	Opening of a letter challenging the scope of a demographic critique. See linked exchange in notes.
+C2.09	use	abstract	PMID:41890684	Behavioral theory proposal. Treat the opening claim of human uniqueness as a premise to question.
+C3.03	lead	fragment	PMID:16910968	Discussion of how an individual is defined before benefits and costs can be assigned.
+C3.06	use	abstract	PMID:31065879	Idealized model of collective inheritance. Dependence on mapping from components and population structure.
+C3.10	open	title		A potential source on plastic responses and the choice of individual, with no description.
+C3.12	use	abstract	PMID:7885442	Changes in storage and transmission without a general requirement of progress.
+E1.01	open	title	10.1007/978-3-319-57040-2_20	Anthropic selection chapter, two identifiers, no description.
