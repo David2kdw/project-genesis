@@ -1,0 +1,25 @@
+# D2a · Useful relations when measurement origins do not survive
+
+Written after D1 and before computing the archive comparisons. Related static result known in advance from Barooah & Hespanha (2009, DOI 10.1109/TIT.2009.2032805). The analog model relaxes the common zero, a **weaker** intervention than removing common orientation, scale or identity. It retains a common unit and direction on the real line and a recognizable set of locations. The binary question of orientation remains.
+
+Each episode can only establish a difference between two local states. It leaves a linear mark with independent zero-mean noise of variance \(s\), then ends. Its own reference additive offset has canceled. The resulting undirected multigraph has one oriented record per edge. Today's query is the current field at target 1 using the current exact value at 0 as a reference. Equivalently ask for the contrast from 0 to 1 without any reference. A linear estimate must be unbiased under arbitrary static fields. No prior covariance for field levels. Fluctuations have centered, stationary increments, independent of the recording design. Use independent Brownian motion of variance rate 1 per site initially. Score a linear estimate by its expected squared error (MSE), averaging over drift and instrument noise. Where explicitly indicated, use Gaussian errors and the probability of absolute error no greater than a tolerance instead.
+
+## Premises and predictions
+
+Draw one age for all marks together (S) or an independent age at each edge (I), with **identical single-edge age law**. Timing comparisons ignore cost of synchronization. With no time tags the linear reading weights cannot depend on age or observed values. With exact ages the weights may depend on the whole age vector but must still be unbiased at every tag configuration. The two comparisons address timing of acquisition and information available to the reader.
+
+For incidence matrix \(B\), query \(z\) and weights \(f\), require \(B^\top f=z\). Consider the prediction that the no-tag optimum is the static unit current, under both designs, with a difference in MSE of
+\[
+ \operatorname{MSE}(I)-\operatorname{MSE}(S)=
+ \big(\mathbb E|T-T'|\big)(R-1),\qquad R=\min\|f\|^2
+\]
+for \(T,T'\) iid record ages and \(z=e_1-e_0\). This comes from common endpoint increments and cancellation at internal sites. Check whether observing accurate ages can **reverse** this ranking in redundant graphs with R above one. It cannot hurt I under optimal linear weighting, and under S it should have no value for this MSE objective. Examine the correlation formula for more general drifts and search for a reversal under a spatially smooth fluctuating gradient on a path.
+
+## Fixed checks
+
+1. Use all labeled connected undirected simple graphs with 2 through 5 vertices and a fixed ordered query (0,1). This covers every query up to relabeling. Enumerate all age masks with ages zero or one, each with probability 1/2, \(s=1/8\). Compare the formula to direct covariance sums on the static flow. Solve a separate constrained variance minimization **for each mask** with age tags. Verify by cycle coordinates or a second linear system. Check the first strict reversal (in vertex count, then edge count, then increasing binary graph mask with lexicographic edges low bit first) using rational arithmetic. Include ties separately, tolerance \(10^{-9}\). Report counts as enumeration diagnostics, never as a graph prior.
+2. In the same enumeration also compare the success of the same MSE rules at tolerances .1, .5, 1 and 2 field units. Look for reversals between the objectives. Check how an example behaves near zero and far into the tail. No probability-optimality claim for untagged MSE weights.
+3. Independent stochastic reconstruction. At least 65,536 histories per acquisition design in a length-four path, a four-cycle queried across opposite corners, a five-clique and a four-site graph with edge list (0,2),(1,2),(1,3),(2,3). Use unit exponential ages and binary ages, \(s=1/8\), seed sequence from 24861000, Gaussian drift and ordinary noise. Simulate increments directly, read via the static flow and test against predictions with Monte Carlo SEs. Check invariance under changing the episode zero and arbitrary edge direction. Report large standardized discrepancies even if the means are otherwise close.
+4. In a length-four path additionally use spatial covariance \(K_{ij}=\exp[-(x_i-x_j)^2/(2\ell^2)]\) with unit steps and \(\ell=.1,1,2,4,8\), and the rank-one constant and pure tilt fields. Contrast the two timing schemes. Check direct age enumeration for the binary timings. The deterministic common shift should never affect any difference.
+
+Potential failure conditions include an unknown sign, scale or correspondence of endpoints, common biases, event-triggered observations, non-additive marks, loss of symmetry through selective preservation, heterogeneous ages, and records acquired using older records. Fully coordinated updates can require very different instantaneous resources. Address the useful ones explicitly in follow-ups.
