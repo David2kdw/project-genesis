@@ -1,0 +1,14 @@
+# G4a · Can continuing loss explain the small-system failure?
+
+20 Dec 2026 17:58 UTC. In the [G4 routing test](G-routing-test.md) the full correction ranked first in all 18 new non-control clock comparisons. Yet at small capacity the fragile case missed by .29069. Its eventual H-hit fraction .32751 is far below .53439. At K = 2¹⁴ loss per circuit is .00625. A chain going 163 steps with no loss in either slot has retention probability .130, conditional only on the existence of a sequence of opportunities independent of the losses. Discounting loss in the dilute branching and single stocks, a direct retrospective calculation at this size yields .34013 for eventual hits. Re-examine the three G4 fragile cells as already observed.
+
+**New prediction.** Combine the G3 independent retention law with the G4 background and winning service. Fix w as capacity grows rather than ignoring circuit loss. The diluted complete-family growth becomes σ = w²ρ. Compare four clock predictions, all with G4 service in (2)–(4).
+
+1. Ignore losses (free retention), use ρ and D from G4.
+2. Replace ρ by σ only in the time argument, preserve that original D.
+3. Use the retained D law but ρ in the time argument.
+4. Use σ and retained D throughout.
+
+Expect the last to be closest on average. At fixed positive loss a pure timing correction cannot predict a different long-run hit fraction. A pure change to D leaves the center of log time incorrect. In the new panel none of the directly simulated settings have yet been drawn. I checked deterministic roots in advance. Sample [five new rules](../../configs/congestion.json) with per-circuit loss .006 to .03, each at 2¹⁴, 2²⁰ and 2²⁶. Include a strict but narrow growth margin (σ ≈ 1.00528) to challenge convergence. Use the G4 acquisition parameters in the baseline from [its configuration](../../configs/crowding.json), updated as specified. All use independent offers. Retain the former observation slots, now centered and capped using σ. Compare maximum distance outside the H-crossing envelope through the cap, the error in hitting 4H, the all-history fraction of origin-distinct pairs in a with-replacement sample at 4H and the bounded tilt E exp(−J/4H) at the fixed date. Compare mean absolute errors and per-cell ranks. Include 95% DKW diagnostics per cell and over 15 new cells as in G4, separate the three retrospective cells. Use .002 smoothing width on each band. For the retrospective cases, compare through the original cap even if the new predictions extend later.
+
+A narrow growth margin and fixed positive loss may also affect the final outcome by increasing the stock of partial pairs. This test concerns scaled masses and timing. It does not assign the number of surviving origin identities the same law as in G4, given G3's counterexample. Include administrative limits explicitly, report failures and consider whether a late-growth or initial-establishment correction could be distinguished in the data.
