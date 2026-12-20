@@ -43,7 +43,7 @@ def kernel():
     lib = ct.CDLL(str(compile_kernel()))
     first = [ct.c_void_p, ct.c_int64, DENSE, ct.c_double, ct.c_double, ct.c_int64]
     lib.transition.argtypes = first+[INT]
-    lib.histories.argtypes = first+[ct.c_int, DENSE, ct.c_int, ct.c_int, INT, INT, INT]
+    lib.histories.argtypes = first+[ct.c_int, DENSE, ct.c_int, ct.c_int, INT, ct.c_int, INT, INT]
     for method in (lib.transition, lib.histories):
         method.restype = ct.c_int
     return lib
@@ -75,20 +75,22 @@ def transition(rng, rule, capacity, counts, mode="normal"):
 
 
 def histories(rng, rule, capacity, worlds, horizon, thresholds, checkpoints=(),
-              stop=True, mode="normal"):
+              stop=True, mode="normal", after=0):
     integer(horizon, "horizon", 1, 10**6)
     args = setup(rng, rule, capacity, worlds, mode)
     cuts = np.ascontiguousarray(thresholds, dtype=np.float64)
     if cuts.shape != (3, 2) or not np.all((cuts > 0) & (cuts <= 1)):
         raise ValueError("expect three pairs of positive thresholds")
     times = np.ascontiguousarray(checkpoints, dtype=np.int64)
-    if times.ndim != 1 or len(times)*worlds > 2*10**7:
+    integer(after, "offset", 0, 10**6)
+    slots = len(times)+int(after > 0)
+    if times.ndim != 1 or slots*worlds > 2*10**7:
         raise ValueError("invalid checkpoint list or too many snapshots")
     summary = np.empty((worlds, 11), dtype=np.int64)
-    traces = np.zeros((worlds, len(times), 14), dtype=np.int64)
+    traces = np.zeros((worlds, slots, 14), dtype=np.int64)
     with rng.bit_generator.lock:
         error = kernel().histories(*args, horizon, cuts, int(bool(stop)), len(times),
-                                   times, summary, traces)
+                                   times, after, summary, traces)
     if error:
         raise ArithmeticError(f"invalid count simulation, status {error}")
     return summary, traces

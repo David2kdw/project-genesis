@@ -132,12 +132,13 @@ extern "C" int transition(bitgen_t* gen,count cap,const double* prob,double loca
 // number active and number of offset-zero writers for public pair controls.
 extern "C" int histories(bitgen_t* gen,count cap,const double* prob,double local,
                          double mu,count trials,int horizon,const double* thresholds,
-                         int stop,int number,const count* times,count* summary,
+                         int stop,int number,const count* times,int offset,count* summary,
                          count* snapshots) {
     if(!valid(cap,prob,local,mu) || horizon<1 || trials<1 || number<0 ||
-       (stop && number)) return 1;
+       offset<0 || (stop && (number || offset))) return 1;
     for(int j=0;j<number;++j)
         if(times[j]<1 || times[j]>horizon || (j && times[j]<=times[j-1])) return 2;
+    const int stride=number+(offset>0);
     Draw d{gen};
     for(count w=0;w<trials;++w) {
         auto* row=summary+11*w;
@@ -167,13 +168,14 @@ extern "C" int histories(bitgen_t* gen,count cap,const double* prob,double local
             if(!row[9] && hit(2)) row[9]=t;
             row[10]=current;
             last=current;
-            if(pos<number && times[pos]==t) {
-                auto* out=snapshots+14*(w*number+pos);
+            auto record = [&](int j) {
+                auto* out=snapshots+14*(w*stride+j);
                 std::copy(x.begin(),x.end(),out);
                 out[12]=before;
                 out[13]=writers;
-                ++pos;
-            }
+            };
+            if(pos<number && times[pos]==t) record(pos++);
+            if(offset && row[2] && t==row[2]+offset) record(number);
             if(!n) {
                 row[4]=t;
                 // Remaining records are initialized to zero by the caller.
