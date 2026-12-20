@@ -1,0 +1,5 @@
+# H4e · Same histories, new calculations
+
+20 Dec 2026 22:12 UTC. After seeing the [new draws](../../results/discount/clocks.csv), one selected discrepancy remains interesting. At K = 125,000,000, high start, full retry, zero offset, rate .5 to low, the old unadjusted transform was 3.38 standard errors below the limit. The independent repetition was 1.22 above, and the repetition with a variance control was 7.23 above. A small error already visible with a more precise estimator could coexist with a far larger initial sampling error of the opposite sign.
+
+**Diagnostic only.** Replay just that original cell with its own seeds and the new discount controls enabled. Require the individual first-update counts, event records and original mean controls to match the stored 2,048 histories exactly. Save the additional controls and adjusted statistics for both rates and endpoints. This is a post-selection check on the initial data, with no independent sample credit and no change to either earlier score. Any failure of identity will be investigated as a reproducibility problem.
