@@ -11,7 +11,7 @@ from functools import lru_cache
 
 import numpy as np
 from scipy import sparse
-from scipy.optimize import brentq, minimize_scalar
+from scipy.optimize import brentq
 from scipy.sparse.linalg import MatrixRankWarning, spsolve
 
 from .chain import positive
@@ -112,6 +112,7 @@ class Profile:
     accuracy: float
     selection: float
     residual: float
+    slope: float
 
 
 class Register:
@@ -170,12 +171,39 @@ class Register:
             raise ArithmeticError("stationary probability failed")
         return pi, err
 
+    def matrix_derivative(self, x: float) -> sparse.csr_matrix:
+        """Exact derivative dP/dx for a common change by all residents."""
+        r = self.rule
+        slope = self.correct-r.cue
+        if r.write == "output":
+            y = r.low+r.spread*self.match(x)
+            slope = slope*r.high*r.low/(y*y)
+        elif r.write == "external":
+            slope = np.zeros_like(slope)
+        change = (1-2*r.error)*slope
+        q = r.switch
+        w = np.stack([-(1-q)*change, (1-q)*change, -q*change, q*change], axis=1)
+        return sparse.csr_matrix((w.ravel(), (self.rows,self.dest)),
+                                 shape=(self.size,self.size))
+
     def profile(self, x: float) -> Profile:
         r = self.rule
         pi, err = self.stationary(x)
         y = r.low+r.spread*self.match(x)
+        selection = float(pi@(self.derivative/y))
+        environmental = 0.
+        if r.write != "external":
+            # (I-P.T) pi' = P'.T pi, sum(pi')=0.
+            p = self.matrix(x)
+            lhs = sparse.vstack(((self.identity-p.T)[:-1], self.norm), format="csc")
+            rhs = self.matrix_derivative(x).T@pi
+            rhs[-1] = 0.
+            dpi = spsolve(lhs, rhs)
+            environmental = float(dpi@np.log(y))
+            if not np.isfinite(environmental):
+                raise ArithmeticError("sensitivity solve failed")
         return Profile(x, float(pi@np.log(y)), float(pi@y), float(pi@self.correct),
-                       float(pi@(self.derivative/y)), err)
+                       selection, err, selection+environmental)
 
     def invasion(self, mutant: float, resident: float) -> float:
         r = self.rule
@@ -199,14 +227,15 @@ class Register:
                 fixed.append(brentq(lambda x: self.profile(x).selection, a.reliance, b.reliance))
             elif a.reliance > 0 and abs(a.selection) < 1e-12:
                 fixed.append(a.reliance)
-        for a, b, c in zip(grid, grid[1:], grid[2:]):
-            if a.growth <= b.growth >= c.growth:
-                peak = minimize_scalar(lambda x: -self.profile(x).growth,
-                                       bounds=(a.reliance,c.reliance), method="bounded",
-                                       options={"xatol":1e-10})
-                if not peak.success:
-                    raise ArithmeticError("local refinement failed")
-                candidates.append(self.profile(float(peak.x)))
+        # Bracket changes of derivative, including the first and last cell.
+        # Purely detecting local maxima among sampled ordinates misses peaks
+        # closer than half a grid step to the ends (see regression data).
+        for a, b in zip(grid, grid[1:]):
+            if a.slope > 0. and b.slope < 0.:
+                peak = brentq(lambda x: self.profile(x).slope, a.reliance, b.reliance)
+                candidates.append(self.profile(peak))
+            if abs(a.slope) < 1e-12:
+                candidates.append(a)
         best = max(candidates, key=lambda row: row.growth)
         unique = []
         for value in sorted(fixed):
@@ -214,6 +243,8 @@ class Register:
                 unique.append(self.profile(value))
         if not unique:
             raise ArithmeticError("did not resolve any stationary best response")
+        if any(p.growth > best.growth + 1e-10 for p in grid+unique):
+            raise ArithmeticError("grid or stationary resident exceeds the chosen optimum")
         return best, unique, grid
 
 
