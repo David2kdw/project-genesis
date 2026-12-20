@@ -15,15 +15,15 @@ from .assembly_panel import design, OUT, LABELS
 SPECIAL = ("common_square","common_fourth","all_square","all_fourth","compatible_mass")
 
 
-def trial(job):
+def trial(job,domain="G finite assembly"):
     seed,c,o,n = job
-    rng = stream(seed,"G finite assembly",c.name,str(o))
+    rng = stream(seed,domain,c.name,str(o))
     return simulate(rng,c.rule,c.K,n,c.cap,thresholds=c.thresholds,times=[c.date],
                     placement=c.placement,wait_for_times=True)
 
 
-def file(c):
-    return OUT/"histories"/(c.name+".npz")
+def file(c,out=OUT):
+    return out/"histories"/(c.name+".npz")
 
 
 def verify(c,a):
@@ -54,7 +54,7 @@ def verify(c,a):
         raise ArithmeticError("early censoring")
 
 
-def save(c,a):
+def save(c,a,out=OUT):
     verify(c,a)
     small = tuple(key for key in columns() if key not in SPECIAL)
     x = as_dict(a)
@@ -63,12 +63,12 @@ def save(c,a):
     if not np.array_equal(narrow,m):
         raise ArithmeticError("precision loss")
     big = np.stack([x[k].T for k in SPECIAL])
-    np.savez_compressed(file(c),rows=LABELS,integer_columns=small,real_columns=SPECIAL,
+    np.savez_compressed(file(c,out),rows=LABELS,integer_columns=small,real_columns=SPECIAL,
                         counts=narrow,moments=big,thresholds=c.thresholds,date=c.date,cap=c.cap)
 
 
-def load(c):
-    with np.load(file(c),allow_pickle=False) as f:
+def load(c,out=OUT):
+    with np.load(file(c,out),allow_pickle=False) as f:
         if (tuple(f["rows"])!=LABELS or list(f["thresholds"])!=c.thresholds or
                 f["date"].item()!=c.date or f["cap"].item()!=c.cap):
             raise ArithmeticError("wrong design")
@@ -80,11 +80,14 @@ def load(c):
 
 
 def run(workers):
-    cfg,cells = design()
+    sample(workers,*design(),OUT,"G finite assembly")
+
+
+def sample(workers,cfg,cells,out,domain):
     for name in ("predictions","calendar"):
-        if not (OUT/(name+".csv")).is_file():
+        if not (out/(name+".csv")).is_file():
             raise ValueError("missing G forecasts")
-    (OUT/"histories").mkdir(exist_ok=True,parents=True)
+    (out/"histories").mkdir(exist_ok=True,parents=True)
     columns()
     n = cfg["block"]
     jobs = [(cfg["seed"],c,o,min(n,c.n-o)) for c in cells for o in range(0,c.n,n)]
@@ -92,15 +95,15 @@ def run(workers):
     groups = {c:{} for c in cells}
     start = monotonic()
     with ProcessPoolExecutor(workers) as pool:
-        tasks = {pool.submit(trial,job):job for job in jobs}
+        tasks = {pool.submit(trial,job,domain):job for job in jobs}
         for i,f in enumerate(as_completed(tasks),1):
             _,c,o,_ = tasks[f]
             group = groups[c]
             group[o] = f.result()
             if n*len(group)>=c.n:
                 x = np.concatenate([group[k] for k in sorted(group)])
-                save(c,x)
-                if not np.array_equal(x,load(c)):
+                save(c,x,out)
+                if not np.array_equal(x,load(c,out)):
                     raise ArithmeticError("archive mismatch")
                 groups.pop(c)
                 print(i,len(jobs),c.name,round(monotonic()-start,1),flush=True)
