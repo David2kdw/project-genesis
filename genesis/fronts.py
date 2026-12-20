@@ -173,8 +173,15 @@ def fan(k,rate,a,b,return_share=1.):
     positive(return_share)
     r = rate/k
     t = return_share*rate
-    hit = math.exp(-r*a)*(-math.expm1(-r*b)
-                           + r/(r+t)*math.expm1(-(r+t)*b))
+    x,y = r*b,t*b
+    if x+y<1e-3:
+        # Integral of x exp(-x s) [1-exp(-y s)] on [0,1].
+        prob = x*y*(.5-(2*x+y)/6+(3*x*x+3*x*y+y*y)/24-
+                    (4*x**3+6*x*x*y+4*x*y*y+y**3)/120+
+                    (5*x**4+10*x**3*y+10*x*x*y*y+5*x*y**3+y**4)/720)
+    else:
+        prob = (-t*math.expm1(-x)+r*math.exp(-x)*math.expm1(-y))/(r+t)
+    hit = math.exp(-r*a)*prob
     if not 0<=hit<=1:
         raise ArithmeticError("return probability lost precision")
     return -math.expm1(k*math.log1p(-hit)) if hit<1 else 1.
