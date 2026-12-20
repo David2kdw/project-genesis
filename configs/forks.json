@@ -1,0 +1,14 @@
+{
+  "rule": {"d": 2, "same": 0.95, "setting": 0.65, "reset": 0.8, "success": 0.95,
+           "change": 0.003, "local": 0.6},
+  "seed": 741309625,
+  "A": {"sizes": [[256,1024],[4096,1024]], "forks": [10,60,300],
+        "times": [0,1,10,50,120,300,1200],
+        "arms": {"keep": {}, "priority": {"shuffle": true}, "none": {"local": 0.0},
+                 "low": {"local": 0.01}, "small": {"local": 0.02},
+                 "mask": {"mode": "random"}, "bypass": {"mode": "bypass"}}},
+  "B": {"sizes": [[256,512],[1024,256]], "fork": 120, "prefix": [10,60,120],
+        "times": [1,30,120,480], "arms": ["keep","priority","none","small"]},
+  "C": {"sizes": [[256,512],[4096,512]], "forks": [0,300],
+        "times": [0,1,10,50,120,300,600], "locals": [0.55,0.60,0.61,0.65,0.80]}
+}
