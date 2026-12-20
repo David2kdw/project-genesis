@@ -223,3 +223,55 @@ Then \(0<x\le g\le1\) because the old sign product times the pooled ticket rate 
 This odd response is the same on either side of the capacity switch because the unperturbed odd coordinates vanish. In coordinates \((w,r,u+w,k)\) its matrix is primitive and nonnegative. In particular the new third diagonal entry is \(vB-v^2xj>0\), the first diagonal is \(v(A-B)>0\) and the last row begins with \(h-j+g(1-h+j)>0\). The other entries are nonnegative and the graph has the cycle \(w\to k\to r\to u+w\to w\) through all coordinates.
 
 Apply this matrix to the positive vector \((1,z/C,1+C,z)\). Only the third coordinate changes, by exactly \(v^2\mathcal R\), using \(f=vH\) at \(Z=0\). A positive left Perron vector therefore puts the growth factor above, at, or below one according to the sign of the residual. At \(\lambda>\lambda_b\) the full balanced state has a strictly smaller t than the full biased root by the sign of Z. Hence \(\mathcal R>0\) and the balanced state is unstable. At \(\lambda=\lambda_b\), the density where the lower pair meets the balanced line is the **unique transverse threshold**. Smaller densities contract the odd perturbations, larger densities amplify them. This statement is local and the even density direction along the line is neutral. At switch points a one-sided test need not decide nonlinear stability.
+
+### The strictly full biased pair is locally attracting
+
+**Computer-assisted result.** For the whole parameter family of the stationary diagram, \(\lambda>\lambda_m(\mu)\) implies that the biased full states are locally exponentially attracting. At \(\lambda=\lambda_m\) this test only describes the capped side. A basin boundary need not coincide with the stable manifold of one of the lower equilibria.
+
+Here are the algebraic reduction and verification procedure. The mass row at saturation is zero, so drop its coordinate. Divide the odd perturbations by the nonzero equilibrium w. This is a similarity transform. Put
+\[
+ L=l/N,\quad M_C=(m+l C)/N,\quad M_E=(m+l E)/N,\quad
+ V=1-U,\quad T_s=V/N,\quad X=f/v-H,\quad W=X/(V M_C)=w^2.
+\]
+In this subsection \(A=1-Bt,\ d=d_0=f/E,\ z=1\). In particular
+\(M_C=1+(1-v)l/(vG)\) and \(M_E=1+(1-v^2)l/(v^2 G)\). When n is fixed at 1 the product of the pooled acceptance and the mean free signal equals \(((1-h)w-ju)/(m+lt)\). Its t derivative is minus L times itself. Also \(c_t=-B/N\). With columns \((t,d,f,w,r,u,k)\) in the transformed coordinates, the derivative has rows
+\[
+\small
+\begin{pmatrix}
+ -v L X/C & v h & v j & v(1-h) M_C W/C & v m T_s W & -v j M_C W/C & v l T_s W\\
+ -v^2 B M_E d&v^2 A&v^2 B&0&0&0&0\\
+ v(j-L X)&0&0&v W [(1-h) M_C+m T_s]&0&v W (l T_s-j M_C)&0\\
+ -v B M_C&0&0&v A&0&v B&0\\
+ -v B M_C/C&0&0&0&v A&0&v B\\
+ -v^2 L V M_E d&v^2 T_s m&v^2 T_s l&v^2(1-h) M_E d&v^2 h&-v^2 j M_E d&v^2 j\\
+ 0&0&0&1&0&0&0
+\end{pmatrix}.
+\]
+All entries are rational functions of \(\lambda,\mu,t\). No square roots are needed. This matrix also gives an algebraic extension away from the roots. Only when its arguments solve the stated equilibrium equations is it used as a derivative at a stationary point.
+
+Let p be its monic characteristic polynomial. Start at degree seven. Given the current monic polynomial of degree q and constant coefficient d, verify \(|d|<1\) and replace it by
+\[
+ \frac{p(s)-d s^q p(1/s)}{s(1-d^2)} .
+\]
+This reduction preserves the property of having all roots strictly inside the unit disk. A root on the unit circle occurs in both or neither because \(|p(s)|=|s^q p(1/s)|\) there and \(|d|<1\). Otherwise Rouché's theorem gives the same number of interior roots for the numerator and p, and one zero is removed by division by s. The value at one is divided by \(1+d>0\), so its **sign** is unchanged. We already proved \(p(1)>0\) at the strictly full biased roots via the determinant. For the final linear polynomial \(s+d\), this gives \(d>-1\), and it suffices to verify \(d<1\). This avoids trying to bound the slowest contraction uniformly away from one as copying error vanishes.
+
+**Enclosure.** The [C++ verifier](../../experiments/steady_stability.cpp) checks bounds for these seven inequalities. Its inputs cover the full box \([0,1]\times[0,.02]\times[.479,1]\), including values of t below \(t_0\). Write each trial variable on a subbox as center plus slope times an independent coordinate in \([-1,1]\). Every intermediate scalar is enclosed in the form
+\[
+ [a_0+a_1x_1+a_2x_2+a_3x_3+e\eta]/10^{12},
+ \qquad |\eta|\le 1,\quad e\ge0
+\]
+where the coefficients are integers. No assumption is made about dependence of successive remainders. Let \(D=10^{12}\), \(r_a=\sum_{i=1}^3 |a_i|+e_a\). Sums and negations are direct. In a product, retain constant and linear terms and charge
+\[
+ |a_0|e_b+|b_0|e_a+r_a r_b
+\]
+plus every absolute division remainder against the error budget before dividing upward by D. For a quotient by a form b with \(b_0>r_b\), choose \(q_0\) by truncating \(D a_0/b_0\), and \(q_i\) by truncating \((D a_i-q_0 b_i)/b_0\). The error \(e_q\) bounds the discrepancy in this linear guess by bounding \(a-bq\). Its numerator is
+\[
+ D e_a+|q_0| e_b+\sum_{i=1}^3|q_i|r_b
+\]
+plus the four absolute division remainders. Divide upward by \(b_0-r_b\). The enclosures preserve first-order cancellation across repeated uses of the three input variables. All stored forms have norm at most \(10^{16}\). Intermediate products use signed 128-bit integers. Each bound before division is below \(10^{34}\) by the norm guard and the number of terms. A failed positivity, size, or strict inequality check triggers subdivision. Any undecided finest box causes a nonzero exit.
+
+The determinant expansion sums partial permutations and collects powers of s. The [Python verifier](../../experiments/steady_proof.py) checks all 49 derivative entries and eight coefficients at 36 selected rational triples against the independent general derivative and Newton identities. The point comparisons are diagnostics. Continuum coverage comes from the recursive enclosures.
+
+- The [short proof](../../results/conventions/stability.csv) discards 3,521 subboxes by excluding zero from the interval for \(v^2(U+C V M_E d)-C^2\), a positive multiple of the full residual. Another 4,915 subboxes certify the seven tests.
+- The [long proof](../../results/conventions/stability-all.csv) omits this exclusion. All 501,406 terminal subboxes certify the tests. The smallest enclosed gap for degrees 7 through 2 is greater than .026. The smallest gap for the final upper test is greater than .0000063. These gaps are **not** distances of the eigenvalues from the unit circle.
+- Regenerate both from the repository root with **python -m experiments.steady_proof --all**. The optional compiler check **--sanitize** enables undefined-behavior instrumentation. For the individual scaled subbox endpoints, status and bounds, compile the C++ file with a C++17 compiler supporting 128-bit integers, then run the binary with argument **trace**, optionally adding **all**. Summaries use stdout and the expanded trace goes to stderr. Dividing bounds by the column **scale** recovers the unscaled inequalities.
