@@ -20,6 +20,8 @@ Append \(H_{B+1}=0\) for this calculation only. Take the greatest convex functio
 \]
 The d values sum to one and do not increase. Wherever \(d_j>d_{j+1}\), \(C_j=H_j\). Raising a strict corner slightly would otherwise preserve convexity and all the upper constraints. One construction pools successive original drops while a block average is smaller than the next block average, assigning the pooled mean to each member of the block. Equivalently use the lower convex hull of the points. Joining two consecutive segments across a violation lowers the intermediate vertex. Any convex minorant stays below the joined chord by convexity. Repeating gives the greatest minorant.
 
+The use of the lower hull followed by square roots of negative slopes has an important antecedent. [Kahalé, Theorems 3.1 and 4.1 (NK19)](../../literature/notes/intervals.md) uses this construction for cost times variance in randomized unbiased estimation. Here the input is a bound on unobserved first reports. We also need to decide where to stop under a fixed total budget and how this compares with adaptive designs.
+
 **Theorem.** Let R be the infimum over all permitted procedures of the supremum of mean squared error for estimating \(\pi\) over laws satisfying (1). Then for every integer \(B\ge1\),
 \[
        \frac{3}{16384}D(B,H)^2\ \le\ R\ \le\
