@@ -1,0 +1,17 @@
+{
+  "seed": 13625407050951, "power":[14,20,26], "sample":8192, "block":128,
+  "depth":1100, "lowest":-14, "highest":8,
+  "fourier":{"period":18, "n":131072, "order":8, "width":0.001},
+  "baseline":{"d":2,"same":0.95,"setting":0.65,"reset":0.8,"success":0.95,
+              "local":0.88,"penalty":0.04,"writer":0.33,"reader":0.33},
+  "cases":{
+    "reserve":{"local":1.0},
+    "slow":{"local":0.80},
+    "ternary":{"local":0.92,"d":3},
+    "ordered":{"local":0.80,"penalty":0.01,"keep":0.0,"simultaneous":0.0},
+    "jump":{"local":0.73,"same":0.98,"setting":0.57,"linked":1.0,"writer":0.0,"reader":0.0},
+    "fast":{"local":0.65,"same":0.97,"setting":0.53,"penalty":0.0,"reset":1.0,
+            "writer":0.325,"reader":0.15,"reader_law":[0.75,0.25]},
+    "fragile":{"local":0.78,"writer":0.21,"reader":0.21,"setting":0.63,"penalty":0.035,"loss":0.8}
+  }
+}
