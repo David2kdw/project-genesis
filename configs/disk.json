@@ -1,0 +1,19 @@
+{
+  "disk": {
+    "sites": 1000000, "radius": 50000, "radial_scale": 8150,
+    "height": 520, "drift": 0.0001
+  },
+  "dynamics": {
+    "horizon": 200000, "origin_rate": 1e-8, "launch_rate": 0.00015,
+    "speed": 0.02, "reach": 300, "neighbors": 8,
+    "relic": 4000, "refractory": 2000
+  },
+  "profiles": {
+    "kind": "templates",
+    "items": [
+      {"duration": 16000, "launch": [[2000, 12000]], "emit": [[1000, 13000]]}
+    ]
+  },
+  "observer": [26000, 0, 0],
+  "times": [25000, 50000, 100000, 150000, 200000]
+}
