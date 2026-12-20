@@ -79,3 +79,45 @@ On \(1+\eta\le |U_K|\le M\), the deterministic comparison reaches an open, unifo
 On the high side the uniform protection argument of H4b implies survival to \(\exp(cK)\) with the same type of exponentially small exception, choosing c sufficiently small for the common protected region. On the low side use the stopped decline bound in H4c. The chance of escape is at most \(C\exp(-c_2 K)\log K\). The chance of positive count at h without escape is at most \(C K\rho^{h-N-O_\eta(1)}\) with \(0<\rho<1\). Both are negligible at speed R for the stated h. In particular one need not approximate the low lifetime by a deterministic value in a large-deviation tail.
 
 Take B and \(M^2\) larger than \((1+2\eta)^2\), with \(M>1+2\eta\). A lower bound follows from \(|U_K|\in(1+\eta,1+2\eta)\), subtracting the exceptions. An upper bound uses the event \(|U_K|\ge1-\eta\) and adds the exceptions. The log probability divided by R is therefore between \(-(1+\eta)^2\) in the limit inferior and \(-(1-\eta)^2\) in the limit superior. Send \(\eta\) down to zero. This proves (1).
+
+## A snapshot in a universe of finite age
+
+This section makes **additional** assumptions. On each of H dates, including the present date, begin an independent Poisson number of histories with mean \(\lambda_K>0\). They do not interact or compete, even if several occur on one date. Histories share the same preparation, parameters and K. A sample is visible at integer age j exactly when \(T>j\). Count one detection per visible history, regardless of occupied fraction. There are no time delays or artifacts in this comparison. The finite age H is a bound on past arrival times, not an instrument's integration time.
+
+The number observed now has the Poisson law of mean \(\lambda_K B_K(H)\), where **in this section only** \(B_K(H)\) denotes the exposure sum
+\[
+       B_K(H)=\sum_{j=0}^{H-1}\Pr(T>j)=E\min(T,H).                    \tag{5}
+\]
+This follows by independent thinning. Conditional on any positive count, take one detection uniformly. Its age Z has distribution
+\[
+        \Pr(Z<h\mid\text{detected})=B_K(h)/B_K(H),\quad 0\le h\le H   \tag{6}
+\]
+for integer h. These identities and the underlying length weighting are elementary sampling facts. In particular, lack of a detection is a separate event with probability \(\exp(-\lambda_K B_K(H))\).
+
+Use \(H\le e^{cK}\) as in (1) and suppose
+\[
+                 R^{-1}\log(H/\log K)\longrightarrow b.
+\]
+The following statements are about the above ensemble as K grows.
+
+* If \(b<1\), \(B_K(H)\sim\min(H,T_0)\). When the minimum diverges, the conditional age divided by that minimum converges to the uniform distribution on [0,1].
+* If \(1<b\le+\infty\), \(B_K(H)=H\exp[-R+o(R)]\). For every fixed \(\eta>0\), the probability that a detection has age below \(H\exp(-\eta R)\) tends to zero. In particular a fraction tending to one of detections have age far greater than a typical complete lifetime.
+* At \(b=1\) the log exposure relative to \(\log K\) is \(o(R)\). These results leave the age mixture unresolved there.
+
+**Proof.** The low-side argument above, for fixed \(\eta>0\), gives
+\[
+ B_K(H)\le \min\{H,\ T_0+C_\eta+
+                H\exp[-((1-\eta)^2+o(1))R]\}.                       \tag{7}
+\]
+Indeed by a deterministic date \(N+C_\eta'\) all but the indicated fraction are in a small rectangle or extinct. The rectangle can be made invariant under the deterministic evolution with strict margins in the updated coordinate. Use the common bounded time for the deterministic witnesses and concentration up to that date. From there, the stopped mean is at most \(\log K/|\log a|+O(1)\) by the low-density proof (its upper bound allows arbitrarily small initial counts), plus at most H times the exponentially small escape probability. This expectation bound uses the actual state at that date, with no conditioning on subsequent innovations.
+
+For \(b<1\) choose \((1-\eta)^2>b\), so the last term is \(o(\log K)\). Use \(T/T_0\to1\) in probability from H4c to obtain the matching lower bound, including \(H=o(\log K)\). Apply (6) also to fractions of \(\min(H,T_0)\) to obtain the uniform limit. For \(b\ge1\), the bound \(H\Pr(T>H)\) and (1) give the lower exponential rate. Combine with (7), then take \(\eta\) to zero. At b equal to 1 this determines only the logarithmic statement. For \(b>1\), apply (7) at \(\lceil H e^{-\eta R}\rceil\) with a possibly smaller tolerance, and divide by the lower bound at H. This gives the asserted age concentration on a logarithmic scale.
+
+For example, when b is finite and exceeds one, set \(h=\lceil(\log K)e^{aR}\rceil\) for any \(0<a<b\). A **newly initiated** history has probability \(\exp(-R+o(R))\) of surviving past h. A uniformly selected **detection** has probability tending to one of already having reached that age. These two limits require neither an infinite stationary past nor a long typical lifetime.
+
+### Sampling limits and changes of observer
+
+- In a sample of M independent newly initiated histories the count surviving to any horizon as in (1) is binomial. If \(\limsup (\log M)/R<1\), the chance of seeing any tends to zero. For \(\liminf (\log M)/R>1\) the count divided by its mean tends to one. These statements follow by expectation and the binomial variance. There is no conclusion on the equality boundary. For a snapshot of age H with \(b>1\), the expected detection count is the expected number of births \(\lambda_K H\) times \(\exp(-R+o(R))\). An overwhelmingly old conditional sample can therefore coexist with an almost certain empty survey.
+- If the probability of recording each active history is bounded above and below by fixed positive constants, thinning changes the sums by at most constant factors. The exponential comparison and rarity of young detections for \(b>1\) persist. Uniformity of the young age distribution need not. The age or state dependent thinning must act independently across histories for the Poisson statement.
+- With efficiency \(e^{-\tau j}\) at age j and fixed \(\tau>0\), even H tending to infinity gives a finite exposure sum tending to \(1/(1-e^{-\tau})\) and a geometric detected age by dominated convergence. This erases the old-age dominance. Conversely a record visible after activity ends changes the indicator in (5) and can give very old detections for short-lived systems. An observational null alone does not identify these cases. A single flash arriving along one light cone and a long interval of emission also have different selection rules.
+- K and H are mathematical indices in an uncalibrated family, not the size or age of the Milky Way. Shared resources, delayed communication, variable formation history and non-Poisson arrivals can invalidate the assumed observer. In particular, a finite number of available sites can cap the birth count long before the exponential sampling scale. The example supplies a counterexample to inferring ordinary lifetime statistics from detection ages without accounting for selection.
