@@ -19,3 +19,7 @@ Represent a full odd-depth register of the last D signs by a binary string relat
 - As a model check, ask if a low-dimensional Markov model of observed capability indicators can reproduce residence and transition behavior. Any negative result concerns that specific aggregation and environments.
 
 B3 grids and resources will be fixed after engineering tests and timing pilots. Synthetic means and confidence intervals are not cosmic frequencies or error bars on the Universe.
+
+### B2 exploratory extension · 06:50 UTC after inspecting the grid
+
+The corrected grid contains small reversals for unweighted writing and majority reading, including a three-mark case. Verify one of these signs independently by exact rational moment equations and real root isolation. This particular parameter choice was identified after the run. The original grid also holds the yield ratio fixed in its multi-mark part. Search the three-mark model over wider, cheaper-to-evaluate continuous parameters for a **reversal with output weighting unchanged**. Use any search result only as a counterexample, not a frequency estimate. Check the final example separately by symbolic algebra, independent of the numerical search routine. If no reversal is found, do not claim impossibility.
