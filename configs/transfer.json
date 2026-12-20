@@ -1,0 +1,14 @@
+{
+  "seed": 382164147942,
+  "n": 1024,
+  "block": 16,
+  "K": [4096,65536],
+  "F": 32,
+  "T": 256,
+  "dates": [0,8,16,32,48,64,96,128,192,255],
+  "multipliers": [1,4,6],
+  "checks": [1,20,128,512,1024],
+  "cut": 0.15,
+  "arms": ["open","own","own_shuffle","across","blank","masked","reading","route","compatible"],
+  "pilot_settings": ["few","weak_local","many","strong_local","favored","separate","high","high_favored"]
+}
