@@ -1,0 +1,13 @@
+{
+  "seed": 672404193,
+  "profiles": [1, 2, 5, 10, 15, 20, 30, 40, 60],
+  "primary_profile": 10,
+  "openings": ["aligned", "fair", "mixture"],
+  "h": [0.0625, 0.1875, 0.4375],
+  "size_trials": [[14, 3072], [18, 2048], [22, 1536], [26, 768]],
+  "max_error": 0.02,
+  "forecast_trials": 16384,
+  "dt": 0.02,
+  "growth": 0.03,
+  "cut": 0.00025
+}
