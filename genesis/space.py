@@ -278,16 +278,26 @@ def simulate(sites: Sites, dynamics: Dynamics, profiles: tuple[Profile,...],
     return history
 
 
-def run_config(config: dict, seed: int, compact=False) -> dict:
+def simulate_config(config: dict, seed: int) -> History:
+    """Run the disk model without converting its coordinates to Python lists."""
     unknown = set(config)-{"disk","dynamics","profiles","observer","limit","times"}
     if unknown:
         raise ValueError(f"unknown fields {sorted(unknown)}")
     disk = Disk(**config["disk"])
     d = Dynamics.from_dict(config["dynamics"])
-    h = simulate(disk.generate(seed),d,bank(config["profiles"]),seed)
+    return simulate(disk.generate(seed),d,bank(config["profiles"]),seed)
+
+
+def describe(h: History,config: dict) -> dict:
+    d = h.dynamics
     observer = config.get("observer",[0.,0.,0.])
     shots = [h.snapshot(t,observer,config.get("limit")) for t in config.get("times",[d.horizon])]
-    info = dict(schema="genesis.space.1",seed=seed,config=config,totals=h.totals(),snapshots=shots)
+    return dict(schema="genesis.space.1",seed=h.seed,config=config,totals=h.totals(),snapshots=shots)
+
+
+def run_config(config: dict, seed: int, compact=False) -> dict:
+    h = simulate_config(config,seed)
+    info = describe(h,config)
     if not compact:
         info.update(h.ledger())
     return info

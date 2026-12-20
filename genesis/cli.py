@@ -56,13 +56,41 @@ def local(args):
 
 
 def check_space(args):
-    from .audit import audit_file
-    return audit_file(json.loads(args.ledger.read_text(encoding="utf8")))
+    from .audit import audit_record
+    from .storage import load_record
+    h,data = load_record(args.ledger)
+    return audit_record(h,data,routes=args.routes,replay=args.replay)
+
+
+def observe_space(args):
+    from .inspect import observe
+    from .storage import load_record
+    h,data = load_record(args.ledger)
+    cfg = data["config"]
+    time = h.dynamics.horizon if args.time is None else args.time
+    position = cfg.get("observer",[0.,0.,0.]) if args.position is None else args.position
+    limit = (None if args.unlimited else
+             cfg.get("limit") if args.limit is None else args.limit)
+    return observe(h,time,position,limit,not args.instant,args.site)
+
+
+def inspect_attempt(args):
+    from .inspect import attempt
+    from .storage import load_record
+    h,_ = load_record(args.ledger)
+    return attempt(h,args.attempt)
 
 
 def spatial(args):
     from .space import run_config
     config = json.loads(args.config.read_text(encoding="utf8"))
+    if args.out and args.out.suffix.lower()==".npz":
+        if args.compact:
+            raise ValueError("choose .npz for a full ledger or --compact with JSON")
+        from .space import simulate_config
+        from .storage import save_npz
+        save_npz(args.out,simulate_config(config,args.seed),config)
+        return None
     return run_config(config,args.seed,args.compact)
 
 
@@ -121,6 +149,24 @@ def build_parser():
     sub=commands.add_parser("audit",help="check a saved noncompact space ledger")
     sub.set_defaults(run=check_space)
     sub.add_argument("ledger",type=Path)
+    sub.add_argument("--routes",action="store_true",help="recompute all available choices")
+    sub.add_argument("--replay",action="store_true",help="regenerate and compare every event")
+    sub.add_argument("--out",type=Path)
+    sub=commands.add_parser("observe",help="query an existing space history from another viewpoint")
+    sub.set_defaults(run=observe_space)
+    sub.add_argument("ledger",type=Path)
+    sub.add_argument("--time",type=float,help="reception year (default end of run)")
+    sub.add_argument("--position",nargs=3,type=float,metavar=("X","Y","Z"))
+    sub.add_argument("--site",type=int,help="show the histories behind the evidence at this site")
+    sub.add_argument("--instant",action="store_true",help="ignore light travel time for a comparison")
+    radius=sub.add_mutually_exclusive_group()
+    radius.add_argument("--limit",type=float)
+    radius.add_argument("--unlimited",action="store_true",help="remove the instrument range cut")
+    sub.add_argument("--out",type=Path)
+    sub=commands.add_parser("why",help="inspect a proposal, possible routes and its recorded outcome")
+    sub.set_defaults(run=inspect_attempt)
+    sub.add_argument("ledger",type=Path)
+    sub.add_argument("--attempt",type=int,required=True,help="zero-based attempt number")
     sub.add_argument("--out",type=Path)
     return parser
 
@@ -129,6 +175,8 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        save(args.run(args), args.out)
+        result = args.run(args)
+        if result is not None:
+            save(result,args.out)
     except (ArithmeticError, OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
         parser.error(str(exc))

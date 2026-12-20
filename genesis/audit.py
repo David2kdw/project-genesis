@@ -5,9 +5,9 @@ from collections import defaultdict
 
 import numpy as np
 
-from .geometry import Sites
+from .geometry import Navigation,Sites
 from .profiles import Profile, contains
-from .space import Attempt, Dynamics, Episode, History
+from .space import Attempt, Dynamics, Episode, History, simulate_config
 
 
 def restore(data: dict) -> History:
@@ -35,6 +35,10 @@ def audit(history: History):
     h = history
     d = h.dynamics
     episodes = h.episodes
+    _require(h.sites.max_speed<d.speed and len(h.profiles)>0,"inconsistent transport model")
+    for k,e in enumerate(episodes):
+        _require(0<=e.site<len(h.sites) and 0<=e.profile<len(h.profiles),
+                 f"invalid episode reference {k}")
     events = []
     trace = []
     flights = 0
@@ -103,12 +107,42 @@ def audit(history: History):
     return dict(episodes=accepted,flights=flights,max_distance_error=largest)
 
 
-def audit_file(data):
-    h = restore(data)
+def audit_record(h: History,data,*,routes=False,replay=False):
+    """Check aggregate claims and optionally route choices and exact replay."""
     summary = audit(h)
     _require(data["totals"]==h.totals(),"totals disagree")
     cfg = data["config"]
     snaps = [h.snapshot(t,cfg.get("observer",[0.,0.,0.]),cfg.get("limit"))
              for t in cfg.get("times",[h.dynamics.horizon])]
     _require(data["snapshots"]==snaps,"snapshots disagree")
-    return dict(schema="genesis.audit.1",**summary,checked_snapshots=len(snaps))
+    _require(cfg["disk"]["sites"]==len(h.sites),"site count disagrees")
+    report = dict(schema="genesis.audit.1",**summary,checked_snapshots=len(snaps))
+    if routes:
+        nav = Navigation(h.sites,h.dynamics.speed,h.dynamics.reach,h.dynamics.neighbors)
+        checked = 0
+        for i,a in enumerate(h.attempts):
+            if a.kind!="relay":
+                continue
+            j = h.episodes[a.parent].site
+            targets,flights = nav.routes(j,a.depart)
+            if a.arrival is None:
+                _require(len(targets)==0,f"missed eligible route {i}")
+            else:
+                idx = np.flatnonzero(targets==a.target)
+                _require(len(idx)==1 and abs(a.depart+flights[idx[0]]-a.arrival)
+                         <=1e-12*max(1.,a.arrival),f"ineligible destination {i}")
+            checked += 1
+        report["checked_routes"] = checked
+    if replay:
+        other = simulate_config(cfg,h.seed)
+        _require(np.array_equal(h.sites.position,other.sites.position)
+                 and np.array_equal(h.sites.velocity,other.sites.velocity),
+                 "initial conditions do not replay")
+        _require(h.profiles==other.profiles and h.episodes==other.episodes
+                 and h.attempts==other.attempts,"event record does not replay")
+        report["exact_replay"] = True
+    return report
+
+
+def audit_file(data):
+    return audit_record(restore(data),data)
