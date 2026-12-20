@@ -58,7 +58,7 @@ def sample_sites(model, sites):
     w, r, k = np.array([s if s else (-1, -1, 2) for s in sites]).T
     m = np.where(k == 2, model.rng["initial"].integers(0, 2, size=K), (x+k) % 2)
     model.sites = Sites(w, r, k, x, m, np.where(w >= 0, np.arange(K), -1),
-                        np.full(K, -1), np.zeros(K, dtype=bool))
+                        np.full(K, -1), np.zeros(K, dtype=bool), np.full(K,-1))
     frame = model.step()
     step = frame.summary()
     if not (step["effort"] == frame.issued.sum() and 0 <= step["delivered"] <= step["effort"]

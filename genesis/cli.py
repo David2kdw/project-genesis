@@ -55,6 +55,14 @@ def local(args):
     return Cohorts(h, args.seed, args.worlds, args.arm).trace(args.steps, args.index)
 
 
+def marks(args):
+    from .marks import SiteRule, record
+    changes = {k: getattr(args,k) for k in ("local","mode","placement","change","reset","same")
+               if getattr(args,k) is not None}
+    return record(SiteRule.load(args.config),args.seed,args.steps,site=args.site,
+                  detail=args.detail,fork=args.fork,duration=args.duration,changes=changes)
+
+
 def check_space(args):
     from .audit import audit_record
     from .storage import load_record
@@ -135,6 +143,20 @@ def build_parser():
     sub.add_argument("--index",type=int,default=0,help="zero-based world in batch")
     sub.add_argument("--arm",default="main",help="label for demographic random streams")
     sub.add_argument("--out",type=Path,help="save JSON instead of printing")
+    sub=commands.add_parser("marks",help="track physical marks and controller ancestry across replacement")
+    sub.set_defaults(run=marks)
+    sub.add_argument("config",type=Path)
+    sub.add_argument("--steps",type=int,default=180)
+    sub.add_argument("--seed",type=int,default=5)
+    sub.add_argument("--site",type=int,help="add physical history for one site, numbered from zero")
+    sub.add_argument("--detail",action="store_true",help="include arrays for every site")
+    sub.add_argument("--fork",type=int,help="completed rounds before an intervention")
+    sub.add_argument("--duration",type=int,help="rounds of intervention, then revert the rule")
+    sub.add_argument("--mode",choices=("normal","bypass","shift","random"))
+    sub.add_argument("--placement",choices=("matching","collision"))
+    for name in ("local","same","reset","change"):
+        sub.add_argument("--"+name,type=float,help="intervention probability")
+    sub.add_argument("--out",type=Path)
     sub=commands.add_parser("register",help="solve the infinite limit using a habitat's rule only")
     sub.set_defaults(run=equilibrium)
     sub.add_argument("config",type=Path)

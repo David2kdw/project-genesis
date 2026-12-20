@@ -1,0 +1,8 @@
+{
+  "rule": {"d":2, "same":0.95, "setting":0.65, "reset":0.8,
+           "success":0.95, "change":0.003, "local":0.57},
+  "capacity":256,
+  "opening":"random",
+  "mode":"normal",
+  "placement":"matching"
+}

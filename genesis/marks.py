@@ -53,6 +53,7 @@ class Sites:
     origin: np.ndarray
     parent: np.ndarray
     reserved: np.ndarray
+    writer_origin: np.ndarray
 
     def census(self, d):
         on = self.w >= 0
@@ -92,6 +93,9 @@ class Round:
         roots = np.bincount(old.origin[active], minlength=K)
         effective = np.where(valid, (old.k+1) % d if self.regime.mode == "shift"
                              else old.k, d)
+        interpreted = int((valid & (old.r == effective)).sum())
+        if self.regime.mode in ("bypass", "random"):
+            interpreted = 0
         m = rule.high[old.r[active], effective[active]]
         if self.regime.mode == "random":
             m.fill(rule.base)
@@ -99,11 +103,14 @@ class Round:
         work = self.work.sum()
         same = valid & (old.parent == np.arange(K))
         incoming = valid & ~same
+        distinct = valid & (old.writer_origin>=0) & (old.origin != old.writer_origin)
         ranks = np.bincount(old.r[lined & (old.w == old.r)], minlength=d)
         return dict(t=self.t, mode=self.regime.mode, local=rule.local, before=n, after=int(on.sum()),
                     previous=n0, valid=int(valid.sum()), matched=int(lined.sum()),
+                    compatible_after_filter=interpreted,
                     own=int(same.sum()), own_matches=int((same & lined).sum()),
                     other=int(incoming.sum()), other_matches=int((incoming & lined).sum()),
+                    distinct=int(distinct.sum()), distinct_matches=int((distinct & lined).sum()),
                     public=float(readers @ previous/(n*n0)) if n*n0 else None,
                     agreement=int(ranks.max()), sign=int(ranks.argmax()) if ranks.max() else None,
                     writers=off.tolist(), readers=readers.tolist(), preceding=previous.tolist(),
@@ -153,7 +160,7 @@ class MarkHistory:
             w, r = w[route], r[route]
             roots[w < 0] = -1
         self.sites = Sites(w, r, np.full(K, d), rng.integers(0, d, size=K),
-                           rng.integers(0, d, size=K), roots, np.full(K, -1), np.zeros(K, bool))
+                           rng.integers(0, d, size=K), roots, np.full(K, -1), np.zeros(K, bool), np.full(K, -1))
 
     def fork(self, **changes):
         out = deepcopy(self)
@@ -218,8 +225,84 @@ class MarkHistory:
         w = np.where(use, (old.w[parent]+delta[0]) % d, -1)
         r = np.where(use, (old.r[parent]+delta[1]) % d, -1)
         roots = np.where(use, old.origin[parent], -1)
-        self.sites = Sites(w, r, mark_type, x, new_mark, roots, parent, reserved)
+        self.sites = Sites(w, r, mark_type, x, new_mark, roots, parent, reserved, old.origin.copy())
         t = self.t
         self.t += 1
         return Round(old, self.sites, t, habitat, read, y, reset, new_high, work,
                      delivered, issued, sent)
+
+
+def site_event(frame: Round, site: int) -> dict:
+    """Two incoming channels and all children of this one use."""
+    rule = frame.regime.rule
+    i = integer(site, "site", 0, frame.regime.capacity-1)
+    old, new = frame.before, frame.after
+    active = old.w[i] >= 0
+    valid = old.k[i] != rule.d
+    def nonneg(v):
+        return int(v) if v >= 0 else None
+    children = []
+    for j in np.flatnonzero(new.parent == i):
+        children.append(dict(site=int(j), reserved=bool(new.reserved[j]), write=int(new.w[j]),
+                             read=int(new.r[j]), origin=int(new.origin[j])))
+    mask = frame.regime.mode
+    if active:
+        k = int(old.k[i])
+        if mask == "random":
+            k = rule.d
+        if mask == "shift" and valid:
+            k = (k+1)%rule.d
+        high = float(rule.high[old.r[i], k])
+        mean = 0. if mask == "bypass" else rule.reset*(high-rule.setting)
+    else:
+        high, mean = None, 0.
+    return dict(index=i, active=bool(active), mark_valid=bool(valid),
+                mark_source=int(old.k[i]) if valid else None,
+                mark_origin=nonneg(old.writer_origin[i]), previous_symbol=int(old.x[i]),
+                original_mark=int(old.m[i]), supplied_mark=int(frame.read[i]),
+                input=int(new.x[i]), mode=mask, parent=nonneg(old.parent[i]),
+                origin=nonneg(old.origin[i]), arrived_by_reservation=bool(old.reserved[i]),
+                write=nonneg(old.w[i]), read=nonneg(old.r[i]), high_probability=high,
+                working=nonneg(frame.working[i]), reset=bool(frame.reset[i]),
+                returned_high=bool(frame.new_high[i]) if active else None, expected_work=mean,
+                work=int(frame.work[i]), attempts=int(frame.issued[i]),
+                delivered=int(frame.delivered[i]), pooled=int(frame.sent[i]),
+                unseated=int(frame.delivered[i])-len(children), children=children,
+                left_mark=int(new.m[i]), arriving_source=nonneg(new.parent[i]))
+
+
+def record(habitat: SiteRule, seed: int, steps: int, *, site=None, detail=False,
+           fork=None, duration=None, changes=None):
+    """Run a history with optional intervention on a shared prefix [0,fork)."""
+    integer(steps, "steps", 1, 10**6)
+    if site is not None:
+        integer(site, "site", 0, habitat.capacity-1)
+    if fork is not None:
+        integer(fork, "fork", 0, steps-1)
+        duration = steps-fork if duration is None else integer(duration, "duration", 1, steps-fork)
+        if not changes:
+            raise ValueError("a fork requires a change")
+    elif duration is not None or changes:
+        raise ValueError("interventions require a fork time")
+    if detail and habitat.capacity*(steps+(steps-fork if fork is not None else 0)) > 2_000_000:
+        raise ValueError("full ledger too large, select a site or reduce the run length")
+    engine = MarkHistory(habitat, seed)
+    log = dict(schema="genesis.marks.1", config=asdict(habitat), seed=seed, steps=steps,
+               site=site, detail=bool(detail), baseline=[], intervention=None)
+    other = None
+    def measure(frame):
+        row = frame.detail() if detail else frame.summary()
+        if site is not None:
+            row["site"] = site_event(frame, site)
+        return row
+    for t in range(steps):
+        if t == fork:
+            other = engine.fork(**changes)
+            log["intervention"] = dict(start=t, duration=duration, changes=changes,
+                                       config=asdict(other.habitat), continuation=[])
+        if other is not None:
+            if t == fork+duration:
+                other.habitat = habitat
+            log["intervention"]["continuation"].append(measure(other.step()))
+        log["baseline"].append(measure(engine.step()))
+    return log

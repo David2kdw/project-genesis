@@ -5,7 +5,7 @@ import numpy as np
 
 from experiments.convention_counts import histories, transition
 from genesis.conventions import Convention
-from genesis.marks import MarkHistory, SiteRule
+from genesis.marks import MarkHistory, SiteRule, record
 
 
 class ExplicitTest(unittest.TestCase):
@@ -58,6 +58,26 @@ class ExplicitTest(unittest.TestCase):
             a.fork(d=3)
         with self.assertRaises(ValueError):
             a.fork(capacity=32)
+
+    def test_record_branch(self):
+        args = [SiteRule(Convention(local=.57),256),5,140]
+        x=record(*args,site=13,fork=120,duration=10,changes={"mode":"shift"})
+        a=x["baseline"]
+        b=x["intervention"]["continuation"]
+        json.dumps(x,allow_nan=False)
+        self.assertEqual(a,record(*args,site=13)["baseline"])
+        self.assertEqual([r["site"]["input"] for r in a[120:]],
+                         [r["site"]["input"] for r in b])
+        self.assertEqual(a[120]["distinct"],77)
+        self.assertEqual(a[120]["other"],122)
+        self.assertEqual(a[120]["compatible_after_filter"],253)
+        self.assertEqual(b[0]["compatible_after_filter"],3)
+        self.assertEqual(b[10]["mode"],"normal")
+        self.assertEqual(b[13]["after"],0)
+        with self.assertRaises(ValueError):
+            record(*args,site=256)
+        with self.assertRaises(ValueError):
+            record(*args,fork=122)
 
     def test_absorption(self):
         for opening in ("balanced","zero","random","aligned"):
