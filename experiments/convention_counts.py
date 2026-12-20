@@ -1,0 +1,94 @@
+"""Compile and call the fast binary census kernel. Uses NumPy's own RNG routines."""
+from __future__ import annotations
+
+import ctypes as ct
+from functools import lru_cache
+import os
+from pathlib import Path
+import subprocess
+import sysconfig
+import tempfile
+
+import numpy as np
+
+from genesis.conventions import Convention
+from genesis.finite import integer
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT/".build"/"conventions"
+DENSE = np.ctypeslib.ndpointer(np.float64, flags=("C_CONTIGUOUS", "ALIGNED"))
+INT = np.ctypeslib.ndpointer(np.int64, flags=("C_CONTIGUOUS", "ALIGNED"))
+ABI = f"{np.__version__}-{sysconfig.get_config_var('SOABI')}"
+TARGET = OUT / f"counts-{ABI}.so"
+SOURCE = Path(__file__).with_suffix(".cpp")
+
+
+def compile_kernel(rebuild=False):
+    OUT.mkdir(exist_ok=True, parents=True)
+    if rebuild or not TARGET.exists() or TARGET.stat().st_mtime_ns < SOURCE.stat().st_mtime_ns:
+        numpy = Path(np.get_include())
+        with tempfile.TemporaryDirectory(dir=OUT) as tmp:
+            temp = Path(tmp)/"counts.so"
+            cmd = [os.environ.get("CXX", "c++"), "-O3", "-std=c++17", "-fPIC", "-shared",
+                   "-Wall", "-Wextra", "-I"+sysconfig.get_paths()["include"], "-I"+str(numpy),
+                   str(SOURCE), str(numpy.parent.parent/"random/lib/libnpyrandom.a"),
+                   str(numpy.parent/"lib/libnpymath.a"), "-o", str(temp)]
+            subprocess.run(cmd, check=True)
+            os.replace(temp, TARGET)
+    return TARGET
+
+
+@lru_cache(maxsize=1)
+def kernel():
+    lib = ct.CDLL(str(compile_kernel()))
+    first = [ct.c_void_p, ct.c_int64, DENSE, ct.c_double, ct.c_double, ct.c_int64]
+    lib.transition.argtypes = first+[INT]
+    lib.histories.argtypes = first+[ct.c_int, DENSE, ct.c_int, ct.c_int, INT, INT, INT]
+    for method in (lib.transition, lib.histories):
+        method.restype = ct.c_int
+    return lib
+
+
+def setup(rng, rule: Convention, capacity, worlds, mode):
+    integer(capacity, "capacity", 1, 1 << 27)
+    integer(worlds, "histories", 1, 10**7)
+    if rule.d != 2:
+        raise ValueError("count kernel restricted to binary cases")
+    p = rule.delivered(mode)
+    both = p[..., 2]
+    one = p[..., 1]/(1-both)
+    return [rng.bit_generator.ctypes.bit_generator, capacity,
+            np.stack([both, np.minimum(one, 1.)], axis=-1), rule.local, rule.change, worlds]
+
+
+def transition(rng, rule, capacity, counts, mode="normal"):
+    x = np.array(counts, copy=True, order="C")
+    if x.dtype.kind not in "iu" or x.shape[1:] != (2, 2, 3):
+        raise ValueError("expected integer batch of 12-state censuses")
+    args = setup(rng, rule, capacity, len(x), mode)
+    out = x.astype(np.int64, copy=False)
+    with rng.bit_generator.lock:
+        error = kernel().transition(*args, out)
+    if error:
+        raise ArithmeticError(f"invalid transition, status {error}")
+    return out
+
+
+def histories(rng, rule, capacity, worlds, horizon, thresholds, checkpoints=(),
+              stop=True, mode="normal"):
+    integer(horizon, "horizon", 1, 10**6)
+    args = setup(rng, rule, capacity, worlds, mode)
+    cuts = np.ascontiguousarray(thresholds, dtype=np.float64)
+    if cuts.shape != (3, 2) or not np.all((cuts > 0) & (cuts <= 1)):
+        raise ValueError("expect three pairs of positive thresholds")
+    times = np.ascontiguousarray(checkpoints, dtype=np.int64)
+    if times.ndim != 1 or len(times)*worlds > 2*10**7:
+        raise ValueError("invalid checkpoint list or too many snapshots")
+    summary = np.empty((worlds, 11), dtype=np.int64)
+    traces = np.zeros((worlds, len(times), 14), dtype=np.int64)
+    with rng.bit_generator.lock:
+        error = kernel().histories(*args, horizon, cuts, int(bool(stop)), len(times),
+                                   times, summary, traces)
+    if error:
+        raise ArithmeticError(f"invalid count simulation, status {error}")
+    return summary, traces
