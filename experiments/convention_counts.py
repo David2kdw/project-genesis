@@ -45,7 +45,9 @@ def kernel():
     lib.transition.argtypes = first+[INT]
     lib.histories.argtypes = first+[ct.c_int, DENSE, ct.c_int, ct.c_int, INT, ct.c_int, INT, INT]
     lib.continue_paths.argtypes = first+[INT, ct.c_int, INT, ct.c_int, ct.c_int, INT]
-    for method in (lib.transition, lib.histories, lib.continue_paths):
+    lib.lifetime.argtypes = first+[INT, ct.c_int, INT, INT, INT]
+    lib.allocation_test.argtypes = [ct.c_void_p,ct.c_int64,ct.c_int64,ct.c_int64,INT]
+    for method in (lib.transition, lib.histories, lib.continue_paths, lib.lifetime, lib.allocation_test):
         method.restype = ct.c_int
     return lib
 
@@ -120,3 +122,38 @@ def continuation(rng, rule, capacity, counts, times, mode="normal",
     if error:
         raise ArithmeticError(f"invalid batch, status {error}")
     return out
+
+
+def covered(rng, proposals, places, trials):
+    """Sample distinct recipients under independent offers."""
+    integer(proposals,"proposals",0,1<<28)
+    integer(places,"places",0,1<<27)
+    integer(trials,"trials",1,10**7)
+    result = np.empty(trials,dtype=np.int64)
+    with rng.bit_generator.lock:
+        error = kernel().allocation_test(rng.bit_generator.ctypes.bit_generator,
+                                         trials, proposals, places, result)
+    if error:
+        raise ArithmeticError(f"invalid assignment, status {error}")
+    return result
+
+
+def critical_lifetime(rng, rule, capacity, counts, times=()):
+    """Critical independent offers. Returns all absorption times, no censoring."""
+    x = np.asarray(counts)
+    if x.dtype.kind not in "iu" or x.shape[1:] != (2, 2, 3):
+        raise ValueError("expected integer batch of 12-state censuses")
+    initial = np.ascontiguousarray(x, dtype=np.int64)
+    args = setup(rng, rule, capacity, len(initial), "normal")
+    schedule = np.asarray(times)
+    if (schedule.size and schedule.dtype.kind not in "iu" or schedule.ndim!=1 or
+            len(schedule)*len(x)>10**7):
+        raise ValueError("invalid check times")
+    schedule = np.ascontiguousarray(schedule,dtype=np.int64)
+    duration = np.empty(len(x), dtype=np.int64)
+    result = np.zeros((len(x),len(schedule),2,2,3),dtype=np.int64)
+    with rng.bit_generator.lock:
+        error = kernel().lifetime(*args, initial, len(schedule), schedule, duration, result)
+    if error:
+        raise ArithmeticError(f"absorption engine, status {error}")
+    return duration,result

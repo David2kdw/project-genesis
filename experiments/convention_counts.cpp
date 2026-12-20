@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cmath>
 #include <numpy/random/distributions.h>
 
 namespace {
@@ -71,11 +72,79 @@ int place(Draw &d,count open,count pool,count (&destinations)[3],
     return 0;
 }
 
+count direct_hits(Draw &d,count pool,count open) {
+    count wins=0;
+    for(count i=0;i<pool && wins<open;++i) {
+        if(d.gen->next_double(d.gen->state)*open>=wins) ++wins;
+    }
+    return wins;
+}
+
+count sparse_hits(Draw &d,count pool,count open) {
+    if(pool==0 || open==0) return 0;
+    if(12*pool>=open) return direct_hits(d,pool,open);
+    // Given i earlier proposals and b duplicates, the next proposal repeats
+    // with probability (i-b)/open. Mark candidates with probability pool/open,
+    // skipping over noncandidates, then thin by (i-b)/pool.
+    double flag=static_cast<double>(pool)/open;
+    count loss=0;
+    for(count i=random_geometric(d.gen,flag)-1;i<pool;i+=random_geometric(d.gen,flag)) {
+        if(d.gen->next_double(d.gen->state)*pool<i-loss) ++loss;
+    }
+    return pool-loss;
+}
+
+
+// Poissonized allocation followed by an exact conditional remainder.
+// No list of length open and no truncation of the random multiplicities.
+count occupied(Draw &d,count pool,count open) {
+    count filled=0;
+    while(pool>0 && open>0) {
+        if(pool<72 || open<64 || (12*pool<open && pool*pool<5*open))
+            return filled+sparse_hits(d,pool,open);
+        double r=std::min(1.,(pool-.55*std::sqrt(static_cast<double>(pool)))/open);
+        // t[i] = Pr(Poisson(r)>i) / Pr(Poisson(r)=i). Backward series,
+        // used only through i=9. At r<=1 the discarded numeric remainder
+        // is smaller than 10! / 34!. This is evaluation to double precision,
+        // not a cap on the multiplicities that may be sampled.
+        double t[10], val=0.;
+        for (int i=32;i>=0;--i) {
+            val=r*(1.+val)/(i+1);
+            if (i<10) t[i]=val;
+        }
+        count total=0, hits=0;
+        do {
+            total=0;
+            count current=open;
+            for(count i=0;current>0 && total<=pool;++i) {
+                double ratio;
+                if(i<10) ratio=t[i];
+                else {
+                    ratio=0.;
+                    double term=1.;
+                    for(count j=i+1;term>1.e-19*ratio;++j) {
+                        term*=r/j;
+                        ratio+=term;
+                    }
+                }
+                current=d.bin(current,ratio/(1.+ratio));
+                if(!i) hits=current;
+                total+=current;
+            }
+        } while(total==0 || total>pool);
+        filled+=hits;
+        if(open==hits) break;
+        pool=d.bin(pool-total,static_cast<double>(open-hits)/open);
+        open-=hits;
+    }
+    return filled;
+}
+
 // Each row of chances holds the chance of two viable tickets followed
 // by that of one conditional on not having two. These are the parameters
 // for a sequential binomial factorization of the three-way distribution.
 count step(Draw& d,const double* chances,double local,double mu,
-           count capacity,Census& x,bool shuffle=false,bool collision=false) {
+           count capacity,Census& x,bool shuffle=false,bool collision=false,bool fast=false) {
     count destinations[3]={0,0,capacity}, spare[4]={0,0,0,0};
     count pool=0,reserved=0;
     Census offers{};
@@ -104,10 +173,7 @@ count step(Draw& d,const double* chances,double local,double mu,
         // Count distinct positions hit by iid offers. Conditional on this
         // number, exchangeability gives a uniform winning subset of tickets,
         // a uniform destination subset and a uniform pairing.
-        count wins=0;
-        for(count i=0;i<pool && wins<open;++i) {
-            if(d.gen->next_double(d.gen->state)*open>=wins) ++wins;
-        }
+        count wins=fast?occupied(d,pool,open):direct_hits(d,pool,open);
         count draws=wins,total=pool;
         for(auto &amount:spare) {
             count won=d.hyper(total,amount,draws);
@@ -248,6 +314,45 @@ extern "C" int continue_paths(bitgen_t* gen,count cap,const double* prob,double 
             }
             std::copy(x.begin(),x.end(),output+12*(w*number+j));
         }
+    }
+    return 0;
+}
+
+extern "C" int allocation_test(bitgen_t* gen,count trials,count pool,count open,count* result) {
+    if(trials<1 || pool<0 || pool>(1LL<<28) || open<0 || open>(1LL<<27)) return 1;
+    Draw d{gen};
+    for(count w=0;w<trials;++w) {
+        result[w]=occupied(d,pool,open);
+        if(result[w]<0 || result[w]>std::min(pool,open)) return 2;
+    }
+    return 0;
+}
+
+extern "C" int lifetime(bitgen_t* gen,count cap,const double* prob,double local,
+                         double mu,count trials,const count* matrix,int number,
+                         const count* times,count* duration,count* output) {
+    if(!valid(cap,prob,local,mu) || trials<1 || number<0) return 1;
+    for(int j=0;j<number;++j)
+        if(times[j]<0 || (j && times[j]<=times[j-1])) return 2;
+    Draw d{gen};
+    for(count w=0;w<trials;++w) {
+        Census x{};
+        std::copy_n(matrix+12*w,12,x.begin());
+        for(auto a:x) if(a<0 || a>cap) return 3;
+        count n=mass(x),clock=0;
+        if(n>cap) return 4;
+        int pos=0;
+        while(n) {
+            if(pos<number && times[pos]==clock) {
+                std::copy(x.begin(),x.end(),output+12*(w*number+pos));
+                ++pos;
+            }
+            n=step(d,prob,local,mu,cap,x,false,true,true);
+            if(n<0) return 5;
+            if(++clock>(1LL<<34)) return 6; // fail the job rather than record censoring
+        }
+        duration[w]=clock;
+        // Any missing endpoints are zero, allocated by caller.
     }
     return 0;
 }
