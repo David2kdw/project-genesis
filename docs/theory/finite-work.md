@@ -126,3 +126,56 @@ Use zero at identical endpoints. For one high state and \(d-1\) identical lower 
  \mathcal T(x)=L^2\ln\!\frac{(1/d)(1-1/d)}{q(1-q)} .
 \]
 For \(d>2,\ q>1/d\), it switches sign at \(q=1-1/d\). The corresponding \(z_*=\ln(P_1/P_2)/(2\ln(d-1))-1\) is positive when the initial contrast exceeds \((d-1)^2\). In this case the cost approaches its leading term from below for \(z<z_*\), and from above for \(z>z_*\), for sufficiently many steps at each fixed exponent. This does not require the sign to agree at small \(M\). A leading-term equality at \(z=z_*\) does not extend to a finite-step identity.
+
+## Paying for the contacts
+
+Let \(G_J(z)=D_{1/(1+z)}(P\|u)-C_{J+1}\) be the optimal work certainty equivalent, before expenses. Use a positive fixed load \(h_0\), fee \(g>0\) per equilibrium contact and a stipulated duration of \(1+J\) model time units per operation. Assume \(P\ne u\).
+
+The work ceiling \(G_J(z)\) is continuous and strictly decreasing for finite \(z\ge0\), lies strictly between 0 and the ideal ceiling, and tends to zero as \(z\to\infty\). Indeed \(J=0\) gives value zero, while each increase strictly improves the optimized value. Compactness locally in \(z\) follows from the pairwise log-ratio bounds. A finite optimizer for positive work has nonconstant work, since a constant would be nonpositive by the uniform moment restriction. Strict decrease follows by testing the optimizer at the larger \(z\) under the smaller one and using strict convexity of the cumulant generating function.
+
+Define
+\[
+ F_g(z)=\max_{J\ge1}\{G_J(z)-h_0-Jg\},\qquad
+ P_g=\max_{J\ge1}\frac{G_J(0)-h_0-Jg}{1+J}.
+\]
+We assume \(h_0<I\) for the time comparison. The first maximum is locally over a finite set by the uniform ceiling \(I\). The second is achieved since it approaches \(-g\) from above for all sufficiently large \(J\). If \(F_g(0)>0\), there is a unique positive solution \(\theta_g\) of \(F_g(\theta_g)=0\). The best exponent can thus be found by comparing fixed contact counts.
+
+**Lifetime interpretation.** With energy measured as in E1, even a causal choice of the count and schedule on every new cycle cannot improve the following large-store orders in completed cycles. Write \(U\) for total capacity. Require every operation to cover its load, including intermediate losses, or use a fixed additional cushion for the attaining protocols. Either version permits the following leading behaviors from full,
+\[
+ \begin{array}{ll}
+ F_g(0)<0 &: \sup E\tau\sim U/[-F_g(0)],\\
+ F_g(0)=0 &: \sup E\tau\sim U^2/v_*,\\
+ F_g(0)>0 &: \sup E\tau=\Theta(\exp(\theta_g U)).
+ \end{array} \tag{6}
+\]
+Here \(v_*>0\) is the smallest variance of work among the mean-optimal protocols at criticality. Counts are integer, fixed within a cycle. Work settings cannot be revised after seeing a draw within the cycle. The protocol for any chosen finite count attaining the bound has bounded individual work increments. A conservative cushion holds one load plus the sum of the largest possible losses of each quench. Spillage is computed after netting. The lower bound uses the fixed protocol until the remaining usable stock would become negative. The cushion finishes that last operation. The [fully settled ideal control law](settled.md) is not being assumed available with finite contacts.
+
+**Proof.** Apply the drift proofs in [E1](reserve.md) with requested increment of deficit \(Z=h_0+Jg-W\). Their single-operation estimates require modification. In particular, allowing every ideal normalized kernel would lose our improved upper bound. For a fixed protocol \(E_u e^W=1\) with the input distribution changed to uniform and thermal draws unchanged, so \(P(Z<-t)\le\max_i(dP_i)e^{-t-h_0}\) for \(t\ge0\). This controls the negative tail uniformly. At \(J\to\infty\), \(Z\to+\infty\) in probability by the same argument with \(Jg\) retained. For bounded \(J\), pass to a subsequence with all settings convergent in the closed simplex. At any boundary limit let the first vanishing probability occur in \(x_j\). The input to that quench has a limit with full support. Some particular sequence of draws with probability bounded away from zero experiences work tending to \(-\infty\). Choose a vanishing component at that quench and positive limiting masses under each independent previous-stage draw at all remaining quenches. Their positive work increments stay bounded. All earlier stages have positive limits.
+
+Thus on taking a debit cutoff \(B\to\infty\), if a sequence of clipped mean deficits \(E\min(Z,B)\) stays bounded above, the protocols stay in an interior compact family along a subsequence. The same holds for a bounded clipped exponential moment \(E\exp(\theta\min(Z,B))\) at fixed \(\theta>0\). Consequently for all sufficiently large fixed \(B\), the infimum of each clipped functional equals its unclipped minimum and has the same minimizers. A sequence of violations at diverging cutoffs would have a compact subsequence where clipping eventually does nothing. For the uniform drift arguments one also needs near minimizers at a *fixed* large cutoff. The same subsequence argument confines even a fixed-width sublevel above each minimum to an interior compact set for all large \(B\). Increase \(B\) further so this entire set is unclipped.
+
+For mean deficit the minimum is \(-F_g(0)\). At equality the finite set of minimizing counts has unique optimal schedules by (3). Work variance is positive since constant positive work violates normalization. The compactness argument supplies the lower bound \(v_*-\varepsilon\) on \(E[\min(Z,B)^2+2K\min(Z,B)]\) for sufficiently large \(K\), as in E1. For the positive exponent, the minimum clipped exponential moment at \(\theta_g\) is one. All minimizing protocols have strictly negative mean deficit there by strict Jensen and nonconstant output. The compactness argument gives a fixed negative upper bound on the mean of a doubly clipped deficit near equality, exactly the estimate used in E1's exponential potential. External randomization over protocols cannot improve any of the uniform drift bounds, which are linear in conditional law. The E1 drift proofs now apply. A controller that must stop while some nonnegative energy remains can be extended for the mathematical upper bound to an unrestricted terminal debit. Bounded fixed protocols give the stated lower orders. ∎
+
+**Time.** For funded operation, if \(\mathcal L=\sum_{j=1}^{\tau}(1+J_j)\), then
+\[
+ g E\mathcal L\le U+(I-h_0+g) E\tau .
+\]
+Sum the energy balance with nonnegative spill and final energy, and use the previsible work ceiling \(I\) on every attempted operation. Apply first to a bounded horizon. Since \(\mathcal L\ge\tau\), the time orders (and the positive exponent) agree for fixed positive fees. The polynomial **coefficients** need not agree. In fact for negative net prospects, the best mean elapsed time is asymptotic to \(U/(-P_g)\). The upper bound follows by charging at least \(-P_g\) mean deficit per unit of time, and the fixed maximizing protocol attains it by the E1 reflected-walk calculation. Here both \(\mathcal L\) and \(P_g\) use the imposed model clock. Changing the relation between time, contact quality, upkeep and persistence of the input changes this comparison.
+
+### Search and small fees
+
+After scanning through \(J\), put \(j=J+1\). For all later counts, upper bounds on net and time-normalized net are \(I-h_0-jg\) and \((I-h_0-jg)/(j+1)\), since the latter decreases. If the best positive exponent so far is \(z\), no later count can improve it when \(D_{1/(1+z)}(P\|u)\le h_0+jg\). Use \(z=0\) in the absence of a positive crossing. [The scan](../../genesis/thermal.py) requires all three exclusions with a numerical margin. These are analytic cutoff inequalities evaluated numerically. The numerical maximizers in this study are not interval-certified.
+
+Write \(a(z),b(z)\) for the coefficients of \(M^{-1},M^{-2}\) in (5), \(f(z)=D_{1/(1+z)}(P\|u)\). For fixed \(z\) and \(g\downarrow0\),
+\[
+ \begin{split}
+ J_{\rm opt}(z)+1&=\sqrt{a(z)/g}+O(1),\\
+ F_g(z)&=f(z)-h_0-2\sqrt{a(z)g}
+                  +(1-b(z)/a(z))g+O(g^{3/2}).
+ \end{split} \tag{7}
+\]
+Indeed the optimum count diverges by strict improvement when \(g=0\). Comparing to the nearest integer to \(m=\sqrt{a/g}\) first gives \(M/m\to1\) by minimizing \(a/M+gM\). Its excess over the real minimum is exactly \(g(M-m)^2/M\). For comparable \(M,m\), the change in the second term is \(O(|M-m|/m^3)\), and the remainder is \(O(m^{-3})\). Comparison with the nearest integer therefore yields \(|M-m|=O(1)\) and (7). The estimates hold locally uniformly in \(z\). Where \(f(\theta_0)=h_0\), \(f'(\theta_0)<0\), so
+\[
+ \theta_g=\theta_0+2\sqrt{a(\theta_0)g}/f'(\theta_0)+O(g).
+\]
+The number of contacts maximizing net work per cycle or attaining the positive lifetime exponent grows as \(g^{-1/2}\). In contrast the best time-normalized count stays bounded as \(g\downarrow0\) at fixed \(h_0<I\), since some finite count gives positive power and the upper bound vanishes at large counts. None of these limits commutes automatically with changing \(U\), the source or its alphabet.

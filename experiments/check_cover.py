@@ -9,7 +9,6 @@ import argparse
 import csv
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction as Q
-from functools import lru_cache
 from pathlib import Path
 
 from .common import table

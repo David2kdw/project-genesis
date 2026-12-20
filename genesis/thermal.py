@@ -193,3 +193,67 @@ def expansion(source,z):
                               4*np.sin(angle/2)**2*left*right)
     skew=c@(np.log(b)-np.log(a))
     return float(2*beta*angle**2),float(-beta*(2*beta-1)*skew/12)
+
+@dataclass(frozen=True)
+class OperatingPoint:
+    load:float
+    mean:Schedule
+    exponent:Schedule|None
+
+    @property
+    def net(self):
+        return self.mean.work-self.load
+
+    @property
+    def power(self):
+        return self.net/(1+self.mean.contacts)
+
+    @property
+    def rate(self):
+        return self.exponent.z if self.exponent is not None else 0.
+
+
+def operating_point(source,contacts,load):
+    """Set levels to maximize the mean or the log duration exponent at fixed J."""
+    from scipy.optimize import brentq
+    from .reserve import ideal
+
+    if not isfinite(load) or load<=0:
+        raise ValueError("the load must be strictly positive")
+    p=distribution(source)
+    first=optimum(p,contacts,0.)
+    if first.work<=load:
+        return OperatingPoint(load,first,None)
+    upper,_=ideal(p,load)
+    def score(z):
+        return optimum(p,contacts,z).work-load
+    root=brentq(score,0.,upper,xtol=5.e-14)
+    return OperatingPoint(load,first,optimum(p,contacts,root))
+
+
+def scan(source,base,fee,*,max_contacts=10_000):
+    """Search J until analytic ideal-value upper bounds exclude every later J.
+
+    Time per cycle is 1+J model units. The base fee must be below the
+    ideal mean work in this search over unbounded contact counts.
+    """
+    p=distribution(source)
+    ceiling=renyi(p,1.)
+    max_contacts=integer(max_contacts,"maximum contacts")
+    if not (isfinite(fee) and isfinite(base) and fee>0 and 0<base<ceiling):
+        raise ValueError("require positive fee and base strictly below ideal mean")
+    rows=[]
+    net=power=-np.inf
+    exponent=0.
+    for j in range(1,max_contacts+1):
+        point=operating_point(p,j,base+fee*j)
+        rows.append(point)
+        net=max(net,point.net)
+        power=max(power,point.power)
+        exponent=max(exponent,point.rate)
+        next_cost=base+fee*(j+1)
+        if (ceiling-next_cost<net-1.e-11 and
+                (ceiling-next_cost)/(j+2)<power-1.e-11 and
+                renyi(p,1/(1+exponent))<next_cost-1.e-11):
+            return rows
+    raise ArithmeticError("could not establish search cutoff, increase max_contacts")
