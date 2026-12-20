@@ -17,7 +17,7 @@ using Triple=std::array<count,3>;
 
 // These names define the read-only output schema exposed by assembly_columns.
 constexpr int NC=51;
-const char* names =
+[[maybe_unused]] const char* names =
     "time active bare writer reader complete aligned origins one_offset largest "
     "mass_simultaneous mass_reader mass_writer n_simultaneous n_reader n_writer "
     "birth_simultaneous birth_reader birth_writer common_square common_fourth "
