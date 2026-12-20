@@ -22,7 +22,7 @@ COLUMNS = ("time","previous","current","pairs","cross","foreign","foreign_matchi
 def library():
     src = Path(__file__)
     dll = ct.CDLL(str(build_numpy_kernel(src.with_suffix(".cpp"),"provision",
-                           headers=[src.with_name(h) for h in ("allocation.hpp","blind.hpp")])))
+                           headers=[src.with_name(h) for h in ("allocation.hpp","blind.hpp","provider.hpp")])))
     i,n = ct.c_int,ct.c_int64
     dll.provision_run.argtypes = [ct.c_void_p,i,n,i,INT,DENSE,i,DENSE,INT,INT,i,INT,DENSE,INT]
     dll.provision_run.restype = i
