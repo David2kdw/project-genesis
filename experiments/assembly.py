@@ -16,7 +16,8 @@ from .numpy_kernel import build_numpy_kernel, DENSE, INT
 def library():
     src = Path(__file__)
     dll = ct.CDLL(str(build_numpy_kernel(src.with_suffix(".cpp"),"assembly",
-                                         headers=[src.with_name("allocation.hpp")])))
+                                         headers=[src.with_name("allocation.hpp"),
+                                                  src.with_name("assembly_world.hpp")])))
     dll.assembly_columns.argtypes = []
     dll.assembly_columns.restype = ct.c_char_p
     dll.assembly_width.argtypes = []

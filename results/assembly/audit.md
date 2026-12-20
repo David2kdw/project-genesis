@@ -1,6 +1,6 @@
 # G · Independent implementations and a targeted replication
 
-[Study design](../../research/design/G-audit.md) · [Site implementation](../../genesis/assembly_trace.py) · [Grouped sampler](../../experiments/assembly.cpp) · [Binary control](../../experiments/assembly_vector.py)
+[Study design](../../research/design/G-audit.md) · [Site implementation](../../genesis/assembly_trace.py) · [Grouped sampler](../../experiments/assembly_world.hpp) · [Entry point](../../experiments/assembly.cpp) · [Binary control](../../experiments/assembly_vector.py)
 
 From the repository root, run the following with the environment used for the compiled experiments.
 
