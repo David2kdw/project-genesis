@@ -1,6 +1,6 @@
 // H4g. Current users read all but their own part. Linear in the number of parts.
 // No independence approximation for old-label overlap or the placement draw.
-#include "blind.hpp"
+#include "parts_control.hpp"
 #include <vector>
 #include <exception>
 
@@ -98,7 +98,8 @@ extern "C" int parts_step(void* state,count K,const double* p,int h,int n,
 
 extern "C" int parts_run(void* state,count K,const double* p,int h,int n,
                          count start,count low,count cap,int nt,const count* obs,
-                         count* hits,count* sample_at,count* first) {
+                         count* hits,count* sample_at,count* first,
+                         int use_score,const double* info,const double* table,double* controls) {
     if(!state || K<2 || K>(1<<27) || n<1 || h<2 || h>K || start<=low ||
        start>K || nt<1 || obs[nt-1]>cap) return 1;
     using namespace blind;
@@ -107,8 +108,10 @@ extern "C" int parts_run(void* state,count K,const double* p,int h,int n,
         Draw r{reinterpret_cast<bitgen_t*>(state)};
         Law blank(p),marked(p+3);
         std::vector<count> x(h),m(h);
+        partscv::Score score(K,p,info,table);
         for(int i=0;i<n;i++) {
             int index=0;
+            double ctrl=0.;
             count X=start,M=start,time=0,hit=0;
             for(int j=0;j<h;j++) x[j]=m[j]=start/h+(j<start%h);
             do {
@@ -124,6 +127,11 @@ extern "C" int parts_run(void* state,count K,const double* p,int h,int n,
                     *first++=s.first;
                     *first++=s.repeat;
                     *first++=s.second;
+                }
+                if(use_score && !hit) {
+                    count cross=X*M;
+                    for(int j=0;j<h;j++) cross-=x[j]*m[j];
+                    ctrl+=score.term(X,M,time-1,double(cross)/K,V,s);
                 }
                 // Reuse old layer storage for the next occupants.
                 sample(r,h,V,s.total(),a.viable.data(),m.data());
@@ -142,6 +150,7 @@ extern "C" int parts_run(void* state,count K,const double* p,int h,int n,
             sample_at+=(nt-index)*7;
             *hits++=hit;
             *hits++=time;
+            if(use_score) *controls++=ctrl;
         }
         return 0;
     } catch(const std::exception&) {

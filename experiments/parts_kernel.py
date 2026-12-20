@@ -18,11 +18,11 @@ DATES = ("low","extinct")
 @lru_cache
 def library():
     src = Path(__file__).with_suffix(".cpp")
-    hdr = tuple(src.with_name(p) for p in ("blind.hpp","allocation.hpp"))
+    hdr = tuple(src.with_name(p) for p in ("blind.hpp","allocation.hpp","parts_control.hpp"))
     dll = ct.CDLL(str(build_numpy_kernel(src,"parts_kernel",headers=hdr)))
     i,k,v = ct.c_int,ct.c_int64,ct.c_void_p
     dll.parts_step.argtypes = [v,k,DENSE,i,i,INT,INT,INT]
-    dll.parts_run.argtypes = [v,k,DENSE,i,i,k,k,k,i,INT,INT,INT,INT]
+    dll.parts_run.argtypes = [v,k,DENSE,i,i,k,k,k,i,INT,INT,INT,INT,i,DENSE,DENSE,DENSE]
     dll.parts_step.restype = dll.parts_run.restype = i
     return dll
 
@@ -48,7 +48,7 @@ def step(rng,c,K,now,old,n):
     return y
 
 
-def simulate(rng,c,n,cap=100000000):
+def simulate(rng,c,n,cap=100000000,*,control=None):
     K = integer(c.K,"capacity",2,1<<27)
     h = integer(c.h,"classes",2,min(K,100000))
     n = integer(n,"histories",1,10**6)
@@ -63,15 +63,18 @@ def simulate(rng,c,n,cap=100000000):
     hits = np.empty((n,len(DATES)),np.int64)
     y = np.empty((n,len(times),len(METRICS)),np.int64)
     first = np.empty((n,len(FIRST)),np.int64)
+    # Validating controls here also protects the raw-pointer native interface.
+    info,table = (np.zeros(9),np.zeros(1)) if control is None else control.native(c)
+    ctrl = np.empty(n)
     with rng.bit_generator.lock:
         err = library().parts_run(rng.bit_generator.ctypes.bit_generator,K,params(c),h,n,
-                                  start,low,cap,len(times),times,hits,y,first)
+                                  start,low,cap,len(times),times,hits,y,first,int(control is not None),info,table,ctrl)
     if err==3:
         raise TimeoutError("passage not complete")
     if err:
         raise ArithmeticError("part sampler")
     validate(c,n,hits,y,first)
-    return hits,y,first
+    return (hits,y,first) if control is None else (hits,y,first,ctrl)
 
 
 def validate(c,n,hits,y,first):
