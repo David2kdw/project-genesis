@@ -24,7 +24,7 @@ def cap(seq):
     def positive(z):
         A = hankel([b-z*a for a,b in zip(h,h[1:])],r)
         k = last_pivot(A)
-        if k.lo <= 0 <= k.hi:
+        if k.lo <= 0 < k.hi:
             raise ArithmeticError("boundary uncertainty")
         return k.lo>0
     lo,hi = 0,DIGITS

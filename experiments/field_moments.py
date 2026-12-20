@@ -38,7 +38,7 @@ def last_pivot(A):
     """Without pivoting. A negative pivot excludes positive definiteness."""
     while len(A)>1:
         pivot = A[0][0]
-        if pivot.hi < 0:
+        if pivot.hi <= 0:
             return pivot
         if pivot.lo <= 0:
             raise ArithmeticError("ambiguous pivot")
@@ -64,7 +64,7 @@ def endpoints(seq, digits=32):
     def smaller(z):
         h = [b-z*a for a,b in zip(s,s[1:])]
         t = last_pivot(hankel(h,n))
-        if t.lo <= 0 <= t.hi:
+        if t.lo <= 0 < t.hi:
             raise ArithmeticError("uncertain definiteness")
         return t.lo>0
     lo,hi = 0,10**digits
