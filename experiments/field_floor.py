@@ -1,7 +1,10 @@
 """I3b. Floor sensitivity of six exact fitted laws and noisy histograms."""
 from __future__ import annotations
 
-from scipy.stats import beta
+import numpy as np
+from functools import lru_cache
+from scipy.optimize import brentq
+from scipy.stats import beta, binom
 
 from .common import table
 from .field_bounds import records
@@ -58,13 +61,32 @@ def binomial(y,n,alpha,upper):
     return 0. if y==0 else beta.ppf(alpha,y,n-y+1)
 
 
-def sampling_bounds(y,alpha=.05/30):
-    # Five one-sided binomial probability limits per series, six series.
+def sampling_bounds(y,alpha=.05/36):
+    # Five one-sided binomial limits and one conditional test per series.
     n,k = int(sum(y)),int(sum(y[1:]))
     p_lo,p_hi = (binomial(k,n,alpha,flag) for flag in (False,True))
     one_lo,one_hi = (binomial(int(y[1]),k,alpha,flag) for flag in (False,True))
     two_hi = binomial(int(y[2]),k,alpha,True)
     return p_lo,p_hi,one_lo,one_hi,two_hi
+
+
+@lru_cache(None)
+def floor_ceiling(m, positives, total, alpha=.05/36):
+    """Invert a conditional test based on total successes among positive sites."""
+    if positives == 0 or total == positives*m:
+        return 1.
+    if not 0 < positives <= total < m*positives:
+        raise ValueError("inconsistent counts")
+    def tail(e):
+        if e == 0.:
+            return 1.-alpha
+        h = binom.pmf(np.arange(1,m+1), m, e)
+        h /= h.sum()
+        p = np.ones(1)
+        for _ in range(positives):
+            p = np.convolve(p,h)[:total-positives+1]
+        return p.sum()-alpha
+    return brentq(tail,0.,1.,xtol=2e-14)
 
 
 def finite(y,e):
@@ -73,10 +95,11 @@ def finite(y,e):
     lower = l*(1.+(m-1)/(2*m)*l1**2/h2)
     basic = 1. if e==0 else min(1.,h/(1.-(1.-e)**m))
     single = 1. if e==0 else min(1.,h*(1.+(1.-e)/(m*e)*h1))
-    return dict(positive_lower=l, positive_upper=h, singleton_lower=l1,
+    ceiling = floor_ceiling(m,int(sum(y[1:])),int(y@np.arange(m+1)))
+    return dict(floor_upper=ceiling, positive_lower=l, positive_upper=h, singleton_lower=l1,
                 singleton_upper=h1, doubleton_upper=h2, lower=lower,
                 upper_any=basic, upper_single=single, upper=min(basic,single),
-                empty=int(lower>min(basic,single)))
+                empty=int(e>ceiling or lower>min(basic,single)))
 
 
 def emit():
