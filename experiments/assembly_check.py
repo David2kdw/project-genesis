@@ -49,23 +49,27 @@ def reference(z):
     return data
 
 
-def validate():
-    for name,K,rule,service in CASES:
-        direct = np.array([reference(history(rule,K,9654032+i,TIMES[-1],detail=True,
-                                              placement_rule=service)) for i in range(N)])
-        rows = simulate(stream(11003212,name),rule,K,N,TIMES[-1],times=TIMES,placement=service)
+def validate(cases=CASES, n=N, native=N, base=9654032, seed=11003212):
+    for name,K,rule,service in cases:
+        direct = np.array([reference(history(rule,K,base+i,TIMES[-1],detail=True,
+                                              placement_rule=service)) for i in range(n)])
+        rows = simulate(stream(seed,name),rule,K,native,TIMES[-1],times=TIMES,placement=service)
         # All census variables zero after death except cumulative counters.
         z = np.where(rows[:,:-1,:1]<0,rows[:,-1:,:],rows[:,:-1])
         sim = as_dict(z)
         for j,t in enumerate(TIMES):
             for k,metric in enumerate(METRICS):
                 x,y = direct[:,j,k],sim[metric][:,j]
-                se = np.sqrt((x.var(ddof=1)+y.var(ddof=1))/N)
+                se = np.sqrt(x.var(ddof=1)/n+y.var(ddof=1)/native)
                 diff = x.mean()-y.mean()
                 if se==0 and diff!=0:
                     raise ArithmeticError((name,t,metric))
-                yield dict(case=name,capacity=K,n=N,time=t,metric=metric,direct=x.mean(),
+                record = dict(case=name,capacity=K,n=n,time=t,metric=metric,direct=x.mean(),
                            grouped=y.mean(),se=se,z=diff/se if se else "")
+                if native!=n:
+                    record.update(n_grouped=native,se_direct=x.std(ddof=1)/np.sqrt(n),
+                                  se_grouped=y.std(ddof=1)/np.sqrt(native))
+                yield record
         print(name,flush=True)
 
 
