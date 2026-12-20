@@ -1,0 +1,20 @@
+{
+  "seed": 3710193, "n": 64, "block": 8, "K": [4096,65536],
+  "F": 32, "T": 256, "multipliers": [1,4,6],
+  "base": {"d": 8, "same": 0.96, "setting": 0.15, "reset": 0.97, "success": 0.99,
+           "penalty": 0, "local": 0.8, "writer": 0, "reader": 0},
+  "settings": {
+    "few": {"linked": 0.05},
+    "moderate": {"linked": 1},
+    "many": {"linked": 6},
+    "burst": {"linked": 20},
+    "weak_local": {"linked": 6, "local": 0.30},
+    "strong_local": {"linked": 6, "local": 0.98},
+    "favored": {"linked": 6, "favored": 0.9},
+    "fixed": {"linked": 6, "favored": 1.0},
+    "separate": {"writer": 0.14, "reader": 0.14, "simultaneous": 0},
+    "parallel": {"writer": 0.30, "reader": 0.30},
+    "high": {"writer": 0.6, "reader": 0.6},
+    "high_favored": {"writer": 0.6, "reader": 0.6, "favored": 0.9}
+  }
+}
