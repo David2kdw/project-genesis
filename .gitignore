@@ -1,0 +1,21 @@
+# Local scratch, generated or downloaded material
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.build/
+build/
+dist/
+tmp/
+.cache/
+.local/
+runs/
+*.so
+*.o
+.DS_Store

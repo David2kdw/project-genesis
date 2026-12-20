@@ -1,0 +1,23 @@
+# Evidence map protocol · version 1
+
+Frozen before the multi-query search, 20 December 2026 UTC. This is a bounded, systematically sampled scoping review with targeted extensions. It is neither an exhaustive systematic review nor a meta-analysis. The fields use different definitions, evidence and estimands.
+
+## Questions
+
+- L. What do physically constrained persistence and life-like activity require? Where do purely informational definitions fail?
+- C. Which notions of cognition, cumulative change or individuality have comparative or theoretical counterexamples?
+- E. How much can a single selected chronology say about underlying rates? What competing explanations exist?
+- G. Which spatial and observational assumptions determine the link from populations to detections? Can a real survey stress-test that link?
+- M. Which methods distinguish turnover, imperfect detection and heterogeneous processes? Which assumptions are needed?
+
+## Sample and selection
+
+1. Run each literal search string in [queries.json](queries.json) once against the free, anonymous OpenAlex works search. First page, default relevance, 12 results per query, publication date through 2026-12-19, no citation cutoff, no type or language filter. Record UTC, query parameters, order, counts, identifiers and titles. Stop if the shared free quota is exhausted. No accounts, credentials or paid plans. The metadata snapshot, not a future reranking, defines the sample. If a query is unavailable, document any change.
+2. Merge by normalized DOI where present, otherwise OpenAlex ID. Check repeat titles and preprint versions manually. Screen every distinct title. Keep candidates relevant to a question for abstract or source checks. Exclude mismatched domain or meaning, incidental mentions, duplicates, non-substantive records and works too narrow to inform any stated decision. Could-be-relevant records with missing evidence or unprocessed language must be visible as unresolved. Preserve short reason codes and ID links.
+3. Purposefully sample informative candidates for closer study, including conflicting results. Supplement via citations, exact DOI/title lookups and targeted searches for missing theory, applications, tests or objections. Mark extensions separately. Prefer original sources over second-hand descriptions. Use legal public content only. Keep third-party texts outside the repository. No redistribution of abstracts or papers.
+4. Record for each source used the stable locator, actual version consulted, access route and extent, relevant result, limitation and use in this project. Distinguish complete main-text reading, selected sections, abstract only, bibliographic lead and indirect mention. Record inaccessible but potentially material sources and the consequences of not assessing them. Distinguish author claims, measured findings, mathematical results and our conjectures. Trace disagreements to assumptions before drawing conclusions.
+5. Synthesize by mechanisms, scope restrictions and discriminating observations. Do not vote-count titles or treat an analogy on Earth as an independent sample of other biospheres. Check that sources cited in technical outputs have a reading record.
+
+## Known limitations
+
+One researcher, English-language search terms, changing index and metadata, shallow relevance ranks, duplicate versions, legal access and disciplinary vocabulary all bias this map. A small rank window is meant to make every screening decision inspectable within one research cycle. A missing topic or opposing view is not evidence of absence. Deliberate additions reduce some gaps and introduce additional judgment. A broader multilingual, multi-index review with independent screeners would be needed to estimate coverage.
