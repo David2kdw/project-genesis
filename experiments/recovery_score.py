@@ -100,7 +100,7 @@ def hit_scores(c,data,pred,i):
         n = q["positive"]+q["negative"]
         yield add("normalized_cross",use,"distinct")
         yield add("normalized_work",w/scale,c.p.gain*float(pred["distinct"]))
-        yield add("normalized_reuse",(w**2-n)/scale**2,pred["reuse"] or None)
+        yield add("normalized_reuse",(w**2-n)/scale**2,"reuse" if pred["reuse"] else None)
     if not c.stop and i:
         yield measure(c,label,"early_only","one_origin",q["origins"]==1,pred["original_one"])
         yield measure(c,label,"early_only","one_offset",q["one_offset"],pred["original_common"])
