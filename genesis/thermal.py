@@ -176,3 +176,20 @@ def optimum(source,contacts,z=0.,*,initial=None,tolerance=2.e-12,maxiter=100):
             raise ArithmeticError("schedule line search failed")
         path,trial=trial,path
     raise ArithmeticError(f"failed to reach stationarity in {kmax} steps, residual {residual}")
+
+def expansion(source,z):
+    """Coefficients of M**-1 and M**-2 for the optimized path loss (M=J+1)."""
+    if not np.isfinite(z) or z<0:
+        raise ValueError("require finite nonnegative exponent")
+    beta=1+z
+    a=tilt(source,1/beta)
+    b=np.full_like(a,1/len(a))
+    angle=.5*_distance(a,b)
+    if angle==0:
+        return 0.,0.
+    left,right=2*np.sqrt(a),2*np.sqrt(b)
+    # Constant energy of each coordinate along the spherical geodesic.
+    c=(angle/np.sin(angle))**2*((left-right)**2+
+                              4*np.sin(angle/2)**2*left*right)
+    skew=c@(np.log(b)-np.log(a))
+    return float(2*beta*angle**2),float(-beta*(2*beta-1)*skew/12)
