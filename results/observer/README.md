@@ -4,6 +4,10 @@
 
 **A hypothetical sensitivity experiment.** The data in this calculation are positions. No counts of extraterrestrial visits, occupied worlds, habitability or detectable activity were measured. All probabilities of reach and hypothetical marks are stipulated.
 
+![Panel A shows the primary simultaneous DKW envelope for the shared null and the private bounds. Panel B uses the follow-up binomial grid for both models, offset slightly in range for readability. Each vertical interval brackets an upper endpoint. Both panels use three attempts on average and an ideal receiver.](../../figures/png/routes.png)
+
+Panel A shows the primary simultaneous DKW envelope for the shared null and the private bounds. Panel B uses the follow-up binomial grid for both models, offset slightly in range for readability. Each vertical interval brackets an upper endpoint. Both panels use three attempts on average and an ideal receiver.
+
 ## 1. Rechecking a published illustration
 
 [arithmetic.csv](arithmetic.csv) and [fit.csv](fit.csv) implement the formulas of Cartin, arXiv:1501.05904v1 (Ca15), not its raw simulations. Multiply the three amplitudes (2074,1598,1575) at p=1 by the corresponding weights (.0232,.309,.0174) and sum. With \(x=f_\ell f_S\) the expected count is \(569.3038 x\).

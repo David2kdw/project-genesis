@@ -4,6 +4,10 @@
 
 A null means no mark in a receiver's entire reachable set, omitting the receiver. We consider all generations to depth n in an ideal b-ary tree. Each incoming bond is independently open with probability p. The mark probability is f. U is the upper endpoint after a **hypothetical** null at level α, with α=.05 unless specified otherwise. Only the implemented assumptions are being tested.
 
+![The shaded binary-tree region allows persistent growth with a nonzero limiting upper bound. On the right, a slight change in the bond probability makes the endpoint flatten with depth. The independent curve is the upper bound computed from the mean alone.](../../figures/png/treezero.png)
+
+The shaded binary-tree region allows persistent growth with a nonzero limiting upper bound. On the right, a slight change in the bond probability makes the endpoint flatten with depth. The independent curve is the upper bound computed from the mean alone.
+
 ## Thresholds
 
 Propagation can survive forever with positive probability for \(p>1/b\). U stays at 1 for \(p\le 1-\alpha^{1/b}\). U stays bounded away from zero until \(p\ge p_*=(1-\alpha^{1/b})/(1-\alpha)\), when the chance of a finite ancestral cluster falls to or below α. At p* the probability of being fully isolated is **less** than α. The distribution of small finite clusters still controls the limit.
