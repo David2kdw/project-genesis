@@ -47,9 +47,12 @@ def copy(rng, rule, w, r, sources, prob):
 
 
 def history(rule: Scheme, capacity, seed, rounds, *, placement_rule="matching",
-            target=None, site=None, events=False, detail=False, initial=None):
+            target=None, site=None, events=False, detail=False, initial=None,
+            freeze_at=None):
     """Start full and bare unless an explicit K-by-2 offset table is supplied.
 
+    If freeze_at is supplied all new acquisitions cease at and after the
+    first census with that many complete controllers. Loss continues.
     Census t precedes the operation at t. Observations include reads on the
     target census. Ticket output of that last round is not used for stopping.
     """
@@ -61,6 +64,9 @@ def history(rule: Scheme, capacity, seed, rounds, *, placement_rule="matching",
         target = integer(target,"target",1,k)
     if site is not None:
         site = integer(site,"site",0,k-1)
+    if freeze_at is not None:
+        freeze_at = integer(freeze_at,"acquisition cutoff",1,k)
+    trigger = None
     p = rule.trials(k)
     rng = stream(seed,"assembly sites")
     w = np.full(k,-1,dtype=np.int64)
@@ -114,6 +120,9 @@ def history(rule: Scheme, capacity, seed, rounds, *, placement_rule="matching",
         home,parent = placement(rng,viable,rule.local,placement_rule=="collision")
         n = int(live.sum())
         complete = int(paired.sum())
+        if trigger is None and freeze_at is not None and complete>=freeze_at:
+            trigger = t
+            p[:5] = 0.
         labels,counts = np.unique(tags[paired],return_counts=True)
         positive = (r==w)&paired
         one = bool(complete and positive.sum()==complete and np.unique(w[paired]).size==1)
@@ -125,6 +134,7 @@ def history(rule: Scheme, capacity, seed, rounds, *, placement_rule="matching",
                    total_cross=count,total_compatible=compatible,positive=helped,negative=hurt,
                    work=int(work.sum()),attempts=int(attempts.sum()),viable=int(viable.sum()),
                    held=int(home.sum()),placed=int((parent>=0).sum()),births=len(births))
+        rec["acquisition_open"] = trigger is None
         if site is not None or detail:
             columns = dict(active=live,writer=w,reader=r,origin=tags,input=now,mark=raw,
                            mark_offset=old_w,mark_origin=old_tag,public=crossing,high=high,
@@ -162,4 +172,5 @@ def history(rule: Scheme, capacity, seed, rounds, *, placement_rule="matching",
         previous = now
     return dict(rule=asdict(rule),capacity=k,placement=placement_rule,seed=int(seed),
                 rounds=rounds,site=site,target=target,stop=reason,census=rows,origins=births,
+                freeze_at=freeze_at,freeze_round=trigger,
                 public_reads=consumed if events else None)

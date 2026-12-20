@@ -1,4 +1,4 @@
-"""Native G1-G2 census, including complete origin labels and read effects."""
+"""Native G1-G3 census, including complete origin labels and read effects."""
 from __future__ import annotations
 
 import ctypes as ct
@@ -22,23 +22,24 @@ def library():
     dll.assembly_width.argtypes = []
     dll.assembly_width.restype = ct.c_int
     i,n = ct.c_int,ct.c_int64
-    dll.simulate_assembly.argtypes = [ct.c_void_p,i,n,i,DENSE,DENSE,i,INT,i,n,i,INT,i,INT,i,DENSE]
+    dll.simulate_assembly.argtypes = [ct.c_void_p,i,n,i,DENSE,DENSE,i,INT,i,n,i,INT,i,INT,i,i,DENSE]
     dll.simulate_assembly.restype = ct.c_int
     return dll
 
 
 @lru_cache
-def columns():
+def columns(extra=False):
     names = tuple(library().assembly_columns().decode("ascii").split())
     if len(set(names))!=library().assembly_width() or len(set(names))!=len(names):
         raise ArithmeticError("width of output record")
-    return names
+    return names if extra else names[:names.index("later_origins")]
 
 
 def as_dict(array):
-    if array.shape[-1]!=len(columns()):
+    names = columns(extra=array.shape[-1]!=len(columns()))
+    if array.shape[-1]!=len(names):
         raise ValueError("incorrect column count")
-    return {key:array[...,i] for i,key in enumerate(columns())}
+    return {key:array[...,i] for i,key in enumerate(names)}
 
 
 def numbers(x,start,end):
@@ -50,10 +51,15 @@ def numbers(x,start,end):
 
 
 def simulate(rng,rule: Scheme,K,worlds,deadline,*,thresholds=(),times=(),
-             initial=None,placement="matching",halt=True,wait_for_times=False):
+             initial=None,placement="matching",halt=True,wait_for_times=False,
+             freeze=False,extra=False):
     """Rows are first hits in order, scheduled censuses and final census.
 
     With wait_for_times a final hit only stops after every scheduled census.
+    With freeze, all acquisitions stop on reaching the first threshold.
+    With extra, also classify uninterrupted origins founded after that hit.
+    Ages count renewals since acquisition. An early_offset of zero indicates
+    no unanimous earlier group, otherwise it encodes the common offset plus one.
     Unobserved slots have time -1. Empty positions in the initial census
     receive no arrivals. Optional initial rows are w,r,mark class,count. Missing
     offsets are -1. The mark classes are blank (0), matched (1), incompatible
@@ -68,6 +74,8 @@ def simulate(rng,rule: Scheme,K,worlds,deadline,*,thresholds=(),times=(),
         raise ValueError("unsupported run flags")
     levels = numbers(thresholds,1,K)
     checks = numbers(times,0,deadline)
+    if not isinstance(extra,bool) or not isinstance(freeze,bool) or (freeze and not len(levels)):
+        raise ValueError("invalid acquisition intervention")
     if initial is None:
         initial = [[-1,-1,0,K]]
     init = np.asarray(initial)
@@ -83,12 +91,12 @@ def simulate(rng,rule: Scheme,K,worlds,deadline,*,thresholds=(),times=(),
         raise ValueError("excessive output")
     params = np.array([rule.same,rule.setting,rule.reset,rule.success,rule.g,rule.local,
                        rule.keep,*rule.trials(K)],dtype=float)
-    out = np.zeros((worlds,slots,len(columns())))
+    out = np.zeros((worlds,slots,len(columns(True))))
     out[:,:,0] = -1.
     with rng.bit_generator.lock:
         err = library().simulate_assembly(rng.bit_generator.ctypes.bit_generator,rule.d,K,
             int(placement=="collision"),params,rule.theta,len(init),init,worlds,deadline,
-            len(levels),levels,len(checks),checks,int(halt)*(1+int(wait_for_times)),out)
+            len(levels),levels,len(checks),checks,int(halt)*(1+int(wait_for_times)),int(freeze),out)
     if err:
         raise ArithmeticError(f"assembly engine status {err}")
     data = as_dict(out)
@@ -97,4 +105,4 @@ def simulate(rng,rule: Scheme,K,worlds,deadline,*,thresholds=(),times=(),
             or np.any(data["active"]!=data["bare"]+data["reader"]+
                        data["writer"]+data["complete"])):
         raise ArithmeticError("census/observation mismatch")
-    return out
+    return out if extra else out[:,:,:len(columns())]

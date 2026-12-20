@@ -15,14 +15,16 @@ using allocation::Draw;
 using Triple=std::array<count,3>;
 
 // These names define the read-only output schema exposed by assembly_columns.
-constexpr int NC=41;
+constexpr int NC=51;
 const char* names =
     "time active bare writer reader complete aligned origins one_offset largest "
     "mass_simultaneous mass_reader mass_writer n_simultaneous n_reader n_writer "
     "birth_simultaneous birth_reader birth_writer common_square common_fourth "
     "cross compatible positive negative cross_now compatible_now positive_now negative_now "
     "valid_j matched_j same_origin other_valid viable held occupied any_writer any_reader "
-    "all_square all_fourth compatible_mass";
+    "all_square all_fourth compatible_mass "
+    "later_origins later_count later_matched_origins later_matched_count "
+    "later_age4 later_age32 later_age64 later_oldest later_largest early_offset";
 
 struct Config {
     int d;
@@ -63,6 +65,8 @@ struct Origin {
     int w,r,route;
     Read population{};
     count inherited=0; // marks supplied by the same uninterrupted complete origin
+    bool late=false;
+    int age=0;
     int next=-1;       // ephemeral map to next census slot
 };
 
@@ -106,6 +110,7 @@ struct World {
     std::vector<Destination> dest;
     count reserved=0,pool=0,free=0,marked=0,wins=0;
     Effects contacts{},recent{};
+    bool after=false,freeze=false;
     Triple births{};
     explicit World(Draw& draw,const Config& c):d(draw),rule(c),a(c.d),b(c.d) {}
     double uniform() { return d.gen->next_double(d.gen->state); }
@@ -119,6 +124,7 @@ struct World {
         a.clear();
         births={};
         contacts={};
+        after=freeze=false;
         for (int i=0;i<rows;++i) {
             int w=init[4*i],r=init[4*i+1],s=init[4*i+2];
             count n=init[4*i+3];
@@ -240,13 +246,17 @@ struct World {
         int w=parent.w,r=parent.r;
         count only_w,only_r,both;
         if(w<0 && r<0) {
+            if(freeze) {
+                b.u+=n;
+                return;
+            }
             // Split a single categorical acquisition draw by conditional binomials.
             both=d.bin(n,rule.j0);
             only_w=n>both ? d.bin(n-both,rule.w0/(1.-rule.j0)):0;
             only_r=n>both+only_w ? d.bin(n-both-only_w,rule.r0/(1.-rule.j0-rule.w0)):0;
         } else {
-            double pr=r<0 ? rule.add_r : 1.-rule.loss;
-            count nw=d.bin(n,w<0?rule.add_w:1.-rule.loss);
+            double pr=r<0 ? (freeze?0.:rule.add_r) : 1.-rule.loss;
+            count nw=d.bin(n,w<0?(freeze?0.:rule.add_w):1.-rule.loss);
             both=d.bin(nw,pr);
             only_w=nw-both;
             only_r=d.bin(n-nw,pr);
@@ -274,6 +284,8 @@ struct World {
             if(old.next<0) {
                 old.next=static_cast<int>(b.j.size());
                 b.j.push_back({w,r,old.route});
+                b.j.back().late=old.late;
+                b.j.back().age=old.age+1;
             }
             auto& line=b.j[old.next];
             assign(line.population,r,both,home,parent,&line);
@@ -284,6 +296,7 @@ struct World {
             for(count j=0;j<both;++j) {
                 int cw=w<0?writer():w,cr=r<0?reader():r;
                 b.j.push_back({cw,cr,route});
+                b.j.back().late=after;
                 auto& line=b.j.back();
                 assign(line.population,cr,1,home,parent,&line);
             }
@@ -310,6 +323,10 @@ struct World {
         double sq=0.,fourth=0.,all_sq=0.,all_fourth=0.;
         int offset=-1;
         bool common=true;
+        count late=0,late_total=0,late_aligned=0,late_good=0;
+        count age4=0,age32=0,age64=0,oldest=0,biggest=0;
+        int first=-1;
+        bool uniform=true;
         Triple origins{},parts{};
         for(int i=0;i<rule.d;++i) {
             v+=a.w[i];
@@ -327,6 +344,22 @@ struct World {
             if(line.route!=3) {
                 ++origins[line.route];
                 parts[line.route]+=n;
+            }
+            if(line.late) {
+                ++late;
+                late_total+=n;
+                if(line.w==line.r) {
+                    ++late_aligned;
+                    late_good+=n;
+                }
+                age4+=line.age<4;
+                age32+=line.age<32;
+                age64+=line.age<64;
+                oldest=std::max<count>(oldest,line.age);
+                biggest=std::max(biggest,n);
+            } else {
+                if(first<0) first=line.w;
+                if(line.w!=first || line.w!=line.r) uniform=false;
             }
             writers[line.w]+=n;
             readers[line.r]+=n;
@@ -380,6 +413,16 @@ struct World {
         double margin=-sq;
         for(int i=0;i<rule.d;++i) margin+=writers[i]*readers[i];
         out[j++]=margin;
+        out[j++]=late;
+        out[j++]=late_total;
+        out[j++]=late_aligned;
+        out[j++]=late_good;
+        out[j++]=age4;
+        out[j++]=age32;
+        out[j++]=age64;
+        out[j++]=oldest;
+        out[j++]=biggest;
+        out[j++]=uniform ? first+1:0;
         if(j!=NC) throw std::logic_error("wrong record width");
         return complete;
     }
@@ -395,7 +438,7 @@ extern "C" int assembly_width() { return NC; }
 extern "C" int simulate_assembly(bitgen_t* g,int d,count K,int collision,
         const double* param,const double* prob,int nrows,const count* initial,
         int worlds,count deadline,int levels,const count* thresholds,int fixed,
-        const count* times,int halt,double* result) {
+        const count* times,int halt,int pause,double* result) {
     try {
         Config config(d,K,collision,param,prob);
         Draw draw{g};
@@ -419,6 +462,8 @@ extern "C" int simulate_assembly(bitgen_t* g,int d,count K,int collision,
                     std::copy_n(row,NC,result+(levels+fixed)*NC);
                     break;
                 }
+                w.after=step>0;
+                w.freeze=w.after && pause;
                 w.replace();
             }
             result+=(levels+fixed+1)*NC;
