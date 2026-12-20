@@ -21,6 +21,10 @@ These are separate cost checks, one process per N, with the disk scale lengths m
 
 The archived inputs for the million-position benchmark also reproduced a local full NPZ record of 48,020,992 bytes in the tested environment. Route recomputation checked 41,691 relay attempts, including 177 with no targets. Regeneration from the seed matched the complete episode and attempt records. The large record is generated on request and excluded from Git.
 
+![Active and visible candidate positions in the synthetic benchmark](../../figures/png/maps.png)
+
+*Single benchmark, seed 15000103. The observer receives evidence from 4,557 positions. Of these, 1,012 are currently active and 126 have the same episode. Plotted positions are the current x–y projections of matched site IDs, including sites visible only by delayed evidence. The right panel enlarges the central 4 kly square. The key refers to the whole synthetic disk. Zero, one or multiple projected points may overlap.*
+
 ## What a snapshot represents
 
 The independent ensemble uses 24 paired seeds with five settings, 120 histories at the original one-million-position scale. The simulator audited 2,907,479 episodes and 3,904,225 flights. Counts from forward and backward light propagation agreed for 720 views. There are also 120 instantaneous comparison views. The pilot and benchmark seeds are excluded. No endpoint fraction was undefined.
@@ -39,6 +43,10 @@ Of the mean 4,829 visible sites in the baseline, 3,733 are empty, 117 have the s
 
 Receiving evidence with delay switched off leaves 22.81% of visible positions empty because of post-activity traces. Observation at the disk center with normal delay gives 58.39% empty and 33.57% same episode. Neither describes a change in underlying activity. In the no-relay model the numbers of visible and active sites nearly agree while their overlap is tiny. Agreement of first moments would be a poor check on the map.
 
+![How light delays and the sampling unit change identity](../../figures/png/identity.png)
+
+*A shows history means over the 24 C5 seeds. Instantaneous, center and offset use the same moving .02 c histories with different observation rules. Other arms use the offset observer. B is an exploratory age split in [C5b](../continuity/README.md), 16 separate seeds, .02 c with reuse. Points at midpoints of 20 kyr bins show mean fractions of families with current activity, among all accepted founders, among families with any evidence, and weighted by the number of visible sites per family. Shading spans ±2 Monte Carlo standard errors of the mean, truncated to [0,1].*
+
 ## Contrasts and limitations
 
 All 24 planned paired contrasts are in [contrasts.csv](contrasts.csv). Intervals are approximate 95% familywise Student intervals adjusted by Bonferroni, conditional on the model. For fast minus baseline the mean active difference is +1,085 [+891,+1,279] sites. The visible-site weighted active family fraction changes by −2.15 [−2.60,−1.70] percentage points. The slow contrast gives −4,689 [−4,898,−4,480] sites and −17.39 [−18.43,−16.35] percentage points. Intermediate speeds can have the largest observed fraction in this particular grid. No optimum is estimated.
@@ -52,6 +60,8 @@ The mean static minus moving contrast in active count is +23 [−129,+175]. This
     OPENBLAS_NUM_THREADS=1 python -m experiments.disk_bench
     OPENBLAS_NUM_THREADS=1 python -m experiments.disk --workers 4
     python -m experiments.disk --summarize
+    python -m figures.maps
+    python -m figures.disk  # includes C5b and C5c
     python -m unittest tests.test_geometry tests.test_space tests.test_arrival tests.test_archive
 
 The benchmark writes fresh measurements to .build/disk-profile.json, leaving the measurement record above intact. The ensemble caches all five treatments of each complete seed in .build under a key derived from sources, configuration and versions. To check the million-position archive use the commands in [space.md](../../docs/space.md) with seed 15000103.

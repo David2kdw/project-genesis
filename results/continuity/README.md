@@ -27,6 +27,10 @@ The contrasts below are paired differences with approximate 95% Student interval
 
 Most refusals in this regime are within a family. At .02 c with reuse there are on average 9,003 busy refusals at a target belonging to the sender's own family versus 105 at other families, plus 840 vs 13 refractory refusals. Thus very low global occupation is compatible with frequent local competition. [Removing all competition](../fresh/README.md) also permits timing-induced discrepancies. The no-reuse model is distinct from unlimited new sites.
 
+![Observed gaps in the disk and a timing-only control](../../figures/png/clocks.png)
+
+*A shows history means at year 200,000 for the 16 paired runs per setting. The full height adds currently empty families with later activity. B is the [continuous-age control](../fresh/README.md) with uniformly sampled ages over the first 200 kyr, unlimited fresh sites and a fixed length per transfer. Plotted values are midpoints of deterministic enclosures at resolution 512. In both panels speeds increase by a factor of four per step. Segments connect settings to guide the eye.*
+
 ## Changing the denominator
 
 For the baseline on average 53.06% of **all** families are active. Restricting to those that leave detectable evidence adds 31.95 points. Counting one per visible site adds 10.99 more. Together they give 96.00%. These are exact within-history arithmetic contrasts averaged across runs. There is no correction from site weighting alone for unseen families.
@@ -38,6 +42,7 @@ Exploratory age split, using elapsed time since each founder's acceptance. For b
     OPENBLAS_NUM_THREADS=1 python -m experiments.continuity --workers 4
     python -m experiments.continuity --summarize
     python -m unittest tests.test_continuity
+    python -m figures.disk
 
 - [audit.csv](audit.csv) contains check totals and the digest of the ordered (target, arrival) spontaneous proposal list. [runs.csv](runs.csv) has 288 history-by-time records. For inactive families return, failed and ended form disjoint cases. Pending counts flights for active families too. Starts count all accepted activations, accepted counts successful **relays** only. Renewed counts relays into previously activated sites. Refractory and busy are split by whether the blocking predecessor shares the sender's founding event.
 - [ages.csv](ages.csv) splits the year 200,000 values by the 20 kyr age bin starting at age_from. [summary.csv](summary.csv) summarizes histories, [contrasts.csv](contrasts.csv) uses fast or slow minus normal, with interaction equal to once minus reuse for these differences. No primary or age denominator was zero. Mean ratios are calculated within runs, using full counts before rounding. The summary averages use a CSV round trip.
