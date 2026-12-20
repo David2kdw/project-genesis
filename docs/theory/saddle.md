@@ -141,3 +141,13 @@ The bounded solution exists by successive substitution. For a bounded f, \(|Q^j 
  E_x e^{-sH_\lambda(x)}=u_s(x)/u_s(-\infty).                       \tag{11}
 \]
 Thus the passage law can be checked using linear equations or quadrature separately from simulating the entire microscopic population. The limit is for fixed \(\lambda\). There is no guarantee of uniformity over large positive barriers, short observation horizons or changes to the scaling of the final low-density decline.
+
+## Exactly at the center
+
+A useful further check on the normalization comes from splitting the double integral in (8) at zero. Reflection \((y,w)\mapsto(-w,-y)\) maps the region with both coordinates positive to the region with both negative, preserving weights since V is odd. The cross region \(y<0<w\) has integral \(2 I^2\) with \(I=\int_0^\infty e^{-2V(w)}dw\). Consequently
+\[
+ E_0 H_\lambda(0)=M(\lambda)/2+I^2 .
+\]
+At \(\lambda=0\), \(I=(3/2)^{1/3}\Gamma(1/3)/3\). Substitution in (9) with the gamma duplication and reflection identities gives \(I^2=M(0)/6\). Thus the mean remaining time from the center is **two thirds** of the full mean. For general \(\lambda\) it lies strictly between one half and the full mean. Even an exactly symmetric potential under simultaneous reflection and reversal of the integration order does not give equal mean durations on the two halves of the stochastic journey. The diffusion can return above zero after first reaching it.
+
+For finite populations these calculations need the [separate starting and ending corrections](saddle-mean.md). The center result concerns a new start at the center or a continuous diffusion hitting it exactly. Replacing a discrete overshoot by zero can change lower-order terms.
