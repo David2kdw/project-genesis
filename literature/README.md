@@ -19,6 +19,23 @@ Retained means relevant enough to enter the map, including speculative proposals
 
 Use `python tools/search.py .local/new-search` from the root **only to run a new online search**. The program uses the free public Crossref endpoint, stores raw metadata in the indicated local directory and stops on HTTP errors. Allow a cool-down before resuming and respect any service instructions. Existing JSON responses in the chosen directory are reused. Compare the resulting TSV files with the snapshot. Results, order and provider coverage may change. Nothing in the simulator, experiments or offline checks needs this step.
 
+## Second pass on the 51 open titles
+
+The [request register](followup-requests.tsv) is joined by rank to the [decisions](followup.tsv) and [reading notes](notes/followup.md). Of 51 OpenAIRE publication lookups, 49 returned matching DOIs, 20 with nonempty descriptions. Two of the 20 contained only licensing notices. Conversely one correction was read at PMC despite having no description in the graph.
+
+| Topic | Additional reading used | Leads only | Grouped or corrected | Still title only |
+|---|---:|---:|---:|---:|
+| Life, constraints, adaptation | 2 | 0 | 2 | 2 |
+| Cognition, culture, individuality | 4 | 3 | 0 | 8 |
+| Earth chronology and selection | 0 | 1 | 0 | 10 |
+| Galactic models and observation | 2 | 2 | 0 | 7 |
+| Statistical and ecological methods | 2 | 1 | 0 | 5 |
+| **Total** | **10** | **7** | **2** | **32** |
+
+Four additional sources were read in selected sections and six in abstract. The two grouped rows concern a separate version and a correction. A graph description alone never upgraded a study to abstract-read. The 32 title-only rows document continuing gaps after this pass. Targeted reads at other dates may extend the evidence without changing either table.
+
+For an optional online refresh only, run `python tools/evidence_followup.py .local/new-graph fetch` then repeat with `inventory` in place of `fetch`. Use `read C2.06` for a local record after retrieval. Current queries will return current metadata. The original response hashes can identify a match, and cannot recover missing text. Run `python -m unittest tests.test_evidence` for **offline** integrity checks.
+
 ## Targeted additions and closer reading
 
 The shallow search missed even known anchors in E1, E3 and G3. Deliberate additions and closer readings are recorded separately. An ID such as E2.01 refers to the original hit. Other keys are targeted additions. Details and qualifications in the notes take precedence over first-pass screening.
