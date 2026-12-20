@@ -1,0 +1,13 @@
+sample,merger,local_degree_ratio_le4,leading,count
+all,0,0,positive,1542
+all,0,1,positive,54287
+all,1,0,first,22
+all,1,0,positive,73
+all,1,1,first,3903
+all,1,1,positive,1686
+primary,0,0,positive,982
+primary,0,1,positive,41316
+primary,1,0,first,23
+primary,1,0,positive,36
+primary,1,1,first,3510
+primary,1,1,positive,1443
