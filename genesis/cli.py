@@ -55,6 +55,17 @@ def local(args):
     return Cohorts(h, args.seed, args.worlds, args.arm).trace(args.steps, args.index)
 
 
+def check_space(args):
+    from .audit import audit_file
+    return audit_file(json.loads(args.ledger.read_text(encoding="utf8")))
+
+
+def spatial(args):
+    from .space import run_config
+    config = json.loads(args.config.read_text(encoding="utf8"))
+    return run_config(config,args.seed,args.compact)
+
+
 def equilibrium(args):
     from .policies import Habitat
     from .records import Register
@@ -100,6 +111,16 @@ def build_parser():
     sub.set_defaults(run=equilibrium)
     sub.add_argument("config",type=Path)
     sub.add_argument("--points",type=int,default=41)
+    sub.add_argument("--out",type=Path)
+    sub=commands.add_parser("space",help="simulate causal transport and retarded observation")
+    sub.set_defaults(run=spatial)
+    sub.add_argument("config",type=Path)
+    sub.add_argument("--seed",type=int,default=5)
+    sub.add_argument("--compact",action="store_true",help="omit individual event ledger and positions")
+    sub.add_argument("--out",type=Path,help="save JSON instead of printing")
+    sub=commands.add_parser("audit",help="check a saved noncompact space ledger")
+    sub.set_defaults(run=check_space)
+    sub.add_argument("ledger",type=Path)
     sub.add_argument("--out",type=Path)
     return parser
 

@@ -1,0 +1,108 @@
+{
+  "disk": {
+    "sites": 480,
+    "radius": 410,
+    "radial_scale": 140,
+    "height": 25,
+    "drift": 0.00015
+  },
+  "dynamics": {
+    "horizon": 3500,
+    "origin_rate": 1.2e-05,
+    "launch_rate": 0.022,
+    "speed": 0.16,
+    "reach": 70,
+    "neighbors": 6,
+    "relic": 160,
+    "refractory": 30,
+    "anchors": [
+      [
+        0,
+        1
+      ],
+      [
+        150,
+        2
+      ]
+    ]
+  },
+  "profiles": {
+    "kind": "cohorts",
+    "seed": 81357,
+    "steps": 360,
+    "count": 256,
+    "step_years": 2.0,
+    "window": 12,
+    "thresholds": {
+      "cue_gain": 0.04,
+      "record_effect": 0.1,
+      "record_gain": 0.02,
+      "deep_effect": 0.025
+    },
+    "launch": "PM",
+    "emit": "M",
+    "habitat": {
+      "rule": {
+        "high": 2.1,
+        "low": 0.16,
+        "cue": 0.64,
+        "switch": 0.12,
+        "error": 0.01,
+        "depth": 3,
+        "readout": "majority",
+        "write": "output"
+      },
+      "capacity": 128,
+      "contexts": 4,
+      "clock": "visits",
+      "order": "random",
+      "bases": [
+        "coin",
+        "cue",
+        "inverse"
+      ],
+      "strategies": [
+        -1,
+        -0.75,
+        -0.5,
+        -0.25,
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "mutation_base": 0.01,
+      "mutation_record": 0.025,
+      "sensor_cost": 0.03,
+      "record_cost": 0.015,
+      "founding_base": "coin",
+      "founding_x": 0,
+      "initial": 16,
+      "seed_probability": 0,
+      "seed_count": 1,
+      "disaster": 0,
+      "erosion": 0,
+      "read": "normal",
+      "schedule": []
+    }
+  },
+  "observer": [
+    260,
+    0,
+    0
+  ],
+  "limit": 470,
+  "times": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    1500,
+    2000,
+    2500,
+    3000,
+    3500
+  ]
+}

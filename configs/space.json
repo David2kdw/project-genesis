@@ -1,0 +1,18 @@
+{
+  "disk": {"sites": 480, "radius": 410, "radial_scale": 140, "height": 25, "drift": 0.00015},
+  "dynamics": {
+    "horizon": 3500, "origin_rate": 0.000004, "launch_rate": 0.018,
+    "speed": 0.16, "reach": 70, "neighbors": 6, "relic": 160,
+    "refractory": 30, "anchors": [[0, 1], [150, 2]]
+  },
+  "profiles": {
+    "kind": "templates",
+    "items": [
+      {"duration": 220, "launch": [[35, 130], [170, 210]], "emit": [[50, 190]]},
+      {"duration": 320, "launch": [[60, 200]], "emit": [[15, 90], [160, 310]]},
+      {"duration": 60, "launch": [], "emit": []}
+    ]
+  },
+  "observer": [260, 0, 0], "limit": 470,
+  "times": [0, 50, 200, 500, 1000, 1500, 2000, 2500, 3000, 3500]
+}
