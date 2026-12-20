@@ -113,3 +113,17 @@ class MappingChecks(unittest.TestCase):
         self.assertEqual(r[1,5].subjects,())
         self.assertEqual(r[2,5].subjects[0],r[2,4].subjects[-1])
         self.assertNotEqual(r[3,4].subjects[-1],r[7,4].subjects[-1])
+
+class BundleChecks(unittest.TestCase):
+    def test_dependence_and_ties(self):
+        from experiments.pooling import analyze,assignment_sd
+        arr = np.array([[1.,7.,5.],[5.,7.,4.],[6.,5.,4.]])
+        data = [dict(early=i,late=j,dist=arr[i,j]) for i,j in np.ndindex(3,3)]
+        one = analyze(data,list(range(3)),"dist",1)
+        four = analyze(data,list(range(3)),"dist",4)
+        self.assertEqual(one["rank_p"],four["rank_p"])
+        self.assertAlmostEqual(one["rank_sd"]*16,four["rank_sd"])
+        self.assertNotEqual(one["naive_p"],four["naive_p"])
+        values = [sum(arr[i,j] for i,j in enumerate(p)) for p in itertools.permutations(range(3))]
+        self.assertAlmostEqual(np.std(values),assignment_sd(arr))
+        self.assertEqual(one["mean_p"],np.mean(values<=np.trace(arr)))
