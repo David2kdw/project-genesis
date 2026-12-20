@@ -48,6 +48,16 @@ class Track:
 
     @classmethod
     def parse(cls,data):
+        # Unix and classic Mac line endings occur in this corpus.
+        if b"\r" in data:
+            data = data.replace(b"\r\n",b"\n").replace(b"\r",b"\n")
+        # The source includes incomplete terminal fragments after landing.
+        data = data.rstrip()
+        before,_,last = data.rpartition(b"\n")
+        if last.count(b",")<2 or last.endswith(b","):
+            data = before
+        if not data:
+            raise Unusable("malformed")
         a = np.loadtxt(io.BytesIO(data),delimiter=",",ndmin=2)
         if a.shape[1]!=3 or not np.isfinite(a).all():
             raise Unusable("malformed")
