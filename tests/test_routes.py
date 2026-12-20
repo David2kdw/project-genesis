@@ -7,6 +7,8 @@ import unittest
 import numpy as np
 
 from experiments.observer import compile_library,draw,make_graph
+from scipy.sparse import csr_matrix
+from genesis.near import first_masses,refine,thresholds,binomial_band
 from genesis.routes import Exposure,Moments,conditional_band,private_null,upper
 
 
@@ -43,12 +45,17 @@ class TestMaps(unittest.TestCase):
         pairs = list(itertools.combinations(range(4),2))
         for mask in itertools.product((0,1),repeat=len(pairs)):
             edges = list(itertools.compress(pairs,mask))
+            matrix = np.zeros((4,4))
+            for i,j in edges:
+                matrix[i,j] = matrix[j,i] = 1.
+            g = csr_matrix(matrix)
             d = np.bincount(np.ravel(edges).astype(int),minlength=4)
             for mode in ("sites","bonds","split"):
                 p = -np.expm1(-.7/d.clip(min=1)) if mode=="split" else np.full(4,.3)
                 e,phi = enumerate_maps(4,edges,mode,p)
                 a = math.prod(1-p[j] for i,j in edges if i==0)
                 self.assertAlmostEqual(e.probabilities[0],a)
+                np.testing.assert_allclose(e.probabilities[:3],first_masses(g,p,mode=="sites"),atol=1e-13)
                 self.assertAlmostEqual(e.mean,phi.sum())
                 m = Moments(3,e.mean,a)
                 for f in (0.,.1,.7,1.):
@@ -86,6 +93,27 @@ class TestMaps(unittest.TestCase):
         for raw,a in [([0,0,1],1.),([1,1],0.),([1],.8),([2,-1],.5)]:
             with self.assertRaises(ValueError):
                 conditional_band(raw,a)
+
+    def test_tail(self):
+        self.assertEqual(list(thresholds(3)),[])
+        self.assertEqual(list(thresholds(51)),[*range(3,17),24,32,48])
+        lo,hi = binomial_band(12,np.arange(13),.01)
+        np.testing.assert_allclose(lo,1.-hi[::-1],atol=1e-15)
+        self.assertAlmostEqual(hi[0],1-.005**(1/12))
+        for q in np.arange(.001,.999,.009):
+            coverage = sum(math.comb(12,k)*q**k*(1-q)**(12-k)
+                           for k in range(13) if lo[k]<=q<=hi[k])
+            self.assertGreaterEqual(coverage,.99-1e-14)
+        rng = np.random.default_rng(2082)
+        for v in (3,4,20,1500):
+            h = rng.integers(1,9,v+1)
+            x = refine(h,[.2,.03,.08])
+            for lower,higher in [(x.dkw_long,x.dkw_short),(x.bin_long,x.bin_short)]:
+                for f in (.001,.03,.50,.80,1.):
+                    self.assertLessEqual(x.long.null(f),lower.null(f)+1e-12)
+                    self.assertLessEqual(lower.null(f),x.empirical.null(f)+1e-12)
+                    self.assertLessEqual(x.empirical.null(f),higher.null(f)+1e-12)
+                    self.assertLessEqual(higher.null(f),x.short.null(f)+1e-12)
 
     def test_gateway(self):
         for a in (0.,.02,.05,.9):
