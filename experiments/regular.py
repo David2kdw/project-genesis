@@ -19,7 +19,7 @@ FIELDS = ("time","previous","current","pairs","visible","viable","active")
 @lru_cache
 def library():
     path = Path(__file__).with_suffix(".cpp")
-    headers = [path.with_name(h) for h in ("allocation.hpp","blind.hpp","relabel.hpp")]
+    headers = [path.with_name(h) for h in ("allocation.hpp","blind.hpp","relabel.hpp","regular_contacts.hpp")]
     dll = ct.CDLL(str(build_numpy_kernel(path,"regular",headers=headers)))
     i,n = ct.c_int,ct.c_int64
     dll.regular_run.argtypes = [ct.c_void_p,i,n,DENSE,i,INT,i,INT,INT,INT,INT,i,INT]
