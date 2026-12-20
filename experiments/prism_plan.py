@@ -72,9 +72,13 @@ def spec(job):
 
 def design():
     cfg = read("configs/prism.json")
+    return prepare(cfg,OUT/"predictions.csv")
+
+
+def prepare(cfg,path):
     if cfg["n"]%cfg["block"]:
         raise ArithmeticError("incomplete blocks")
-    with (OUT/"predictions.csv").open() as f:
+    with path.open() as f:
         index = {r["id"]:r for r in csv.DictReader(f)}
     cells = {}
     for setting in cfg["settings"]:
@@ -98,15 +102,18 @@ def design():
     return cfg,cells,index
 
 
-def run(workers):
-    cfg = read("configs/prism.json")
+def plan(cfg,workers,directory):
     jobs = [(cfg,x,K,h) for x in cfg["settings"] for K in cfg["K"] for h in cfg["profiles"]]
     with ProcessPoolExecutor(workers) as pp:
         rows = list(pp.map(spec,jobs))
     estimates,witnesses = zip(*rows)
-    table(OUT/"predictions.csv",estimates)
-    table(OUT/"brackets.csv",witnesses)
-    design()
+    table(directory/"predictions.csv",estimates)
+    table(directory/"brackets.csv",witnesses)
+    return prepare(cfg,directory/"predictions.csv")
+
+
+def run(workers):
+    plan(read("configs/prism.json"),workers,OUT)
 
 
 if __name__=="__main__":

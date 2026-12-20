@@ -24,6 +24,10 @@ def block(task):
 
 def run(workers):
     cfg,cells,_ = design()
+    sample(cfg,cells,workers,OUT/"paths.npz")
+
+
+def sample(cfg,cells,workers,path):
     library()
     b = cfg["block"]
     start = monotonic()
@@ -46,7 +50,7 @@ def run(workers):
                 raise ArithmeticError("missing samples")
             out[k+"_"+key] = q
         out[k+"_observed"] = c.times
-    np.savez_compressed(OUT/"paths.npz",**out)
+    np.savez_compressed(path,**out)
 
 
 if __name__=="__main__":
