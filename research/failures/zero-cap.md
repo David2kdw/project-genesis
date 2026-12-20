@@ -1,0 +1,3 @@
+# E2 diagnostic at zero usable reserve
+
+The first diagnostic evaluation of the relaxed solver gave \(1/(1-p)\) at \(A=1\), the same as the fixed mean-optimal quench. The optimal full allocation must actually set \(y_+=1,y_-=\lambda-1\), with the second amount realized as a lottery between zero and one. This yields \(1/[(1-p)(2-\lambda)]\). When the first upper endpoint is \(n=0\), stopping the sorted derivative of the Bellman return after index \(n\) misses the second branch. The integral of that derivative to 1 must include index \(k\). Extended the array, added the geometric check, and discarded all informal console estimates. No published experiment tables used the incorrect case.
