@@ -21,3 +21,32 @@ C3.06	use	abstract	PMID:31065879	Idealized model of collective inheritance. Depe
 C3.10	open	title		A potential source on plastic responses and the choice of individual, with no description.
 C3.12	use	abstract	PMID:7885442	Changes in storage and transmission without a general requirement of progress.
 E1.01	open	title	10.1007/978-3-319-57040-2_20	Anthropic selection chapter, two identifiers, no description.
+E1.02	open	title		Stewart conference chapter. No argument about observer selection verified.
+E1.04	open	title		Earth case by Lenton and Watson. No description.
+E2.02	lead	graph-description	10.1007/s11214-007-9149-7	Exchange between planetary interior and surface, possible feedback. Graph also includes journal version.
+E3.01	open	title	PMID:17830411	Raup. Also includes E3.11 and E3.12 DOIs. No description.
+E3.02	open	title		No description or author in graph. Generic title.
+E3.04	open	title	PMID:17830410	Drake. Same title as E3.01. No description.
+E3.06	open	title		Jones chapter. No description.
+E3.07	open	title	PMID:17830412	Rummel. Also includes E3.10 DOI. No description.
+E3.08	open	title		Armstrong article. No description.
+E3.09	open	title		Conway chapter. No description.
+G1.01	lead	fragment		Opening discussion of spatial expansion. No model conclusion verified.
+G1.02	open	title		Häggström chapter. No description.
+G1.03	use	sections	arXiv:2510.00377v2	Relativistic example of different clocks for local activity and propagation. Growth and behavioral scenarios unverified.
+G1.09	open	title		Four DOIs in graph for Prantzos entry. No description.
+G2.02	open	title		Radio review potentially extends coverage in Chinese. No description.
+G2.06	open	title		Proceedings item by Grimaldi and Balbi. No claim of equivalence to G2.01.
+G2.08	open	title		Generic chapter with no description.
+G2.10	open	title		Wright, optical technique chapter. No description.
+G2.11	open	title		Wright, radio technique chapter. No description.
+G3.07	use	sections	arXiv:1309.7586v1	Targeted search proposed under strong assumptions about geometry and use of gravitational lenses.
+G3.12	lead	graph-description		Proposed wide-field advantage under rare transient hypothesis. No verified survey yield.
+M1.06	use	abstract	PMID:22352169	Reported changes in apparent occupancy thresholds upon modeling species detection.
+M1.09	open	title		No description. Exact meaning of yearly occupancy remains unknown.
+M1.12	open	title		Only a notice of unavailable text. Implications of stopping after a positive visit warrant investigation.
+M2.03	open	title		Book on hidden Markov models. No description in graph.
+M2.06	open	title		Only a notice of unavailable text. Potentially relevant identifiability conditions.
+M2.07	lead	graph-description		Pooled observation can matter in a network model. No rank conditions verified here.
+M3.03	open	title		Grouped with M3.04. No description.
+M3.06	use	abstract	arXiv:1603.04682v1	Theoretical response to fluctuations via Markov jump linear systems. Different from empirical survival evidence.
