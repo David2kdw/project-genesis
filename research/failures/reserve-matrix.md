@@ -1,0 +1,5 @@
+# E1 · An apparent lifetime ceiling
+
+2026-12-20, 12:57 UTC. The binary stock process with increments +1 and −3 and probabilities .95 and .05 has a standard killed transition matrix \(Q\). A double-precision dense solve of \((I-Q)t=\mathbf1\) for mean lifetime at capacities 48, 64, 128 and 256 returned essentially the same value, \(1.90152\times10^{16}\) cycles, on this computer. The maximum absolute residual reached 5, against a right-hand side of 1. The result was already low by about 6% at 40. Other BLAS implementations or CPUs can fail differently.
+
+The exact rational recurrence instead gives about \(9.11\times10^{17},4.35\times10^{23},2.26\times10^{46},6.09\times10^{91}\) respectively. At modest capacities it agrees with the matrix method. A mean diverging in one numerical solver, turning negative or flattening out need not correspond to an absorbing active state. Retain the matrix diagnostics where meaningful and use the positive-order integer construction for the main comparisons.
