@@ -142,3 +142,86 @@ extern "C" int split_test(bitgen_t* gen,int trials,const double* params,
     }
     return 0;
 }
+
+// Equation (11) of second-exchange.md. The noiseless reference runs once
+// on the deterministic mesh for a whole batch, independent of absorption.
+namespace {
+struct Terms { double w, high, diff; };
+
+Terms terms(double q,const double* tab) {
+    // 1-U(q), q(1-U(q)), sqrt(pi*q)*erfcx(sqrt(q))-q(1-U(q)).
+    if (q<=0.) return {1.,0.,0.};
+    double z=std::log2(q);
+    if (z<=-48.) return {1.,q,std::sqrt(3.141592653589793*q)-3*q};
+    if (z>=48.) return {1./q,1.,1.5/q};
+    double index=(z+48.)*1024;
+    int k=std::min(98303,static_cast<int>(index));
+    const double* p=tab+3*k;
+    auto get=[p,index,k](int j) { return p[j]+(index-k)*(p[j+3]-p[j]); };
+    return {get(0),get(1),get(2)};
+}
+
+double residual(Pair x,double c,double b,double v,const double* tab,bool reference) {
+    double y=x.p+x.n;
+    if (y<=0) return 0.;
+    double ratio=(x.p-x.n)/y,other=4*(x.p/y)*(x.n/y);
+    if (reference) return y*ratio*ratio*(2*b/c)*other;
+    auto g=terms((c/v)*y*y,tab);
+    return y*ratio*ratio*((2*b/c)*(g.diff+g.high*other)-3*g.w);
+}
+} // namespace
+
+extern "C" int simulate_residual(bitgen_t* gen,int trials,const double* params,
+        const double* tab,const double* slopes,double* out,double* reference) {
+    double c=params[0],b=params[1],v=params[2],eta=params[3];
+    double t0=params[4],max_step=params[5],growth=params[6];
+    Flow main(c,b,eta,max_step);
+    if (!(t0>0 && eta>0)) return 5;
+    for (int i=-1;i<trials;++i) {
+        bool shadow=i<0;
+        Pair x{params[7],params[8]};
+        double t=t0;
+        double prev=residual(x,c,b,v,tab,shadow);
+        double acc=(params[9]>0.)?(4*b/c)*eta*t0/(c+b):0.;
+        double main_acc=params[9], prior=cost(x,c,b,v,slopes);
+        int steps=0;
+        while (x.p+x.n>0. && (!shadow || t*eta<48.)) {
+            if (++steps>50000000) return 1;
+            double dt=std::min(max_step,growth*t);
+            if (!(dt>0 && t+dt>t)) return 2;
+            const Flow& f=dt==max_step ? main : Flow(c,b,eta,dt);
+            f.half(x);
+            if (!shadow) {
+                double scale=.5*v*dt;
+                x.p=branch(gen,x.p,scale);
+                x.n=branch(gen,x.n,scale);
+                if (!(x.p>=0 && x.n>=0 && std::isfinite(x.p+x.n))) return 3;
+            }
+            f.half(x);
+            if (!(x.p>=0 && x.n>=0 && std::isfinite(x.p+x.n))) return 4;
+            double now=residual(x,c,b,v,tab,shadow);
+            acc+=.5*dt*(prev+now);
+            prev=now;
+            double next=cost(x,c,b,v,slopes);
+            main_acc+=.5*dt*(prior+next);
+            prior=next;
+            t+=dt;
+        }
+        if (shadow) *reference=acc;
+        else {
+            out[i*3]=acc;
+            out[i*3+1]=main_acc;
+            out[i*3+2]=steps;
+        }
+    }
+    return 0;
+}
+
+extern "C" void eval_residual(int n,const double* params,const double* tab,
+        const double* pairs,double* out) {
+    for(int i=0;i<n;++i) {
+        Pair pair{pairs[2*i],pairs[2*i+1]};
+        out[i*2]=residual(pair,params[0],params[1],params[2],tab,false);
+        out[i*2+1]=residual(pair,params[0],params[1],params[2],tab,true);
+    }
+}
