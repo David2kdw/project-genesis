@@ -77,3 +77,36 @@ Put \(\Delta=\arcsin\sqrt{x_i}-\arcsin\sqrt{x_f}\). Integration of \(dy/u=[dY+zY
  \end{split} \tag{6}
 \]
 At \(z=0\), replace each \(\ln B(x)/z\) by \(Y(x) h(x)\). There are instantaneous jumps from \(q\) to \(x_i\) and \(x_f\) back to \(q\). The formulas depend on the contact clock and the fixed fee, not the absolute temperature after nondimensionalization. The path is regular and remains in a compact subset of \((0,1)\). Approximating it by finitely many constant controls preserves the endpoint and work limits by continuous dependence of the linear equation for \(a\), or of (1) at zero risk. Monotonicity also bounds the largest sum of absolute work increments along such approximations by a constant independent of the discretization.
+
+## Back to stored energy and longevity
+
+Charge an additional load \(h_0>0\) per input, with all final and intermediate losses payable from total storage \(U\). The operational time of an encounter can be taken to be a positive fixed transit duration plus the contact duration. Keep the input law unchanged regardless of controls. Define \(B_z=B_z(p)\) as above. If \(B_0>h_0\), there is a unique positive solution \(B_\theta=h_0\). Indeed work certainty equivalents decrease with risk. While the optimum is positive this decrease is strict by testing the higher-risk optimizing path at the lower risk. Its work is nonconstant, since it is zero with positive probability on the event of no Poisson replacement. Continuity follows from (4)–(6), with vanishing duration when \(g\uparrow H(p)\). At \(z=0\) one may also bound the supremum above by the mean optimum and below by that of any fixed near-optimal schedule. As \(z\) grows, \(B_z\le f(z)\to0\), using the binary reference law \((q,1-q)\).
+
+Even over adaptive choices of a **new open-loop schedule each cycle**, from a full store the optimal expected duration in encounters has orders
+\[
+ \begin{cases}
+ U/(h_0-B_0)\ (1+o(1)), & B_0<h_0,\\
+ \Theta(U^2),& B_0=h_0,\\
+ \Theta(e^{\theta U}),& B_0>h_0.
+ \end{cases} \tag{7}
+\]
+The controller can elect to stop. The proof does not require an optimizing finite schedule for the supremum in (6).
+
+**Upper bounds.** Put \(Z=h_0+gT-W\). Every funded operation starting with deficit \(l\) finishes with \(l'=(l+Z)_+\le U\). Uniform reference innovations have \(E_{\rm ref}e^W=1\), by conditioning on replacement subsets. Hence \(P(Z\ge h_0/2)\ge \delta>0\) uniformly in controls, with \(\delta=\min(p/q,(1-p)/(1-q))(1-e^{-h_0/2})\). A positive lower bound on \(E Z\) gives the linear bound by summing the drift in deficit. At \(B_0=h_0\), \(E Z\ge0\) and
+\(E[l'^2-l^2]\ge 2l E Z+E[Z^2\,\mathbf 1_{Z\ge0}]\ge\delta h_0^2/4\).
+This yields the quadratic upper bound.
+
+When \(B_\theta=h_0\), we have \(E e^{\theta Z}\ge1\). Use \(F(l)=e^{\theta l}-b l\) with \(0<b<\theta\), and \(K\ge1/\theta\). For every \(l\ge0\),
+\[
+ F(l')\ge e^{\theta(l+Z)}-b l-b\max(-K,Z)
+\]
+provided \(b<\theta e^{-\theta K}\), as checked in the [E1 proof](reserve.md). Also
+\[
+ e^{\theta Z}\ge 1+\theta\max(-K,Z)
+       +(e^{\theta h_0/2}-1-\theta h_0/2)\mathbf 1_{Z\ge h_0/2}.
+\]
+Combine these bounds to get a strictly positive lower drift of \(F\), uniformly over controls. The terminal potential is at most \(e^{\theta U}\) because every cycle is funded. Stopping first at finite horizons yields the exponential upper bound. Unlike a relaxed terminal-debt argument, this one uses full settlement essentially.
+
+**Lower bounds.** Approximate the optimal mean schedule by finite protocols. In the linear case take any fixed approximation, use the reflected-walk lower bound in E1 and then approach the mean optimum. At equality take approximations with mean deficit at most \(1/U\). They have uniformly bounded losses and gains by monotonicity of the limiting schedule. Leave a constant cushion for intermediate payments. Until entering the cushion the drift of the squared deficit is at most a fixed constant by \(2l E Z+E Z^2\). To reach a squared deficit of order \(U^2\) therefore takes at least order \(U^2\) cycles in expectation. In the positive case fix large \(U\), take \(z=\theta-1/U>0\), and choose a finite approximation with \(\Phi_z-gT>h_0\). The optimal paths in a neighborhood of \(\theta\) have uniformly bounded times and total variation of log settings. The same constant-cushion construction applies. Use the suffix supermartingale lower bound in E1 with exponent \(z\) to obtain at least order \(e^{z(U-O(1))}=\Theta(e^{\theta U})\). These strategies assume arbitrarily fine control and rely on a capped *net* balance with the load funded before spill.
+
+A clock counting one extra time unit per encounter satisfies \(g E[\text{elapsed time}]\le U+(I-h_0+g) E[\text{encounters}]\) from the same energy accounting as E3, with \(I=D((p,1-p)\|(q,1-q))\). This preserves the orders under the specified drive. Feedback during a contact, a finite price per control change, or restrictions on the source renewal rate can alter these conclusions.
