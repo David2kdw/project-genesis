@@ -1,0 +1,11 @@
+{
+  "seed": 19673329051,
+  "main": {
+    "conditions":[[0.0,"aligned"],[0.003,"aligned"],[0.003,"fair"],[0.02,"aligned"],[0.02,"fair"]],
+    "size_trials":[[8,2048],[12,1536],[16,1024],[20,768],[24,384],[26,256]]
+  },
+  "sparse": {
+    "conditions":[[0.0,"aligned"],[0.003,"aligned"],[0.003,"opposed"],[0.02,"opposed"],[0.02,"aligned"]],
+    "size_trials":[[12,4096],[20,2048],[24,1024]]
+  }
+}
