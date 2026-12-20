@@ -1,0 +1,11 @@
+# H4h · From the probability of long residence to a survival curve
+
+20 Dec 2026, 22:05 UTC. Exploratory follow-up after [H4d](H-prism-test.md) and [H4f](H-inspection.md). In the existing H4d data, 29,672 paths were live at t but only 27,752 at 2t and 4t. The number of pending losses at t increased over the six K from 218 to 402 per 8,192 starts. The theory already permits any fixed multiple of t greater than one for a bounded competition statistic. What happens **at** t, and which clock distinguishes paths seen just before shutdown?
+
+For a positive gap tending to zero let \(Z\) be standard normal, \(v=\min(1,\sigma_s |Z|/\sqrt K)\), and let \(n_j(v)\) be the deterministically propagated density starting from v with zero old bias. At late low density, a single occupant has the blank ticket law with mean \(a<1\). For this subcritical branching process let \(p_j\) be its single-family survival probability and \(c=\lim p_j/a^j\). Try to prove the following approximation uniformly over integer ages j below an exponential bound, with absolute error tending to zero.
+\[
+                \Pr(T>j)\simeq E[1-\exp(-c K n_j(v))].
+\]
+For the proof, enter a fixed small rectangle in both layers, then propagate relative errors until occupancy is of order \(K^{1/3}\). Coupling to a forest should hold from that time on since the remaining expected number of collisions and readings is small. This could retain both early fluctuations and individual terminal families, even though a deterministic state alone is inadequate near shutdown. Compare with removing the branching coefficient (set c to 1), removing the initial fluctuation, and predicting solely by the long-residence probability. Derive the logarithmic shift on the short branch at bounded competition and see whether it changes the interpretation of t in the original design.
+
+Use existing data only for exploratory comparisons, including the exact loss dates before censoring. If feasible, fix out-of-sample predictions including intermediate ages before new independent draws. Keep this narrower than H4d, given the concurrent [growing part study](H-parts-test.md). Goal is an interpretable age test, not another unconstrained parameter search.
