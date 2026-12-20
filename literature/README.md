@@ -33,6 +33,7 @@ The shallow search missed even known anchors in E1, E3 and G3. Deliberate additi
 - [Space and observation](notes/light.md)
 - [Alternating service and transport](notes/transport.md)
 - [Catalogue geometry and version history](notes/sky.md)
+- [Density dependence, noisy passage and martingale limits](notes/density.md)
 - [Static reciprocal access and selection](notes/game.md)
 - [Versions of documents used for closer reading](versions.tsv)
 
