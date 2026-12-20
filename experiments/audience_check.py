@@ -29,17 +29,18 @@ def stats(a,b):
     return dict(fast=x.mean(),reference=y.mean(),error=e,mcse=se,z=e/se if se else None)
 
 
-def direct():
-    n,K,T = 4096,32,6
+def direct(replication=False):
+    seed = 60471129 if replication else SEED
+    n,K,T = (65536 if replication else 4096),32,6
     init = {2:([17,4],[3,19]),3:([9,4,7],[7,14,4]),4:([2,6,5,3],[8,5,2,4])}
     keys = ("within","across","viable","first","retries","second","winners","contrast",
             "first_label","pair","dead")
     for i,m in enumerate(rules()):
-        if m.delta==0.:
+        if m.delta==0. or (replication and (m.k!=4 or m.delta!=-.8)):
             continue
         x,w = init[m.k]
-        rng = stream(SEED,"reference",str(i))
-        d,z = simulate(stream(SEED,"fast",str(i)),m,K,n,[1,T],current=x,previous=w)
+        rng = stream(seed,"reference",str(i))
+        d,z = simulate(stream(seed,"fast",str(i)),m,K,n,[1,T],current=x,previous=w)
         ref = np.empty((n,2,len(keys)))
         for j in range(n):
             q = explicit(rng,m,K,x,w,T)
@@ -75,12 +76,15 @@ def exact_small():
                    tv=tv,mean_tv_upper=bound,normalization_error=abs(1.-sum(law.values())))
 
 
-def covariance():
-    n,K = 98304,1<<18
+def covariance(replication=False):
+    seed = 60471129 if replication else SEED
+    n,K = (524288 if replication else 98304),1<<18
     for j,m in enumerate(rules()):
+        if replication and (m.k,m.delta) not in ((2,1.),(2,-1.),(3,0.)):
+            continue
         cfg = m.constants()
         u = m.initial(K).sum()/K
-        a,z = simulate(stream(SEED,"covariance",str(j)),m,K,n,[1])
+        a,z = simulate(stream(seed,"covariance",str(j)),m,K,n,[1])
         cent = m.centre(u,u,K)
         xi = (a["viable"][:,0]-cent[0])/sqrt(K)
         y = (a["winners"][:,0]-cent[2])/sqrt(K)
@@ -111,3 +115,5 @@ if __name__=="__main__":
     table(OUT/"centre.csv",centre())
     table(OUT/"covariance.csv",covariance())
     table(OUT/"direct.csv",direct())
+    table(OUT/"covariance_again.csv",covariance(True))
+    table(OUT/"direct_again.csv",direct(True))
