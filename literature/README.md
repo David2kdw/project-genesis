@@ -24,6 +24,7 @@ Use `python tools/search.py .local/new-search` from the root **only to run a new
 The shallow search missed even known anchors in E1, E3 and G3. Deliberate additions and closer readings are recorded separately. An ID such as E2.01 refers to the original hit. Other keys are targeted additions. Details and qualifications in the notes take precedence over first-pass screening.
 
 - [Chronology and observer selection](notes/selection.md)
+- [Information, copying and organization](notes/inheritance.md)
 - [Versions of documents used for closer reading](versions.tsv)
 
 Where available, versions are linked to an arXiv record or PMCID and hashed as read. Downloading a document does not qualify it as read. “Full main text” excludes separate supplements and bibliography checks unless specified. “Sections” means only the named portions, often via machine-extracted text. “Abstract” never supports unreported parameter values, critical appraisal of the methods or a claim that a result has replicated. “Indirect” is an attributed lead through a named intermediary. A title alone supports no scientific result.
