@@ -25,6 +25,9 @@ The shallow search missed even known anchors in E1, E3 and G3. Deliberate additi
 
 - [Chronology and observer selection](notes/selection.md)
 - [Information, copying and organization](notes/inheritance.md)
+- [Formation and loss of conventions](notes/conventions.md)
+- [Relational archives, time labels and latent classes](notes/relations.md)
+- [Work extraction, finite protocols and longevity](notes/engines.md)
 - [Collective performance, comparative evidence and data reuse](notes/collective.md)
 - [Stochastic persistence](notes/extinction.md)
 - [Space and observation](notes/light.md)
