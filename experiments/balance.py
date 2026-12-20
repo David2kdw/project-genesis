@@ -20,6 +20,11 @@ def margins():
     for k in (23,24):
         y = cover(z*(a+b*z*(1-num(1)/k)))
         yield check("initial",str(k),z-y if k==23 else y-z)
+    c = b*z/(24*a)
+    # Since ||q-u||_2^2 <= 1 and ||q-u||_1 <= 2, G_1 >= M-3 c^2.
+    lower = num("23/24")-3*c*c
+    yield check("balanced","forward",cover(z*(a+b*z*lower))-z)
+    yield check("balanced","comparison",a/b+lower-num(".75"))
     # At .256 using 23 labels already gives a strict increase,
     # hence a negative margin at 1/6 is on the low side of the saddle.
     u = num(".256")
@@ -60,7 +65,11 @@ def fluid(cfg,cells):
     for i,v in enumerate(cells):
         initial[i,:,:v.r] = v.counts/K
     for arm in cfg["arms"]:
-        x = with_equal_shares(initial,arm)
+        if arm=="mirror":
+            x = with_equal_shares(initial,"current")
+            x[:,1] = initial[:,0]
+        else:
+            x = with_equal_shares(initial,arm)
         t = [0]+cfg["times"]
         z,h,c,m = follow(x,t)
         for i,v in enumerate(cells):
