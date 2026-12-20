@@ -48,6 +48,25 @@ def network(args) -> dict:
                        for m, states in c.marks.items()})
 
 
+def local(args):
+    from .cohorts import Cohorts
+    from .policies import Habitat
+    h=Habitat.load(args.config)
+    return Cohorts(h, args.seed, args.worlds, args.arm).trace(args.steps, args.index)
+
+
+def equilibrium(args):
+    from .policies import Habitat
+    from .records import Register
+    h=Habitat.load(args.config)
+    model=Register(h.rule)
+    best,fixed,rows=model.optima(args.points)
+    return dict(schema="genesis.register.1",rule=asdict(h.rule),
+                assumptions="Infinite, monomorphic, cue-only fallback, one context, no costs.",
+                growth_optimum=asdict(best),residents=[asdict(z) for z in fixed],
+                curve=[asdict(z) for z in rows])
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="genesis", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -68,6 +87,20 @@ def build_parser():
         group.add_argument("--conditional", action="store_true",
                            help="condition on eventual hit, requires --mark")
         sub.add_argument("--out", type=Path, help="save JSON instead of printing")
+    sub=commands.add_parser("cohorts",help="run a finite world and save the complete local ledger")
+    sub.set_defaults(run=local)
+    sub.add_argument("config",type=Path)
+    sub.add_argument("--steps",type=int,default=300)
+    sub.add_argument("--seed",type=int,default=5)
+    sub.add_argument("--worlds",type=int,default=1,help="batch size for replay")
+    sub.add_argument("--index",type=int,default=0,help="zero-based world in batch")
+    sub.add_argument("--arm",default="main",help="label for demographic random streams")
+    sub.add_argument("--out",type=Path,help="save JSON instead of printing")
+    sub=commands.add_parser("register",help="solve the infinite limit using a habitat's rule only")
+    sub.set_defaults(run=equilibrium)
+    sub.add_argument("config",type=Path)
+    sub.add_argument("--points",type=int,default=41)
+    sub.add_argument("--out",type=Path)
     return parser
 
 
