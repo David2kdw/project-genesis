@@ -1,0 +1,9 @@
+# C3a · Validate a finite spatial process
+
+2026-12-20 UTC, after programming the engine, geometry tests and a three-site smoke run. The smoke case had 23 episodes on three sites, allowing nontrivial re-use and busy failures. It is not evidence about any target population.
+
+- Verify the positive intercept root by substituting the trajectories. Compare the indexed moving-neighbor algorithm to direct full distances, verify observer retarded coordinates and check exact endpoint semantics for exclusion, refractory periods and relics.
+- Cross-check the chronological priority queue by replaying the observed proposals sorted by time. Require acceptance decisions, blockers, sites, clocks, root and generation numbers to agree, including lost or ongoing flights. Extend the horizon and ensure earlier events have the same law and path under coupled seeds. Observer parameters must not affect evolution.
+- For no relays, start empty. At site count 30,000, fixed life 10, spontaneous rate 0.04 per year, no refractory time, observer at 25 ly, check occupancy and the fraction empty with a visible relic against a nonstationary renewal sum at times 5, 10, 15, 25, 40, 60, 100. Place all sites at identical range for this independent control, use a 7-year relic. Check current, retarded and retired contributions separately. Include stationary limits as distinct references. Flag deviations over five binomial standard errors. Use seed 715590. No conditioning on success.
+- Validate the age bridge on constructed histories and by replay, checking that measured actions affect external eligibility no earlier than the next step and alive-at-cap is labeled.
+- A performance exercise and intervention comparisons will receive separate designs. Coding examples are pedagogical and may be chosen to display informative histories.
