@@ -52,3 +52,32 @@ class Terminal(unittest.TestCase):
         self.assertLess(np.max(abs(g-h)),1./n)
         with self.assertRaises(ValueError):
             forecasts(a,8000,0.,800,50)
+
+
+class TrialScores(unittest.TestCase):
+    def test_censoring_and_zero(self):
+        from experiments.terminal import empirical,interval,measures
+        v = empirical(np.array([1,3,3,5,-1]),5)
+        np.testing.assert_allclose(v,[1,.8,.8,.4,.4,.2])
+        with self.assertRaises(ValueError):
+            empirical(np.array([0,-1]),2)
+        with self.assertRaises(ValueError):
+            empirical(np.array([2,4]),3)
+        self.assertGreater(interval(512,.05/6),interval(512))
+        z = measures(v-.8,2)
+        self.assertEqual(z["peak"],5)
+        self.assertAlmostEqual(z["before_2t"],.2)
+
+    def test_distinct_inputs(self):
+        from experiments.prism_plan import design as original
+        from experiments.terminal_trial import settings,design
+        cfg,old,_ = original()
+        cells,rows,_ = design()
+        self.assertEqual(len(cells),6)
+        self.assertEqual(sum(x.n for x in cells.values()),24576)
+        self.assertFalse(set(cells)&set(old))
+        self.assertNotEqual(cfg["seed"],settings()["seed"])
+        for name,c in cells.items():
+            self.assertNotIn(c.K,cfg["K"])
+            self.assertNotIn(c.model.rule.setting,cfg["settings"])
+            self.assertAlmostEqual(float(rows[name]["target"]),float(rows[name]["prediction"]),places=8)
