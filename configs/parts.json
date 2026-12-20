@@ -1,0 +1,11 @@
+{
+  "seed":125772839997, "n":512, "block":8,
+  "m":[20,40,80,160,320],
+  "times":[0.1,0.25,0.5,1,2,4,8],
+  "rule":{"d":8,"setting":0.15,"reset":0.97,"success":0.99},
+  "families":{
+    "once":{"retry":0,"series":["fixed12","equal","four"]},
+    "again":{"retry":1,"series":["fixed2","fixed12","fifth","equal","four"]}
+  },
+  "clock":{"seed":1083760043,"n":16384,"step":0.00390625,"stop":32}
+}
