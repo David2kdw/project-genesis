@@ -6,7 +6,7 @@ extern "C" int scheduled_run(void* state,allocation::count K,const double* p,int
                     const double* info,const double* table,double* controls,
                     allocation::count* hits,allocation::count* first) {
     using namespace blind;
-    if(!state || K<2 || K>(1<<27) || start>K || start<=low || low<0 || cap<1 || n<=0)
+    if(!state || K<2 || K>999999999 || start>K || start<=low || low<0 || cap<1 || n<=0)
         return 1;
     try {
         partscv::Score score(K,p,info,table);

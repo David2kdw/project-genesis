@@ -101,7 +101,7 @@ def library():
 
 
 def scheduled(rng,c,n,potential,cap=100000000):
-    K = integer(c.K,"capacity",2,1<<27)
+    K = integer(c.K,"capacity",2,999999999)
     n = integer(n,"histories",1,10**6)
     now = integer(c.init,"initial",1,K)
     cut = integer(c.cut,"low",0,now-1)
