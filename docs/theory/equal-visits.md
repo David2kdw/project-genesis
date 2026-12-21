@@ -86,3 +86,82 @@ For the upper bound take \(m=\lceil\log(A)/(2e)\rceil\), \(n=\lfloor B/m\rfloor\
 for large A since \(\log(2n)/n\) decreases in this range. Choose K so \(C\sqrt{2/K}<1/2\) in the lower bound of (1). Then the lower bound is at least \(c A^{-1/2}\), enough for the claim. This restriction is on trial allocation, not on how the common-depth data are analyzed.
 
 [I4b](visit-budget.md) proves that permitting **unequal depths** achieves squared risk of order \(1/A\), even under a more general tail condition. There is no conflict with the lower bound here. More fields can then be sampled briefly and only a fraction need a long follow-up. It would be incorrect to say that feedback itself saves the logarithm. A non-adaptive, deterministic choice of unequal depths already attains the improvement. Both results ignore all costs except visits and require the stated lower bound on effective visibility. They do not supply such a lower bound.
+
+## 4. Finite rational benchmarks
+
+[Trial plan](../../research/design/I-equaldemo.md) · [Implementation](../../genesis/equal_visits.py) · [Revised bounds](../../results/visit_equal/limits.csv) · [Correction record](../../research/journal/46a-correction.md)
+
+These are alternative candidates to the intentionally conservative asymptotic construction in §2. All risks refer to **estimating a fraction**, not classifying each field.
+
+### Lower bounds and reconstruction
+
+For the submodel with \(U=0,1\), use a symmetric beta prior with each shape parameter \(\sqrt n/2\) on \(\pi\). The number Y of positive fields is binomial and the posterior mean is \((Y+\sqrt n/2)/(n+\sqrt n)\). Its risk is constant \(1/[4(1+\sqrt n)^2]\), by adding its variance and squared bias. The resulting Bayes lower bound can safely use \(\lceil\sqrt n\rceil\) in the denominator.
+
+For §1 use doubling identities for T and exact rational inputs. For \(k<m\) improve the crude geometric sum from §2. The first term of the TV bound is \(\binom m{k+1}(2b)^{k+1}\), and the largest ratio after that is \(r=2b(m-k-1)/(k+2)\). Bound the sum by the first term divided by \(1-r\) if \(r<1\), capping at one. Write the bound as t. The common mass of the n-fold products is at least \((1-nt)_+\). At each common outcome the average of the two squared errors is at least \(\Delta_k(e/b)^2/4\), giving the lower bound used in the search.
+
+To reconstruct the measures, take \(u_j=e+(b-e)\sin^2(j\pi/(2k))\). Put \(d_j=1/u_j\) with the first and last halved. Interpolation at zero gives \(|c_j|\) proportional to \(d_j\). Indeed the polynomial with roots \(\cos(j\pi/k)\) is proportional to \((1-x^2)T_k'(x)\), whose derivative has absolute value \(k^2\) at the interior roots and \(2k^2\) at the ends, by the trigonometric formula. The Lagrange coefficient is inversely proportional in magnitude to this derivative and to distance from the evaluation point. Use denominator \(\sum_{j\ {\rm even}} d_j\) for both sets of weights. The even law has no zero, the odd law receives additional mass \(\Delta_k(e/b)\) at zero.
+
+[Reconstruction](../../experiments/visit_pairs.py) computes the binomial mixtures explicitly at 90 and 150 decimal digits. The moment check uses powers of \(u/b\), including the constant. To resolve small differences it evaluates \(1-\mathcal A\) as half the squared distance of the probability square roots. For the full interval with k=m, numerical residuals measure arithmetic error. Equality follows algebraically. For short intervals with k<m, the two observation laws can genuinely differ. Those [numerical distances](../../results/visit_equal/pairs.csv) are distinct from the rational upper bounds t.
+
+### Upper bounds and the extra peak
+
+Use counts to estimate the zero mass with a score g of conditional expectation
+\[
+ E[g(Y)\mid U=u]=\frac{(1-u)^{m-k}}{1+M}
+         T_k\left(\frac{b+e-2u}{b-e}\right),\qquad
+ M=T_k\left(\frac{b+e}{b-e}\right).                                  \tag{2}
+\]
+On \(\{0\}\cup[e,b]\) its absolute bias is at most \(1/(1+M)\). This is sufficient at \(b=1\). When \(b<1\), even under the search constraints \(k\le m/2,\ b\ge k/m\), there may be a much larger bias on \((b,1)\). The initial grid missed that peak. The corrected bound below supersedes the seven affected rows.
+
+Set \(x=(2u-b-e)/(b-e)\). On \([b,1]\) the bias magnitude times \(1+M\) is \(F(u)=(1-u)^{m-k}T_k(x)\). Up to a positive constant this is \((1-u)^{m-k}\prod_i(u-r_i)\) with all roots \(e<r_i<b\). Its log derivative strictly decreases. If nonpositive at b, equivalently \(2k^2(1-b)\le(m-k)(b-e)\), \(F\le1\). Otherwise first try the envelope \((1-u)^{m-k}(2x)^k\), whose maximum on the interval occurs at
+\[
+          \max\{b,[k+(m-k)(b+e)/2]/m\}.
+\]
+If this does not give a bound of one, bisect on the sign of \(F'\) for 24 steps using
+\((x^2-1)T_k'(x)=k[T_{k+1}(x)-x T_k(x)]\).
+For the resulting bracket \([l,r]\), the peak is at most \((1-l)^{m-k} T_k((2r-b-e)/(b-e))\), by monotonicity of each factor separately. Use at least one and round up to a multiple of \(2^{-160}\) before dividing by \(1+M\). No accuracy of the optimizer is necessary for the bound. A narrow bracket helps avoid charging excessive bias.
+
+### Obtaining scores without numerical cancellation
+
+Take a common denominator D with \(E=eD,\ B=bD\). Substitute \(t=u/(1-u)\) and write
+\[
+ H_k(t)=(B-E)^k(1+t)^k
+  T_k\left(\frac{B+E+(B+E-2D)t}{(B-E)(1+t)}\right).
+\]
+All coefficients are integers. With \(H_0=1\) and \(H_1=B+E+(B+E-2D)t\), use
+\(H_{i+1}=2H_1H_i-(B-E)^2(1+t)^2H_{i-1}\).
+The count score is
+\[
+ g_j=\frac{[t^j]H_k(t)}{\binom mj\,[H_k(0)+(B-E)^k]},\quad j\le k,
+ \qquad g_j=0,\quad j>k.
+\]
+Multiplying by the binomial probabilities gives (2). The coefficients alternate in sign since the transformed roots are positive.
+
+For \(b=1\) and large k, expand \(H_k(t)=D^k F(e-(1-e)t)\), using
+\[
+ F(y)=(1-y)^k T_k((1+y)/(1-y))
+       =\sum_{j=0}^k\binom{2k}{2j}y^j.
+\]
+The identity follows by averaging \((1\pm\sqrt y)^{2k}\). Comparing the ratio of successive coefficients gives
+\[
+ y(1-y)F''+[1/2-(3/2-2k)y]F'-k(k-1/2)F=0.
+\]
+Expand about \(y=e\). For \(B_j=D^{k-j}[z^j]F(e+z)\), \(B_k=1,\ B_{k+1}=0\). Equating the powers \(z^{j-1}\) gives
+\[
+ \begin{split}
+ (k-j+1)(2(k-j)+1)B_{j-1}
+  &=2E(D-E)(j+1)j B_{j+1}\\
+  &\quad+j[2(j-1)(D-2E)+D+(4k-3)E]B_j.
+ \end{split}
+\]
+The coefficient of \(t^j\) is \((E-D)^j B_j\). The code verifies integral division and keeps only successive values to locate the extrema. This avoids expanding a degree 4,096 polynomial one order at a time.
+
+### Risk calculation
+
+For absolute bias bound h and single-field variance bound V (squared score range divided by four), shrink the average score toward one half with weight \(0\le t\le1\) on the original score. Its risk is at most
+\[
+        (1/2-t(1/2-h))^2+t^2 V/n .
+\]
+Minimize this quadratic over t, project onto the unit interval, and subtract from one. Also allow a zero-report proportion shifted down by \((1-e)^m/2\), whose absolute bias is at most that shift. A constant is available by setting \(t=0\). When implementing the selected rule recompute t from the exact inputs rather than treating the printed weight as exact.
+
+A high variance bound alone need not disqualify a score. For a lower bound on **actual** unprojected variance at \(U=1/2\) use the independent-copy identity for variance and keep the two adjacent counts \(a=\lfloor m/2\rfloor\) and \(a+1\). This gives \(p_a p_{a+1}(g_a-g_{a+1})^2\) for \(p_j=2^{-m}\binom mj\). Divide by n for the average over n fields. It does not apply after shrinkage or projection. The [independent quadratic method](affine-visits.md) improves the finite comparisons substantially without assuming (2).
