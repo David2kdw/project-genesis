@@ -53,3 +53,54 @@ These are probabilities since \(|r_u|\le\sqrt V\). Their targets differ by \(2c\
        \ge1-\big(1-\sqrt{1-c^2}\big)/n.
 \]
 Its nth power is at least \(\sqrt{1-c^2}\) by Bernoulli's inequality. Use (2) at \(c^2=1/2\) to obtain \(R\ge V/4\). The case V=0 follows from the upper bound. More generally the construction gives \(c^2(1-(1-\sqrt{1-c^2})/n)^{2n}V\), and a computed pair can have still higher certified affinity.
+
+## 2. Searching for proposals
+
+[Code](../../experiments/affine_opt.py) · [Trial generator](../../experiments/visit_affine.py) · [Independent verifier](../../tools/check_affine.py)
+
+The numerical search is a proposal mechanism. It can miss important support points or high counts and it does not give the reported rigorous interval by itself. Here is the algorithm for the finite alphabet and a grid of latent probabilities. Stack the row vectors in a matrix P, targets in f and positive grid weights in w, summing to one. For fixed w, minimize \(w^T Q\). With \(p=P^T w\), the minimizing intercept is \(a=w^T f\) and \(p^T g=0\). Solve for \(v_j=\sqrt{p_j}g_j\) by least squares using the design \(C_{ij}=(P_{ij}-p_j)/\sqrt{p_j}\). Stack \(\operatorname{diag}(\sqrt w) C\) on top of \(I/\sqrt n\), with response \(\sqrt{w_i}(f_i-a)\) and zeros below. A QR factorization avoids using the normal equations to fit the score. No infinite precision is presumed in this step.
+
+The minimized value F is concave in w. Its gradient along the simplex can use Q by the zero-gradient condition in a,g. To see its Hessian, put \(H\) equal to half the Hessian of the weighted objective in the score parameters, and G the matrix with rows equal to the individual half-gradients. Differentiating the optimality condition gives the negative Hessian \(2G H^{-1}G^T\) in the weights. Centering the intercept coordinate by p and scaling by \(\sqrt p\) at the current point gives a block \(1,R^T R\) for H, where R is the triangular QR factor. The code forms a thin factor U for
+\(\operatorname{diag}(w)G H^{-1}G^T\operatorname{diag}(w)=U U^T\).
+For a logarithmic barrier \(\mu\sum_i\log w_i\), the Newton system on relative changes \(z_i=dw_i/w_i\) uses \(2UU^T+\mu I\) with \(w^Tz=0\). Solve with the low-rank inverse identity and take backtracking steps in the positive simplex. Decrease \(\mu\) by four after a small predicted gain. The ratio of the largest Q to F on the **same grid** is a useful stopping diagnostic. It is not a continuum error estimate.
+
+For the upper proposal the finite matrix combines counts at or above \(\min(m,48)\) into one symbol. The score can be applied directly to all counts by using its last coefficient on the combined category. The lower proposal is fitted independently on a low-visibility subinterval \(u\le\min(1,48/m)\) with counts combined only at or above \(\min(m,128)\). Restricting the supports of two possible mixing laws for a lower bound is legitimate. Restricting what a competitor gets to observe is not. A first attempt that reused the upper score to construct the lower pair lost nearly all its affinity after undoing the coarsening in several large-n examples. For instance, at \(m=512,n=10^{10},e=10^{-4}\), a pilot with density 24 in the grid generator gave n times one minus full affinity about 49,527. This was an exploratory floating-point check. The separate search and integer verification supersede it.
+
+## 3. Lower verification with full counts
+
+Each certificate lists two distributions with integer masses summing to \(10^{18}\) per distribution, placed at integer multiples of \(10^{-12}\). The verifier checks the allowed probabilities, mass totals and zero-proportion difference exactly. To lower-bound affinity, summing just the **individual** terms at counts \(0,\ldots,\min(128,m)\) is valid. All omitted terms are nonnegative. Using the square root of the product of the two sums in an omitted tail could instead overestimate affinity.
+
+At \(m\le128\) use exact binomial numerators with a common denominator. For larger m, round \((1-u)^m\) down on a grid with denominator \(2^{768}\) and iterate
+\[
+ b_{j+1}=b_j\frac{(m-j)u}{(j+1)(1-u)}
+\]
+rounding each term down, handling \(u=1\) separately. Aggregate within the **same count** before taking integer square roots rounded down. Raise the lower affinity to \(2n\), also rounding down at each multiplication. Apply (2). A second lower bound used in the table is the Bernoulli bound of [I4a](equal-visits.md) obtained from the zero-versus-one submodel. The larger one is reported. Affinity or other columns displayed with fewer digits must not be exponentiated as if they were the internally verified quantities.
+
+## 4. Upper verification on the whole continuum
+
+Let the score denominator be H, \(a=A/H\), \(g_j=G_j/H\), and \(G_j=G_K\) for \(j\ge K\). The verifier uses the integer scores directly. At zero it calculates the objective exactly. On the entire interval \([e,1]\) the positive-support objective \(Q_u\) is a nonnegative polynomial in u of degree at most \(2m\). To avoid loose arithmetic in the presence of signed coefficients, for a rational point \(u=r/d,\ v=d-r\) use
+\[
+ H(a+P_u g)= A+G_K+
+ (1-u)^{m-K+1}
+ \frac{\sum_{j<K}\binom mj(G_j-G_K)r^j v^{K-1-j}}{d^{K-1}}.
+\]
+Replace \(G_j\) by \(G_j^2\) and A by zero for \(H^2 P_u(g^2)\). Evaluate the sums as integers. For a power p of a number in \([0,1]\), rounding leaves and multiplications down on the dyadic grid loses at most \(2p\) grid units, since the expanded binary multiplication tree has p leaves and \(p-1\) internal nodes and errors add when factors are at most one. Enclose the power between the rounded value and that value plus the bound. Use the larger absolute endpoint before squaring the first expression, and the upper endpoint for the second. Round evaluated Q's up in units of \(10^{-36}\).
+
+### Why the mesh certifies unsampled points
+
+Write \(u=e+(1-e)(1-\cos\theta)/2\), \(0\le\theta\le\pi\). Then \(T(\theta)=Q_u\) is a real trigonometric polynomial of degree at most \(d_0=2m\) on the circle. Let \(S=\max T\). The trigonometric Bernstein inequality gives
+\(\|T''\|_\infty\le d_0^2 S/2\) by applying it twice to \(T-S/2\), since \(0\le T\le S\).
+
+For completeness the derivative inequality follows from interpolation. At integer degree L and \(\theta_j=(2j-1)\pi/(2L)\), \(1\le j\le2L\), the derivative at zero is
+\[
+       T'(0)=\sum_{j=1}^{2L}\frac{(-1)^{j-1}T(\theta_j)}
+                                 {4L\sin^2(\theta_j/2)} .
+\]
+The coefficients are \(\sum_{k=-L+1}^{L} i k \exp(-i k\theta_j)/(2L)\), as is seen by differentiating the finite geometric sum. Discrete orthogonality verifies the identity on these modes. Mode \(-L\) has opposite samples and derivative to L, so is also covered. Substituting \(\sin(L\theta)\) shows that the absolute weights sum to L. Translation proves the inequality at every angle.
+
+Take \(N=8m\). Angles \(2\arctan(i/N)\) for \(i=0,\ldots,N\) cover the first half-circle up to \(\pi/2\) in steps no larger than \(2/N\). Reflect them about \(\pi/2\). The corresponding unit-interval locations are \(i^2/(N^2+i^2)\) and \(N^2/(N^2+i^2)\), so the verifier never computes a transcendental function. The maximum occurs at a stationary angle (including the endpoints by evenness and periodicity), within \(1/N\) of a grid point. By Taylor's inequality
+\[
+       S-\max_{\rm grid}T\le d_0^2 S/(4N^2),\qquad
+       S\le\frac{64}{63}\max_{\rm grid}T .
+\]
+This is the only continuous interpolation factor. Take the maximum with the isolated zero bound and, if helpful, choose a constant estimate at one half for squared loss at most one quarter. The final verification uses neither the search code nor floating-point transcendental functions. Use the rounded **upper** and **lower** columns to compare possible field designs, and the full archived integer scores to apply a candidate.
