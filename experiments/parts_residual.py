@@ -21,6 +21,9 @@ class Potential:
     gradient: np.ndarray
     saturation: float
     rate: float
+    entrance: float
+    center_ds: float
+    entrance_ds: float
 
     def native(self,c):
         z = coefficients(c.rule,c.service)
@@ -69,17 +72,21 @@ def backwards(z,gamma,bins=768,freq=96,stop=20):
     v = solve_banded((1,1),rates(limiting),np.ones(bins))
     gradient = np.empty((steps+1,bins+1))
     a = 1.-np.sqrt(.5)
+    early = np.empty((3,2))
     for j in range(steps,-1,-1):
         if j<steps:
             mat = rates(cost.at((j+.5)/freq))*(a/freq)
             mat[1] += 1.
             y = solve_banded((1,1),mat,v+a/freq,check_finite=False)
             v = solve_banded((1,1),mat,v+(y-v)*((1.-a)/a)+a/freq,check_finite=False)
+        if j<3:
+            early[j] = v[bins//2-1],v[-1]
         gradient[j] = np.gradient(np.r_[0.,v],h,edge_order=2)
     if not np.isfinite(gradient).all() or np.min(gradient)<0.:
         raise ArithmeticError("nonmonotonic potential")
     gradient.setflags(write=False)
-    return Potential(freq,v[bins//2-1],gradient,limiting/z.C,cost.rate)
+    ds = freq*(-1.5*early[0]+2.*early[1]-.5*early[2])
+    return Potential(freq,v[bins//2-1],gradient,limiting/z.C,cost.rate,v[-1],*ds)
 
 
 @lru_cache
