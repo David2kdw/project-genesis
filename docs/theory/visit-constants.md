@@ -12,12 +12,12 @@ Fix \(H_j=1/(j+1)\) for \(1\le j\le B\). There are arbitrarily many independent 
 * **Stationary** requires invariance of the law under shifting the sequence one visit, without requiring ergodicity.
 * **Mixture** draws a probability \(U>0\) for the field once. Conditional on U all bits are independent Bernoulli(U). The distribution of U among eligible fields is **unknown** and has to satisfy the same silence constraint. It need not have a density or be bounded away from zero.
 
-Write \(l=\log B\), using natural logarithms, and \(Z_2=\sum_{k\ge1}k^{-2}\). Each entry in the table gives the limit equivalent of the minimax mean squared risk as \(B\to\infty\), except the explicitly bracketed entry. Thus the ratio of the optimum risk to the given expression tends to one.
+Write \(l=\log B\), using natural logarithms, and \(Z_2=\sum_{k\ge1}k^{-2}\). Each entry in the table gives the limit equivalent of the minimax mean squared risk as \(B\to\infty\). The later [I4j](centered-visits.md) fills in the final entry, using \(C=1+(\log 2)/2\). Thus the ratio of the optimum risk to the given expression tends to one.
 
 |Observation policy|General|Stationary|Mixture|
 |---|---:|---:|---:|
 |Fixed depths, first hit only|\(l^2/(4B)\)|\(l^2/(4B)\)|\(l^2/(4B)\)|
-|Fixed depths, all bits|\(l^2/(4B)\)|between the adjacent entries|\(l^2/(4 Z_2 B)\)|
+|Fixed depths, all bits|\(l^2/(4B)\)|\(l^2/(4 C B)\)|\(l^2/(4 Z_2 B)\)|
 |Adaptive, no more observations after a hit in that field|\(l^2/(16B)\)|\(l^2/(16B)\)|\(l^2/(16B)\)|
 |Fully adaptive|\(l^2/(16B)\)|\(l/B\)|\(l/(8B)\)|
 
@@ -234,4 +234,4 @@ Now apply (3) with (5) and \(w^{-2}=o(B l)\). The lower constant at scale \(l/B\
 
 ## 9. Scope
 
-An experiment with preassigned lengths and all later observations has an unresolved constant under the stationary class alone. The second row is bracketed by the mixture lower bound and general upper bound. Equality in the order calculation of [I4d](stationary-visits.md) leaves this issue open. The other differences among rows quantify distinct information or cost effects under assumptions. A finite survey need not reproduce the asymptotic ratios. In particular the exponents of l used to keep several remainders small can require very large B. The constructions show attainability and are not parameter recommendations. Even the form \(1/(1+j)\) expresses a presumption about weakly reporting fields which cannot be learned uniformly from finite records without further assumptions.
+The preassigned stationary constant was initially left open between the bounds from its two neighboring entries. For the missing proof see [I4j](centered-visits.md), which also proves a finite reduction to periodic histories using the center of the record. These differences among rows quantify distinct information or cost effects under assumptions. A finite survey need not reproduce the asymptotic ratios. In particular the exponents of l used to keep several remainders small can require very large B. The constructions show attainability and are not parameter recommendations. Even the form \(1/(1+j)\) expresses a presumption about weakly reporting fields which cannot be learned uniformly from finite records without further assumptions.
