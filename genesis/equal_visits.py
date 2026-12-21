@@ -128,8 +128,41 @@ class Candidate:
         n = integer(n,"fields")
         c = Q(1,2)-self.bias
         v = self.variance/n
-        t = min(Q(1),c/(2*(v+c*c))) if c else Q(0)
+        t = min(Q(1),c/(2*(v+c*c))) if c>0 else Q(0)
         return (Q(1,2)-c*t)**2+t*t*v,t
+
+
+def tail_factor(m,k,e,b):
+    """Upper bound on max(1, (1-u)^(m-k) |T_k| over u>b).
+
+    The transformed Chebyshev factor can be large if e is close to b.
+    First try T_k(x) <= (2x)^k. Otherwise bracket the unique interior
+    maximum when present, by its derivative, then bound the two factors
+    separately. All choices of bracket width give valid upper bounds.
+    """
+    if b==1:
+        return Q(1)
+    if 2*k*k*(1-b)<=(m-k)*(b-e):
+        return Q(1)
+    x = max(b,(k+(m-k)*(b+e)/2)/m)
+    if (1-x)**(m-k)*(2*(2*x-b-e)/(b-e))**k<=1:
+        return Q(1)
+    l,r = b,Q(1)
+    for _ in range(24):
+        u = (l+r)/2
+        z = (2*u-b-e)/(b-e)
+        a,d = _cheb(k,z)
+        # (z^2-1) T_k'(z) = k (T_{k+1}(z)-z T_k(z)).
+        if 2*k*(d-z*a)*(1-u)>(m-k)*(b-e)*(z*z-1)*a:
+            l = u
+        else:
+            r = u
+    value = (1-l)**(m-k)*_cheb(k,(2*r-b-e)/(b-e))[0]
+    if value<=1:
+        return Q(1)
+    # Retain a short rational upper approximation in the risk search.
+    h = 1<<160
+    return Q(-(-value.numerator*h//value.denominator),h)
 
 
 def polynomial(m,k,e,b=1):
@@ -163,7 +196,8 @@ def polynomial(m,k,e,b=1):
         if x*bot>top*choose:
             extremes[j%2] = x,choose
     width = sum(Q(x,y) for x,y in extremes)/(scale+constant)
-    return Candidate("polynomial",k,b,Q(scale,scale+constant),width**2/4)
+    bias = Q(scale,scale+constant)*tail_factor(m,k,e,b)
+    return Candidate("polynomial",k,b,bias,width**2/4)
 
 
 def ever(m,e):

@@ -51,6 +51,24 @@ class EqualVisits(unittest.TestCase):
             v = mean([x*x for x in g],p)-mean(g,p)**2
             self.assertLessEqual(raw_variance_lower(m,e),v)
 
+    def test_tail_peak(self):
+        for m,k,e,b,u in (
+                (128,2,Q(1,100),Q(1,64),Q(5783,204800)),
+                (256,3,Q(1,100),Q(3,256),Q(73567,3276800)),
+                (512,6,Q(1,100),Q(3,256),Q(73567,3276800)),
+                (2048,3,Q(1,1000),Q(3,2048),Q(565279,209715200)),
+                (4096,5,Q(1,1000),Q(5,4096),Q(9771467,4194304000))):
+            rule = polynomial(m,k,e,b)
+            g = scores(m,k,e,b)
+            x = sum(t*comb(m,j)*u**j*(1-u)**(m-j) for j,t in enumerate(g))
+            self.assertGreater(abs(x),ambiguity(k,e,b)/2)
+            self.assertLessEqual(abs(x),rule.bias)
+            self.assertLessEqual(rule.bias,1)
+            for i in range(51):
+                v = b+(1-b)*i/50
+                y = (1-v)**(m-k)*cheb(k,(2*v-b-e)/(b-e))
+                self.assertLessEqual(y*ambiguity(k,e,b)/2,rule.bias)
+
     def test_two_nodes(self):
         # Pair for k=1. Mix at {0,b} to equal the mean e.
         e = Q(1,200)
