@@ -112,3 +112,72 @@ Since \((D+1)L_k=o(k\delta)\), the expected margin on good pilots exceeds a cons
  \le(1+o(1))\frac{l}{8B}.
 \]
 The multiple waits reduce conditional sampling variance where the eligible fields are hardest to observe. This use of several waits need not be valid under a stationary process with memory.
+
+## 6. Information bound for an adaptive transcript
+
+The following asymptotics are uniform over the local parameter interval and over permitted policies. Fix constants \(0<\pi_0<1,\ 0<e<1\), independent of B. We can take limits in these constants **after** the large-budget limit. Use paths \(s\mapsto P_s\) with \(|s|\le w\) and affine target \(\pi_s\). Use the prior density proportional to \((1-(s/w)^2)^2\) on this interval. Its information is \(O(1/w^2)\).
+
+Here the one-dimensional [van Trees inequality](../../literature/notes/intervals.md) follows directly. Condition on any independent algorithm seed and pad a short transcript with deterministic symbols. For each finite B the observations are on a finite tree of bits or, in a more informative experiment, also have marks with a common dominating measure. All nonzero conditional densities used below have parameter-independent support and smooth positive factors, with bounded scores for fixed B. Integrate the derivative of the joint density of parameter and transcript against \(\widehat\pi-\pi_s\). Integration by parts gives \(\pi'_s\), which is constant, because the prior vanishes at the endpoints. Projection makes the estimator bounded. Cauchy–Schwarz and the conditional mean zero of each score give
+\[
+ \sup_{|s|\le w} E_s(\widehat\pi-\pi_s)^2
+ \ge \frac{(\pi'_s)^2}{O(w^{-2})+\sup_{|s|\le w} I_s},
+ \qquad I_s=\sum_{i=1}^B E_s I_{s,i}.                              \tag{3}
+\]
+Here \(I_{s,i}\) is the Fisher information of the next observation conditional on the past and the seed. Conditional on a fixed transcript the policy's choices contribute no additional derivative. Score increments are orthogonal in mean square to the prior score and to each other. Inactive observations after the procedure ends have zero information. The derivation covers randomized choices by including their independent seed in the integration.
+
+## 7. Perturbing a distribution of visibilities
+
+Write \(a=\pi_0(1-e)\). The baseline unconditional U law has mass \(1-\pi_0\) at zero, mass \(\pi_0 e\) at one and constant density a between zero and one. For any of the perturbations below replace the density by \(a(1+s f(u))\) and subtract \(a s\int_0^1 f\) from the mass at zero, keeping the atom at one unchanged. In each case \(w\max f=o(1)\). Hence \(\pi_s=\pi_0+o(1)\) lies in the open unit interval for large B. The unconditional eligible tail through j misses is at most \(a(1+o(1))/(j+1)\) for every \(j\ge1\), ensuring the required conditional bound by the fixed slack e.
+
+### First hits only
+
+Take
+\[
+ M_0=\lfloor\sqrt B/l\rfloor,\qquad
+ f(u)=\min(M_0,1/u){\bf1}_{u\le1/l},\qquad
+ w=B^{-1/2}l^{1/4}.
+\]
+The product \(w M_0=o(1)\). We have
+\[
+                   \pi'_s=a[1+\log(M_0/l)]\sim a l/2,\qquad
+                   w^{-2}=o(B).
+\]
+Write \(p_j=P_s(T=j)\), using primes for s derivatives. For all j, \(p_j\ge a(1-o(1))/[j(j+1)]\) and \(p_j=O(j^{-2})\), including the first date. Moreover
+\[
+        0\le p'_j=a\int_0^1 u(1-u)^{j-1} f(u)\,du
+                 \le a\min\{1/l,1/j\}.
+\]
+Let \(R_j=P_s(T\ge j)\ge1-\pi_0-o(1)\). Then \(|R'_j|\le C\min(j/l,1+\log j)\). After \(j-1\) misses the conditional success probability is \(q_j=p_j/R_j\) and the information in its bit is
+\[
+             \frac{(p'_j-q_j R'_j)^2}{p_j R_j(1-q_j)}.              \tag{4}
+\]
+For \(j\le\sqrt l\) this is \(o(1)\) because \(q_j=O(j^{-2})\), \(1-q_j\) is bounded below by the inactive mass and the numerator is \(O(1/l^2)\). At larger j, \(q_jR'_j=o(1/j)\), \(q_j=o(1)\) uniformly. Thus every adaptive visit before the first hit has information at most \(a/(1-\pi_0)+o(1)\). By (3) the lower constant multiplying \(l^2/B\) is at least \(a(1-\pi_0)/4\). Choose \(\pi_0=1/2\) and send e to zero. This proves the third row of the table even inside the mixture class.
+
+For a preassigned jth visit the probability of still receiving information is \(R_j\), so the unconditional contribution is at most \(a+o(1)\). No reuse of the saved visits is allowed here. Thus the lower constant is at least \(a/4\). Send \(\pi_0\) to one and e to zero, proving the first row.
+
+For the general class remove all successes after the first, independently of the sampling policy. This operation changes no first-hit law. There is now no information after a hit even if future observations are permitted. Equations (3)–(4) with the two corresponding visiting rules give the two remaining general lower bounds.
+
+### Preassigned lengths, all hits allowed
+
+Use the same local perturbation, without removing any hits. At one field of length m the count r is sufficient since order conditional on count is uniform. For \(1\le r\le m\), its mass is at least \(a(1-o(1))/(m+1)\), using the uniform integral of each binomial probability. Its derivative is at most
+\[
+              a\int_0^1 b_{mr}(u)\frac{du}{u}=a/r
+\]
+by the beta integral. The zero count has mass bounded below, and derivative in absolute value at most \(a\min(m/l,1+\log m)\), by integrating \(1-(1-u)^m\) against f. For \(m>\sqrt l\) it follows that the information per field is bounded by
+\[
+       \frac{a(m+1)}{1-o(1)}\sum_{r=1}^m r^{-2}
+          + O((1+\log m)^2)\le (a Z_2+o(1))m .
+\]
+For smaller m, the sum of positive-count derivatives is bounded by \(am/l\), so their summed squares are at most \((am/l)^2\). The information per visit is then \(o(1)\). Sum over any assigned lengths. Formula (3) now gives the constant \(a/(4 Z_2)\), arbitrarily near \(1/(4 Z_2)\).
+
+### Full adaptation and conditional independence
+
+Use \(M=\lfloor\sqrt B\rfloor,\ f(u)=\min(M,1/u)\) without the indicator and \(w=B^{-1/2}l^{-1/4}\). We have \(\pi'_s\sim a l/2\) and \(w^{-2}=o(B l)\). Give the algorithm the value of U upon the first hit. After that hit further bits have known conditional law and zero information. The enhanced experiment can simulate the original one.
+
+After \(j-1\) misses let \(\nu_j(du)=u(1-u)^{j-1}\mu_s(du)\) be the unnormalized success-mark measure, where \(\mu_s\) is the unconditional law of U. The success part of the next observation has measure \(\nu_j/R_j\). Its score at u is \(g_s(u)-R'_j/R_j\), where \(g_s=f/(1+s f)\) on the continuous part and zero at the atom. We have
+\[
+  \int g_s^2\,d\nu_j
+  \le(1+o(1))a\int_0^1 u f(u)^2\,du
+  =(1+o(1))a(\log M+1/2).
+\]
+The cross and normalization terms in the integrated squared score are uniformly \(O(1)\). Indeed \(\int g_s\,d\nu_j=p'_j\le a/j\), \(p_j=O(j^{-2})\), \(|R'_j|=O(1+\log j)\), and \(R_j\) is bounded below. The miss contributes \(O(1)\) since \(|q'_j|=O(1)\) and its probability is bounded below. Therefore the information per visit is at most \((a/(1-\pi_0)+o(1))l/2\). This yields a lower constant \(a(1-\pi_0)/2\) at scale \(l/B\), approaching \(1/8\) at \(\pi_0=1/2,\ e\downarrow0\).
