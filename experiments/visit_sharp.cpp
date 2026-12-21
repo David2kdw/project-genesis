@@ -6,8 +6,8 @@
 #include <numpy/random/bitgen.h>
 
 namespace sharp {
-enum Mode { FIXED, CENTER, COUNT, RECYCLE, SINGLE, BLOCK, WAIT, NESTED, RETURN };
-enum Source { UNIFORM, PERIODIC, RENEWAL, ONCE, MIXED };
+enum Mode { FIXED, CENTER, COUNT, RECYCLE, SINGLE, BLOCK, WAIT, NESTED, RETURN, LAYERS };
+enum Source { UNIFORM, PERIODIC, RENEWAL, ONCE, MIXED, MIX003, MIX001 };
 
 struct Stream {
     bitgen_t* g;
@@ -31,12 +31,13 @@ struct Record {
             due = std::int64_t(1./rng.pos());
         } else {
             chance = rng.pos();
-            transient = family==MIXED && rng.u()<.01;
+            double mass = family==MIXED ? .01 : (family==MIX003 ? .003 : .001);
+            transient = family>=MIXED && rng.u()<mass;
         }
     }
     bool bit(int j) {
         if (!active) return false;
-        if (family==UNIFORM || family==MIXED) {
+        if (family==UNIFORM || family>=MIXED) {
             bool x = rng.u()<chance;
             if (x && transient) active = false;
             return x;
@@ -111,7 +112,25 @@ struct Survey {
             int used=0;
             auto next=[&](){return (++used<=left) && f.bit(used);};
             double val=0.;
-            if (mode==FIXED || mode==RECYCLE) {
+            if (mode==LAYERS) {
+                // depth = layer ratio. counts holds demands indexed by gap.
+                int threshold=int(std::min(double(M/2),1./design.pos()));
+                int limit=int(counts[2*threshold]);
+                int through=limit==counts[M] ? M : 2*depth*limit;
+                int slack=1;
+                while (slack<=limit && used<=left && !next()) ++slack;
+                while (slack<=limit && used<=left) {
+                    int start=used;
+                    while (used-start<through && used<=left && !next()) {}
+                    if (used>left) break;
+                    int gap=used-start;
+                    if (slack==1 && gap==1) val=1.;
+                    int demand=int(counts[gap]);
+                    if (demand>limit) break;
+                    if (demand>=slack) { val+=gap; break; }
+                    slack+=gap-demand;
+                }
+            } else if (mode==FIXED || mode==RECYCLE) {
                 for (int j=1;j<=length && used<=left;++j)
                     if (next()) { val=j; break; }
                 if (mode==FIXED) while (used<length) next(); // prepaid
@@ -176,7 +195,7 @@ extern "C" int survey(void* a,void* b,int family,int method,double p,
                       double z2,double c,int depth,const std::int64_t* counts,
                       int samples,double* out) {
     using namespace sharp;
-    if (!a || !b || family<0 || family>MIXED || method<0 || method>RETURN ||
+    if (!a || !b || family<0 || family>MIX001 || method<0 || method>LAYERS ||
         !(p>=0. && p<=1.) || samples<=0 || budget<=0 || budget>10000000 ||
         cap<=0 || cutoff<=0 || radius<=0 || k<=0 || d<=0 || rounds<=0 ||
         !counts || !out || depth<=0) return 1;

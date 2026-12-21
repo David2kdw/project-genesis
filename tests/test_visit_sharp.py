@@ -39,7 +39,8 @@ def direct(family,rng,fraction):
                 yield 1
         else:
             u = 1-rng.random()
-            stop = family=="mixed" and rng.random()<.01
+            mass = {"mixed":.01,"mix003":.003,"mix001":.001}.get(family,0.)
+            stop = mass>0. and rng.random()<mass
             while True:
                 x = rng.random()<u
                 yield int(x)

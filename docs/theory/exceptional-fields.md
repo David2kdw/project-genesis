@@ -126,3 +126,20 @@ The same first-hit information argument now has unnormalized increments at most 
                    \gtrsim\frac{l+\log^2(1+\epsilon\sqrt B)}{B}.
 \]
 This recovers the general rate for fixed positive \(\epsilon\) but does not close the gap for all shrinking sequences. In particular the early-phase population of §4 can have long first delays conditional on being exceptional. Applying (1) without specifying which envelope was justified can lead to an unsupported conclusion.
+
+
+## 6. Nested observations for a single completed-field average
+
+The [implemented version](../../genesis/assignment.py) uses a random maximum demand L, independent of a field, with
+\(P(L\ge d)=1/d\) for \(d=1,q,q^2,\ldots\) through the largest layer demand. Include the unit credit, then determine if slot zero goes to any included layer. If so **add K**, which is the \(K/d\) credit times d for its probability of inclusion. This requires neither estimating an exception label nor knowing the signal mechanism.
+
+Before a hit at t, with slot zero still free, define the slack \(t+1-\sum_{i<t}D_i\). It starts at one and rises by one with each initial miss. Upon a hit with a demand below the current slack, the next hit would have slack higher by \(K_t-D_t\), using the actual gap if it exceeds M. Thus no included future assignment is possible once slack exceeds L. A gap at a hit with slack at most L need only be read through \(\min(M,2qL)\). If it reaches \(2qL\le M\) it takes slot zero in a layer above L. If capped at M in the final included layer it takes slot zero there. Stop as soon as the assignment or the impossibility of any included assignment is known. An initial gap of one is recognized by the first two bits. The implementation charges through the cap or limit even if the final bit there cannot affect the decision.
+
+Conditionally on an entire sequence the mean credit is \(\sum Y_a\) by the inclusion probabilities. Its conditional second moment is no more than \(2Y_1^2+2\sum_{a\ge2}d_aY_a^2\), since the nonunit terms are mutually exclusive. With a given L, the cost is bounded by \(2L+M\) and has mean \(O(L)\) under the parameter choices of §3, by the same extension calculation. In detail, a hit with slack at most L must be earlier than \(2L\), since all preceding completed demands total at most half of the elapsed dates up to that hit. Following the last such hit through \(2qL\) or M has the same expected upper bound as before. Now \(E L\le G\) by summing over its possible values. Thus the mean cost per field is \(O(G)\), the second moment of the score is \(O(l)\), and the hard-budget average over completed fields has the same order bound by [I4k](renewal-budget.md). For larger declared \(\epsilon\) the experiment also includes q=2 as a sensitivity check, outside this rate guarantee.
+
+For a one-shot eligible field whose first report has survival \(1/(1+j)\), the unit credit vanishes and its only gap has capped length M. Denote the largest demand by \(d_*\). The credit is M just when the report is in the first \(d_*\) dates and L is at least \(d_*\). Its expectation is \(M/(1+d_*)\). For a mixture of this law with a stationary one having the same initial silence, the mean credit of one **unconditionally completed** field, before the random stopping and projection, is exactly
+\[
+                    \pi\left[(1-\rho)\frac M{1+M}
+                              +\rho\frac M{1+d_*}\right].
+\]
+Rounding can matter considerably. The largest demand is a power of q below or equal to \(M/2\). Increasing q can increase **or** decrease that demand.
