@@ -1,0 +1,24 @@
+# I1b · From a synthetic lifetime archive to three calendar dates
+
+21 December 2026, around 01:40 UTC. [Initial question](I-intervals.md) · [Analysis including counterexamples and confidence construction](../../docs/theory/intervals.md) · [Archive with prior tests](../../results/terminal/). The three-visit code has passed synthetic table tests including enumeration for seven cells. No schedule search or survey draws below yet. The archive is known and informs this design. This is a conditional study of replication and observability, with synthetic data in both stages.
+
+## Numerical checks of the information scales
+
+Take a three-visit w with rows (.25,.1,.5), (0,.14,.18), (0,0,.04), also used in unit tests. Compare the rival with r=2 over q from .5 down to \(2^{-20}\). At just the first visit use two parallel channels in a separate experiment with its corresponding rival. Evaluate both complete bit laws by Poisson marking and OR. Check the leading constants in squared Hellinger distance, separating contributions by word length. At q=.25 multiply w by L from \(2^{-12}\) to \(2^7\) or to a full void below \(10^{-40}\). Check the dense limit. For a fixed affinity of .1 or less calculate the minimum number of independent cells for this **two-simple-laws** comparison. Do not equate this benchmark with required sample size for continuous estimation. Retain all words including unconfirmed positives.
+
+## Calendars tied to finite histories
+
+Treat the 4,096 observed first-empty dates in each of the six H4h new cells as an empirical distribution. The starts of independent histories in a resolution cell are a discrete Poisson process on 0 through \(4t\) inclusive, with expected total L. Let relative starting mass be three on dates in \([t,3t/2)\), one elsewhere, normalized. The burst is a deliberate violation of calendar stationarity. Use an independent, equally likely delay chosen from 0, nearest integer half t and nearest integer three quarters t. Occupancy includes age zero, excludes the first empty date. A path censored at \(4t\) supplies eligibility through that age only. All dates are update counts with propagation speed defined as one distance unit per update. Resolution cells can contain multiple overlapping histories. Eligible spells have independent recovery probability q. These are hypothetical observation rules. No stellar distance or year conversion.
+
+Choose three distinct visits from the 25 dates \((8+i)t/8,\ i=0,\ldots,24\), rounded to nearest integer, ties to even. Investigate the following goals separately at \(q=.2,L=4\), using **all** 2,300 triples per law and earliest lexicographic ties.
+
+* Maximize probability of any hit.
+* Minimize the limiting variance per cell of estimating q by I1 (7).
+* Fix the first and last dates. Minimize the limiting variance of s in I1 §7. This compares the same target population and duration.
+* Compare to the fixed dates indexed by 0,12,24.
+
+Record the other metrics at each schedule. A difference of dates need not imply a meaningful performance change. Repeat analytic optimization at \(q=.04,.7\) also with L=4. Probe sensitivity to varying total intensity at .2 with L=.4 and 40. Use the first two goals to check whether selecting a plan under one law transfers to another. Keep the search separate from the unknown law in a real survey. Use all 6 × 5 × 2,300 candidate metrics. Independently simulate the 6 × 4 named designs directly at \(q=.2,L=4\), drawing 262,144 cells each from the start, delay, first-empty and recovery distributions. Compare all eight frequencies to the marking law and record standardized differences with binomial standard errors. Use seed 6237155 with separate streams. Do not discard failed tests.
+
+## Recovery at finite sample sizes
+
+For the two eight-million-site empirical populations use the three primary schedules (any, q and fixed 0,12,24) chosen at .2 and 4. Test those same dates at all five q,L combinations, including the misspecified choices. Use independent 8-word multinomial tables at \(n=2^8,2^{13},2^{18},2^{23},2^{28},2^{33}\) cells and 1,024 repetitions. Master seed 175298202. Retain counts. Record all undefined log or nonpositive endpoint overlaps, out-of-range q, and negative inverted intensities separately with a \(10^{-13}\) numerical tolerance. Compare the empirical median and quantiles on the domain where the ratio exists, including invalid ratios. Compare standard errors to inverse predictions conservatively. A conditional error on selected successful rows is not an unconditional risk. Use 95% simultaneous intervals from §8, also from direct log-void bounds. Record coverage of q and s jointly, widths, empty sets and uninformative sets. Investigate whether rare-word cancellation or saturation dominates. Keep n in units of replicated comparable cells. Even a feasible simulated sample can be absurd as a sky survey.
