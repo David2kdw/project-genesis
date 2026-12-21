@@ -37,11 +37,15 @@ class Population:
         return np.rint((8+np.arange(25))*self.t/8.).astype(np.int64)
 
     @property
-    def coverage(self):
+    def arrivals(self):
         a = np.zeros(len(self.starts))
         for j in self.delays:
             a[j:] += self.starts[:len(a)-j]/len(self.delays)
-        return spans(self.dates,a,self.survival)
+        return a
+
+    @property
+    def coverage(self):
+        return spans(self.dates,self.arrivals,self.survival)
 
 
 def populations():

@@ -7,7 +7,7 @@ from math import sqrt
 
 import numpy as np
 
-from genesis.calendars import select,spells,metrics
+from genesis.calendars import select,spells
 from genesis.intervals import forward
 from genesis.randomness import stream
 from genesis.triples import fit,confidence,variances
