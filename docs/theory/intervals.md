@@ -134,3 +134,26 @@ Here and below the delta method gives the variance of a *limiting normal law*, w
 For small q at fixed w, (7) is \(\sim a_{123}/(q C_{13}^2)\). To see this, the unnormalized influence of a word with positive set R is \(-\sum_A(t_A-qu_A)({\bf1}_{A\cap R=\varnothing}/V(A)-1)\). Its value for the triple tends to 1. For a word with k positives, the t term is \(O(q^{3-k})\), and the q u term \(O(q^{1+2-|R\cap\{1,3\}|})\), by alternating over the missed positions. In detail, include the empty set in the sum. Expand \(1/V(A)=\exp B(A)\) at q=0. Every degree-j term is a sum of indicators of inclusion of subsets of size at most j in A, since each block in \(B(A)\) has this property. Alternation over the free positions kills those coefficients below their number. Thus lower words contribute only \(O(q^4)\) to the second moment before division by \(h_{13}^2\). This accounts for the relative-precision cost on the same scale as (5). It does not justify normal intervals when few triple words have been observed.
 
 An analogous gradient for the survival ratio \(s=C_{13}/C_{11}=h_{13}^2/(h_{123}h_1)\) is \(s(2u/h_{13}-t/h_{123}-e_1/h_1)\) where \(e_1\) picks the first singleton. This ratio follows the expected intensity of those present on the **first** visit that remain eligible through the last. It differs from the survival probability of new starts over that interval whenever age selection matters.
+
+## 8. A confidence set using the rare positive words
+
+A naive simultaneous box for the seven log voids can waste the common fluctuation that cancels in their alternating sum. Use the following different coordinates. Let \(a,b,c,d,e,f,g\) be **inclusive** hit probabilities on \(1,2,3,12,13,23,123\) respectively. Set \(X=1-a,\ Y=1-b,\ Z=1-c,\ D=d-ab,\ E=e-ac,\ F=f-bc\) and \(U=1-a-b-c+d+e+f-g\), the full silence probability. Define
+\[
+ \kappa=g-af-be-cd+2abc,\qquad
+ R=\kappa+DE/X+DF/Y+EF/Z+DEF/(XYZ).
+\]
+Then
+\[
+ h_{13}=\log(1+E/(XZ)),\quad
+ h_{123}=\log(1+R/U),\quad h_1=-\log X .
+\]
+Indeed the two-date voids are \(XY+D,XZ+E,YZ+F\), and the full void is \(XYZ+ZD+YE+XF-\kappa\). Multiply the former three, divide by XYZ, and subtract the latter. Under the model U is positive and D,E,F,R are nonnegative.
+
+Form simultaneous marginal Clopper–Pearson intervals for the seven probabilities by splitting total error \(\alpha\) equally. The counts are dependent. Each individual count is binomial across cells, so the union bound still gives coverage at least \(1-\alpha\). Equivalently invert each pair of binomial tails at \(\alpha/14\), including the boundary endpoints. Evaluate the expressions above by interval arithmetic with positive factors, intersecting with the necessary nonnegativity constraints. Negative terms use opposite endpoints. If a denominator can vanish allow an infinite upper ratio. If the box is incompatible with a necessary condition we may reject it. Intersect ranges for
+\[
+               q=h_{123}/h_{13},\qquad
+               s=h_{13}^2/(h_{123}h_1)
+\]
+with \([0,1]\). Provided \(C_{13}>0\), **both** parameters are then covered with probability at least \(1-\alpha\). Discarding dependence between the bounds can make them conservative. If a positive spanning intensity is not assumed, the data may support only partial identification. The computational version uses floating beta quantiles and ordinary double operations, with no directed rounding claim.
+
+For fixed w with \(C_{13}>0\), as \(q\to0,\ nq^3\to\infty\) these boxes have relative diameters \(O_p((nq^3)^{-1/2})\) for q and s. For each inclusive hit probability p of order \(q^j\), its binomial interval endpoints differ from p by \(O_p(\sqrt{p/n})\). This follows from Chebyshev applied to the count and to the candidate binomial tails being inverted. Specifically any retained parameter y has \(|y-\widehat p|\le\sqrt{14 y(1-y)/(\alpha n)}\), which gives the bound since \(np\to\infty\). Interval arithmetic for \(D,E,F\) gives errors of order \(O_p(q/\sqrt n)\), and for \(\kappa\) and R the errors are \(O_p(\sqrt{q^3/n})\), because each product there has total weight at least three in q. X,Y,Z,U all approach one. The denominators \(h_{13},h_1,h_{123}\) are of orders \(q^2,q,q^3\) with positive coefficients. This proves the claim, taking an empty set to have diameter zero. In contrast the uncombined log voids fluctuate on the larger scale \(\sqrt{q/n}\). The benefit here is preserving the small scale after cancellation even in an outer confidence bound.
