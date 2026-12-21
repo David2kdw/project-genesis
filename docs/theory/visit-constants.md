@@ -181,3 +181,57 @@ After \(j-1\) misses let \(\nu_j(du)=u(1-u)^{j-1}\mu_s(du)\) be the unnormalized
   =(1+o(1))a(\log M+1/2).
 \]
 The cross and normalization terms in the integrated squared score are uniformly \(O(1)\). Indeed \(\int g_s\,d\nu_j=p'_j\le a/j\), \(p_j=O(j^{-2})\), \(|R'_j|=O(1+\log j)\), and \(R_j\) is bounded below. The miss contributes \(O(1)\) since \(|q'_j|=O(1)\) and its probability is bounded below. Therefore the information per visit is at most \((a/(1-\pi_0)+o(1))l/2\). This yields a lower constant \(a(1-\pi_0)/2\) at scale \(l/B\), approaching \(1/8\) at \(\pi_0=1/2,\ e\downarrow0\).
+
+## 8. A stationary renewal family for the remaining lower bound
+
+The remaining sharp equivalent is for full adaptation and arbitrary stationary histories. The post-hit bits may now carry information even given the first wait. In a lower bound we must account for a policy that preferentially follows a long gap or switches among many fields.
+
+### A family with slack in every silence bound
+
+Use \(M=\lfloor\sqrt B\rfloor,\ w=B^{-1/2}l^{-1/4}\) again. Define a probability law on positive integer lengths,
+\[
+ a_k=(1-e)\frac{2}{(k+1)(k+2)}+e{\bf1}_{k=1},\qquad
+ \mu=1/\sum_{k\ge1}(a_k/k),\qquad
+ g_k=\mu a_k/k .
+\]
+The gaps **starting at hits** will initially have law g with mean \(\mu\). At a typical date the enclosing gap has the length-biased law a. For any such gap law of finite mean, the stationary eligible sequence can be constructed by drawing that enclosing length and a uniform first hit position in it, then taking independent renewal intervals from hits onward. Equivalently the current countdown has mass \(\sum_{k\ge j} g_k/\mu\) at j. It decreases by one each visit until reporting at one, then refreshes independently from g. The mass at \(j+1\) plus \(g_j/\mu\) equals the mass at j, proving stationarity.
+
+At the baseline the conditional first-hit masses are \((1-e)/[j(j+1)]\) for \(j\ge2\), with an extra point mass e at the first date in addition to the first term. This follows by telescoping the sum of \(a_k/k\). The silence tail at each positive j is \((1-e)/(1+j)\).
+
+For a random length K put \(m_0=E_g(K\wedge M)\), \(v_k=(k\wedge M)-m_0\). Replace the gap distribution by \(g_{s,k}=g_k(1+s v_k)\) with mean \(\mu_s\), conditional stationary initialization as above, and set
+\[
+ \rho=\pi_0/\mu,\qquad \pi_s=\rho\mu_s .
+\]
+This makes the unconditional intensity of hits equal to \(\rho\) throughout. Since \(w\max|v_k|=o(1)\), \(g_s\) is a law uniformly within a \(1+o(1)\) relative factor of g. The same holds for its length-biased counterpart, so its eligible silence curve still satisfies the upper bound. The eligibility probability remains in the interior. Also
+\[
+ \pi'_s=\rho E_g[Kv_K]
+        =\pi_0\big((1-e)l+O(1)\big),\qquad
+ E_g[v_K^2]=\mu\big((1-e)l+O(1)\big).                            \tag{5}
+\]
+Indeed \(\sum_{k\le M} k a_k=2(1-e)\log M+O(1)\), \(m_0\le\mu\), and both \(M\sum_{k>M}a_k\) and \(M^2\sum_{k>M}a_k/k\) are bounded.
+
+### Charging information to completed or censored gaps
+
+Before the first success in a field, \(p_j=\rho\sum_{k\ge j}g_{s,k}\) is of order \(j^{-2}\) and \(p'_j=O(1/j)\), uniformly. Therefore (4) is \(O(1)\) on every such visit. Here \(R_j\ge1-\pi_s\), \(|R'_j|\le C(1+\log j)\), and \(1-q_j\) is bounded below. The contribution of these visits together is \(O(B)\).
+
+After a hit the next gap is independent of the past. If observed through a fixed maximum c of visits, its complete record consists of whether it has ended and the ending date if so. Its information \(I_c\) is bounded by full gap information
+\[
+ I_{\rm full}=\sum_k\frac{g_k v_k^2}{1+s v_k}
+             =(1+o(1))\mu(1-e)l .
+\]
+This inequality follows by grouping tail dates and Cauchy–Schwarz. For any fixed integer D, \(I_c=O_D(1)\) for \(c\le D\), since each of the first D masses has bounded score and the residual probability has positive lower bound depending only on D. The cost has expectation \(E_{g_s}(K\wedge c)\). For \(c>D\) this is at least \((1-o(1))E_g(K\wedge D)\). Consequently
+\[
+       \limsup_{B\to\infty}\sup_{1\le c\le B,\ |s|\le w}
+             \frac{I_c}{l\,E_{g_s}(K\wedge c)}\le1-e.              \tag{6}
+\]
+First take a fixed D, then let it increase. The mean of the truncated length increases to \(\mu\).
+
+This comparison applies to arbitrary adaptive censoring here. Construct independent stacks of future gaps for each field, used only after the first report. Index a possible gap by its field and its position in that stack. There are at most B named fields and B used positions per field if fields are numbered in order of first visit. The sum of conditional bit information in (3) contributed by this gap, when visited, is the sum of the information of its successive Bernoulli hazards **at the ages reached**. At a hit its last bit is counted for the gap that just ended. On an empty gap record this sum is zero.
+
+To compute the expectation of that sum, fix the independent algorithm seed and all the input randomness other than this gap length, for a fixed s. Whether the gap is reached does not depend on its unused length. Run the same choices on a hypothetical continuation returning no hit for this gap through the entire remaining experiment. Let c be the number of local visits that the policy would then make in this gap, zero if it is never visited. The actual number through its end or censoring is \(K\wedge c\), regardless of interleaving with other fields. Up to this point observations agree with the hypothetical ones except possibly at the last visit. Given the fixed randomness, averaging the *original* successive hazard information values over K gives exactly \(I_c\) by the information chain rule for a censored gap. This conditioning is used only to average the charges, without appending that randomness to the experiment or taking a derivative of its law. Averaging and summing (6) over gap indices thus bounds all post-hit information by \((1-e+o(1)) B l\). This step avoids treating a length-biased selected gap as if it were an unselected complete sample.
+
+Now apply (3) with (5) and \(w^{-2}=o(B l)\). The lower constant at scale \(l/B\) is at least \(\pi_0^2(1-e)\). Let \(\pi_0\) increase to one and e decrease to zero. This completes all the claimed equivalences.
+
+## 9. Scope
+
+An experiment with preassigned lengths and all later observations has an unresolved constant under the stationary class alone. The second row is bracketed by the mixture lower bound and general upper bound. Equality in the order calculation of [I4d](stationary-visits.md) leaves this issue open. The other differences among rows quantify distinct information or cost effects under assumptions. A finite survey need not reproduce the asymptotic ratios. In particular the exponents of l used to keep several remainders small can require very large B. The constructions show attainability and are not parameter recommendations. Even the form \(1/(1+j)\) expresses a presumption about weakly reporting fields which cannot be learned uniformly from finite records without further assumptions.
