@@ -74,7 +74,7 @@ def distance(a,b):
                 one=terms[1],two=terms[2],three=terms[3] if len(terms)>3 else 0.)
 
 
-def information():
+def floating():
     c = coverage(DEMO)
     x,y,z = np.diag(c)
     a = x*y*z+c[0,1]*z+c[0,2]*y+c[1,2]*x+c[0,2]
@@ -140,7 +140,9 @@ def transfer(pairs):
 
 
 def main():
-    table(OUT/"information.csv",information())
+    from .intervals_info import main as check
+    table(OUT/"floating.csv",floating())
+    check()
     archive = dict(grid=GRID)
     rows,others = [],[]
     pop = list(populations())
