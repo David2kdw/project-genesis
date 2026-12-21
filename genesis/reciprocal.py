@@ -67,3 +67,14 @@ def optimum(budget):
             lo = mid+1
     s = min([one]+[(max(endpoints(budget,v)),v) for v in (lo-1,lo) if v>=2])
     return u,s
+
+
+def mixture_bounds(budget):
+    """Return (lower, upper, feasible cap) for all unknown iid mixtures."""
+    (lo,_),(hi,cap) = optimum(budget)
+    s = isqrt(budget//2)
+    if s>=2:
+        hi,cap = min((hi,cap),(endpoints(budget,s)[0],s))
+    if hi<lo:
+        raise ArithmeticError("invalid class ordering")
+    return lo,hi,cap
