@@ -6,12 +6,12 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
-import csv
 from math import ceil, sqrt
 from pathlib import Path
 
 import numpy as np
 
+from phase2.experiments.tables import dump
 from phase2.models.gates import (
     Gate, deadline, gamma_survival, independent_times, linear_survival, replay,
     spectral_survival,
@@ -32,19 +32,6 @@ SPECS = [
 
 def rng(family: int, run_id: int) -> np.random.Generator:
     return np.random.Generator(np.random.PCG64([SEED, family, run_id]))
-
-
-def dump(root: Path, name: str, rows: list[dict]):
-    def pretty(v):
-        if isinstance(v, (float, np.floating)):
-            return format(v, ".12g")
-        return v
-
-    with (root / f"{name}.csv").open("w", newline="") as fh:
-        writer = csv.DictWriter(fh, list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({k: pretty(v) for k, v in row.items()})
 
 
 def case(name: str) -> list[Gate]:

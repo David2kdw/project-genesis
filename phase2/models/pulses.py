@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import exp, isfinite, log
-from typing import Iterable
+from typing import Iterable, Mapping
 
 import numpy as np
 from scipy.special import expit
@@ -109,17 +109,28 @@ class Event:
     time: float
     pre: float
     post: float
-    opened: bool
+    opening: float
     shift: float
     pending: tuple[float, ...]
 
+    @property
+    def opened(self) -> bool:
+        """Exact for a hard gate. A half-opening classification at positive width."""
+        return self.opening >= .5
+
 
 def adjust(store: Store, first: Iterable[float], period: float, count: int,
-           gain: float, reset_after: int | None = None) -> list[Event]:
-    """Causal recurrent scheduling (22). First cycle has absolute event dates.
+           gain: float, reset_after: int | None = None, *,
+           previous: tuple[float, float, float] | None = None,
+           extra: Mapping[int, float] | None = None, rule: str = "pair",
+           width: float = 0.) -> list[Event]:
+    """Schedule (22) and explicit variants. first holds k absolute dates.
 
-    Clearing q just after a chosen pulse does not touch any committed dates.
-    No edits to the base period, release counts, reference gap or input sizes.
+    previous gives the time, post-pulse quantity and opening fraction just
+    before this run. By default there is no prehistory. Clearing q after a
+    chosen pulse leaves the committed dates and the last opening flag intact.
+    extra is added to the small supply, once per specified zero-based index.
+    For width>0, both capture and the permission to adjust are graded.
     """
     dates = [float(d) for d in first]
     k = len(dates)
@@ -130,21 +141,38 @@ def adjust(store: Store, first: Iterable[float], period: float, count: int,
         raise ValueError("Expected one ordered cycle, at least two dates, 0 <= gain < 1")
     if reset_after is not None and not 0 <= reset_after < count:
         raise ValueError("Reset outside observation horizon")
+    if rule not in {"pair", "current", "prior", "always", "fixed"} or not 0 <= width < np.inf:
+        raise ValueError("Invalid adjustment rule or smoothing width")
+    extra = extra or {}
+    if any(not 0 <= j < count or not 0 <= v < np.inf for j, v in extra.items()):
+        raise ValueError("Invalid extra input")
     p = period / k
-    q, last = 0., False
+    # Without prehistory the first event has no measurable preceding interval.
+    # Use p only to make a first correction zero, whatever the rule.
+    last_date, q, last = previous or (dates[0] - p, 0., 0.)
+    if not (last_date < dates[0] and isfinite(last_date)
+            and 0 <= q <= store.B and 0 <= last <= 1):
+        raise ValueError("Invalid previous event")
     result = []
     for i in range(count):
         t = dates[i]
-        gap = t - dates[i-1] if i else p
+        gap = t - last_date
         pre = q * exp(-gap)
-        q, opened = store.pulse(q, gap)
-        shift = gain * (p - gap) if opened and last else 0.
+        y = min(store.B, pre + store.a + extra.get(i, 0.))
+        if width:
+            opening = float(expit((y - 1) / width))
+        else:
+            opening = float(y >= 1.)
+        q = y + (store.B - y) * opening
+        coeff = {"pair": opening * last, "current": opening, "prior": last,
+                 "always": 1., "fixed": 0.}[rule]
+        shift = gain * (p - gap) * coeff
         nxt = t + period + shift
         if nxt <= dates[-1]:
             raise ValueError("Overtaking would occur outside the proved regime")
         dates.append(nxt)
-        result.append(Event(i, t, pre, q, opened, shift, tuple(dates[i+1:])))
-        last = opened
+        result.append(Event(i, t, pre, q, opening, shift, tuple(dates[i+1:])))
+        last, last_date = opening, t
         if reset_after == i:
             q = 0.
     return result
@@ -154,3 +182,51 @@ def pending_cycle(event: Event, period: float) -> tuple[float, ...]:
     """Order repeated without further corrections. The wrap is essential."""
     t = event.pending
     return tuple(v - u for u, v in zip(t, t[1:] + (t[0] + period,)))
+
+
+@dataclass(frozen=True)
+class Settling:
+    steps: int
+    first_open: int | None
+    first_tenth: int | None
+    close: bool
+    spread: float
+    tail_opening: float
+
+
+def soft_clock(width: float, limit: int, *, store: Store = Store(), gain: float = .4,
+               p: float = 2., s: float = .2, tolerance: float = 1.e-7) -> Settling:
+    """Independent long run, triple (24), no gifts, in relative coordinates.
+
+    y contains the phase deviations of the last event and the three upcoming
+    ones. This avoids subtracting absolute dates of order millions to recover
+    displacements much smaller than one. Integrate to limit or small spread.
+    """
+    if not (0 < width < np.inf and 0 < gain < 1 and 0 < s < p and limit > 0):
+        raise ValueError("Check smoothing width, gain, initial spacing and limit")
+    q, prev = store.B, 1.
+    a, b = store.a, store.B
+    y = [0., p - s, 0., 0.]
+    first = tenth = None
+    tail = [0.] * 30
+    for i in range(limit):
+        j = i % 4
+        u, v = y[j], y[(j + 1) % 4]
+        y0 = min(b, q * exp(-(p + v - u)) + a)
+        arg = (1. - y0) / width
+        f = 1. / (1. + exp(arg)) if arg < 700. else exp(-arg)
+        # Positive logistic tails can round to zero in machine arithmetic.
+        # The reported runs avoid this regime at small y0.
+        q = y0 + (b - y0) * f
+        y[j] = v + gain * f * prev * (u - v)
+        prev = f
+        tail[i % 30] = f
+        if first is None and i % 3 == 0 and f >= .5:
+            first = i + 1
+        spread = max(y) - min(y)
+        if tenth is None and spread <= .1:
+            tenth = i + 1
+        if spread <= tolerance:
+            break
+    return Settling(i + 1, first, tenth, spread <= tolerance, spread,
+                    sum(tail) / min(i + 1, 30))
