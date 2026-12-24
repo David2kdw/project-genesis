@@ -21,3 +21,9 @@
 ## 把许多份日程合在一起
 
 Carlo Comin 和 Romeo Rizzi，[Dynamic Consistency of Conditional Simple Temporal Networks via Mean Payoff Games](https://arxiv.org/abs/1505.00828v4)，看了摘要开头、第二节的定义 1 和文献 [9]。标准的简单时间网络用图的有向边表示两日期之差的上限。由 [9] 间接查到 R. Dechter、I. Meiri 和 J. Pearl，*Temporal constraint networks*, Artificial Intelligence 49, 61–95 (1991)，未读原文。此处只用普通的差分约束与最短路，不用 Comin 和 Rizzi 处理条件网络的算法。引进共同过去的时限和一批共享证词、考察收齐的跨度，是本项目选择的应用问题。
+
+## 题号何时交到手上
+
+Tim Roughgarden，[Communication Complexity (for Algorithm Designers)](https://arxiv.org/abs/1509.06257v1)，摘要及 §2.4 开头，定理 2.4 和证明的前一段。Alice 有一串位，Bob 有一个编号，要得到指定位的值。单向从 Alice 到 Bob，所需通信量随串长至少线性增长，准许有限差错也如此。若 Bob 能先发题号，通信量对数级就够。Kremer 等（1999）通过讲义间接了解。Janani Sundaresan，[Optimal Communication Complexity of Chained Index](https://arxiv.org/abs/2404.07026)，仅 DataCite 摘要。本文只借最初的 INDEX，未用它的多方推广。[失真和保存多少位](17-strings.md)也用旧理论。
+
+Pulkit Grover，[“Information-Friction” and its implications on minimum energy required for communication](https://arxiv.org/abs/1401.1059)，仅 DataCite 摘要。将位数乘移动的距离当成一种计价办法已有明确先例。这里把光在路上携带信息的年数与在接收地保存的年数都写出来，没有假设某种能耗与其中任一笔成正比。
