@@ -33,6 +33,8 @@ class Setup:
     embargo: bool = False
     hops: int | None = None
     direct: bool = False
+    align: bool | None = None
+    never: bool = False
 
 
 def replicate(job):
@@ -44,12 +46,35 @@ def replicate(job):
     rng, sky, bets, beam = [
         np.random.default_rng([SEED, n, run, j]) for j in range(4)]
     links = {p: initial(n, round(s.seed_group*n)) for p in s.policies}
+    if s.align is not None:
+        if n % 4:
+            raise ValueError("two quarters require n divisible by four")
+        first = initial(n, n//4)
+        start = np.concatenate((first, first+n//4))
+        links = {p: start for p in s.policies}
+        mismatch = np.random.default_rng([SEED, n, run, 4]).integers(1, q)
     prior = links[s.policies[0]]
+    if s.never:
+        used = np.zeros(n*n, dtype=bool)
+        used[n*prior[:, 0]+prior[:, 1]] = True
     last = np.zeros(n, np.int64)
     rows = []
     for day in range(s.days+1):
         theta = sky.integers(q, size=n)
-        pairs = couples(rng, n, s.degree)
+        if day == 0 and s.align is not None:
+            # Stratify exactly on agreement of the two origins. A common
+            # shift on the second group leaves its internal readings'
+            # differences unchanged.
+            shift = theta[0] - theta[n//4] + (0 if s.align else mismatch)
+            theta[n//4:n//2] = (theta[n//4:n//2]+shift) % q
+        # With never=True, each originally untried pair is offered on at
+        # most one day; conditional hazards give equal daily marginals.
+        degree = s.degree/(1-day*s.degree/n) if s.never else s.degree
+        pairs = couples(rng, n, degree)
+        if s.never:
+            ids = pairs[:, 0]*n+pairs[:, 1]
+            pairs = pairs[~used[ids]]
+            used[ids] = True
         if s.embargo:
             pairs = without(pairs, prior, n)
         truth = separation(theta, pairs, q)
@@ -65,7 +90,10 @@ def replicate(job):
             else:
                 state = shortcuts(theta, q, old)
             guess = separation(last, pairs, q) if p == "archive" else draws
-            trial = choose(state, pairs, q, p, guess)
+            rule = p
+            if p.startswith("switch-"):
+                rule = "common" if day < int(p[7:]) else "local"
+            trial = choose(state, pairs, q, rule, guess)
             hit = trial.attempted & (trial.prediction == truth)
             if not hit[trial.certified].all():
                 raise AssertionError("inferred relation was wrong")
@@ -77,7 +105,7 @@ def replicate(job):
             # readers are forbidden to calibrate against the new sky.
             if p in ("none", "archive"):
                 assured = 0.
-            measure = p == "local" and s.hops is None and day in DAYS
+            measure = rule in ('local', 'islands') and s.hops is None and day in DAYS
             guaranteed = conflicts(state, pairs, trial, q) if measure else -1
             if measure and guaranteed > int((~hit).sum()):
                 raise AssertionError("claimed too many necessary errors")

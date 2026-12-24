@@ -90,6 +90,27 @@ class Calibration(unittest.TestCase):
             for r in slow:
                 self.assertLessEqual(r["miss_floor"], r["tried"]-r["hits"])
 
+    def test_stratified_crossing(self):
+        # Choosing a prediction separately for a singleton never changes
+        # within-group relations. All common policies coincide on day zero.
+        cfg = Setup("merge", 100, 10, policies=(
+            "common", "switch-1", "switch-2", "islands"), align=False)
+        for correct in (True, False):
+            for unique in (True, False):
+                s = replace(cfg, align=correct, never=unique)
+                data = replicate((s, 3))
+                self.assertEqual(data, replicate((replace(s, direct=True), 3)))
+                self.assertEqual(len({r["hits"] for r in data[:3]}), 1)
+                self.assertEqual(len({r["hits"] for r in data[4:7:2]}), 1)
+                self.assertEqual(len({r["certain"] for r in data[:4]}), 1)
+                self.assertTrue(all(r["largest"] == r["second"] == 25
+                                    for r in data[:4]))
+        old = initial(5, 3)
+        st = shortcuts(np.array([3, 2, 1, 4, 2]), 8, old)
+        pairs = np.array([[0, 2], [1, 4], [2, 3], [3, 4]])
+        pred = choose(st, pairs, 8, "islands", np.array([7, 3, 2, 5]))
+        np.testing.assert_array_equal(pred.prediction, [6, 3, 2, 5])
+
     def test_limit(self):
         from math import exp
         for x in np.linspace(0, 1, 51):

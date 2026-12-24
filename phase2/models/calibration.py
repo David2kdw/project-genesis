@@ -122,7 +122,9 @@ def choose(state, pairs, q, policy, draws):
     'common' completes all readings by assigning one offset to each root.
     The zero guess for every root suffices by the symmetry argument.
     'local' uses separate guesses at the uncalibrated connections.
-    'safe' skips these. 'archive' and 'none' are no-learning controls.
+    'islands' shares a guess if both have any comparison. Otherwise the
+    uncalibrated instrument tries separately on each route (full messages).
+    'safe' skips uncalibrated trials. 'archive' and 'none' are no-learning controls.
     """
     root, relative = state.root, state.relative
     certified = root[pairs[:, 0]] == root[pairs[:, 1]]
@@ -134,6 +136,10 @@ def choose(state, pairs, q, policy, draws):
         prediction[~certified] = draws[~certified]
     elif policy == "common":
         pass
+    elif policy == "islands":
+        alone = np.bincount(root, minlength=len(root))[root] == 1
+        use = alone[pairs[:, 0]] | alone[pairs[:, 1]]
+        prediction[use] = draws[use]
     elif policy in ("none", "archive"):
         certified = np.zeros(len(pairs), bool)
         prediction = draws
