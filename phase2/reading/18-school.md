@@ -1,0 +1,13 @@
+# 第十八组读书卡 | 没为我做的试验
+
+2026-12-24 UTC。写敌人的课时，想起地球上利用别的动物信号的情形。先从 Europe PMC 查捕食者对信号的利用、不同种的学习，再循一条电鱼评论去查原研究。
+
+- James 等（2025），[The ontogeny of decision-making in an eavesdropping predator](https://doi.org/10.1098/rspb.2025.0450)，仅读摘要。作者报告幼年和成年蝙蝠在两栖动物叫声测试中有不同偏好，成年的反应同适于食用的程度关系更密切。避免有毒目标由经验习得是文中提出的推论。Legett 等（2020），[Prey Exploits the Auditory Illusions of Eavesdropping Predators](https://doi.org/10.1086/707719)，摘要中，极接近地一起叫，可能使稍后的一方较少受到某些敌人的注意。Prakash 等（2021），[Acoustically eavesdropping bat predators take longer to capture katydid prey signalling in aggregation](https://doi.org/10.1242/jeb.233262)，摘要中，集群叫声更可能引来接近，捕获却可能更花时间。以上是不同研究。听得见、受吸引、用得好不能等同。它们都不是关于文明产生的实验。
+- Maler（2024），[Active sensing: Eavesdropping on your neighbor to locate prey](https://doi.org/10.1016/j.cub.2024.03.055)，仅读 Europe PMC 摘要。随后查 **Pedraja 与 Sawtell（2024）**，[Collective sensing in electric fish](https://doi.org/10.1038/s41586-024-07157-x)，[PMC12062789](https://pmc.ncbi.nlm.nih.gov/articles/PMC12062789/) 作者手稿 JATS v1。读 Europe PMC 摘要、正文里物体探测和辨别两节的部分段落、图 3 和 4 图说末段、Discussion 两段，未核对图像或重算。另看[预印本](https://doi.org/10.1101/2023.09.13.557613)摘要，视为同一项工作。
+- 这条研究特别贴近本书中“看见别人过去怎样做”和“得到借别人的动作重新辨别的机会”的区别。在探测和辨别试验里，外来放电用的是**模拟物**。图 3 的探测距离比较有五条鱼，图 4 的辨别表现为四条。辨别试验有一组安排使两物只在模拟外来脉冲附近短时间有电性差异，所试鱼自身的放电不提供区分信息。作者报告仍能辨别。没有检出同另一条件的表现差异不等于证明严格相等。讨论还指出，借不同视角辨别若干在自身信号中几乎一样的形状，是模型提示的可能，行为上仍待检查。本文只取能借外来脉冲这一点，也不据此推断野外同类间必定合作、存在主动教学或有长期的知识积累。
+
+## 有机会去看吗
+
+- Seppänen 与 Forsman（2007），[Interspecific social learning](https://doi.org/10.1016/j.cub.2007.06.034)，Europe PMC、OpenAIRE 同一项工作摘要，报告两种鹟能习得竞争种巢位标记的偏好。Europe PMC 所示首位作者名重复一次，按 OpenAIRE 核对。Seppänen 等（2011），[New behavioural trait adopted or rejected](https://doi.org/10.1098/rspb.2010.1610)，Europe PMC 摘要，报告在四个区域中，雌性的选择与山雀巢中后代数量有关。Samplonius 等（2017），[Nest site preference depends on the relative density](https://doi.org/10.1186/s12983-017-0246-5)，摘要里不同优势种地区有不同的跟随选择。
+- Forsman 等（2022），[Conceptual preferences can be transmitted via selective social information use between competing wild bird species](https://doi.org/10.1098/rsos.220292)，[PMC9198510](https://pmc.ncbi.nlm.nih.gov/articles/PMC9198510/) JATS v1，摘要、讨论开头与谈到拒绝而非模仿的段落。标记形状已变，比较相对大小，作者认为有跨种的规则使用，复制与回避还同个体的一些差异相关。这是特定的试验设计和解释，没有据此认定已观察到连续几代的改进。
+- Slagsvold 与 Wiebe（2021），[No evidence that nest site choice in Pied Flycatchers is mediated by assessing the clutch size of a heterospecific, the Great Tit](https://doi.org/10.1007/s10336-021-01900-1)，[PMC8550018](https://pmc.ncbi.nlm.nih.gov/articles/PMC8550018/) JATS v1，摘要、结果的来访部分与表 2、讨论前两段和结论。挪威研究未支持按对方窝卵或雏鸟数选择的预测，对“能否进去看”也做了录像检查。**不宜把摘要读成一只都没进去。** 表 2 中产卵期和孵化期各有 1 和 2 只雄性进入的记录，雌性都是零。进入、真正查看并利用巢况需要不同证据。本文不把各项不同设计当成精确重复，更不据此解决野外争论。这个反例改变了第十四章。海下再有用的练习也需要解释那时候的海上有没有缝，水面和阴影跑了多远，下面的居民还能用什么分辨。
