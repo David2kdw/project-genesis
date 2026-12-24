@@ -8,3 +8,8 @@
 此外还有一个比喻本身的先例。
 
 - Hauser，[Morphological Computation – A Potential Solution for the Control Problem in Soft Robotics](https://doi.org/10.1142/9789813149137_0087) 和 Laschi 与 Mazzolai，[Lessons from Animals and Plants](https://doi.org/10.1109/MRA.2016.2582726)。均仅见 OpenAIRE 转录摘要，后者所示文字可能是导言选段。利用构形、材料和动态响应本身减轻控制上的困难，是明确的既有主张。若让同一框上面的丝在正式出力以前试一次，框本身就做完了加法。这项能力很值得另计成本。更换了能作的物理运算，关于最少几次信息交换的计算要跟着改。
+
+## 会过期的一位
+
+- Polyanskiy 与 Wu，[Strong data-processing inequalities for channels and Bayesian networks](https://arxiv.org/abs/1508.06025v4)，读预印本式 (16) 及前后、§6.2 定理 20 和注 5 的主要段落。对独立换向，式 (16) 的单根相对熵收缩系数正是 $(1-2p)^2$。若多根合在一起，任意相关的输入不能一般性地沿用这一个数。注 5 也指出用链式法则所能得的多位熵界。本文[推导 20](../theory/20-sails.md)只用无条件均匀独立的情形，给出基本推导。未查 Samorodnitsky 或该文 [AG76] 的原文。
+- 查到 Wyner 与 Ziv [1973，第一篇](https://doi.org/10.1109/TIT.1973.1055107) 和 Wyner [第二篇](https://doi.org/10.1109/TIT.1973.1055108)的著录。OpenAIRE 在第一条没有摘要，第二条给出一段自称是第一篇的摘要，介绍二元对称信道的熵界。这两篇均未直接阅读，不按那份摘要的条目归属来引用。正文没有声称信息随独立噪声衰减是新结果。把“有多少部位能在知道今日风向以后分别正确行动”放到关心的结果上，是本轮设想的一个用处。
