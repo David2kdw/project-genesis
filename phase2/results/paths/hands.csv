@@ -1,0 +1,17 @@
+motor,reference,read,flip,total,correct,same_kicks
+-1,1,before_motor,0,1024,1024,1024
+-1,1,before_motor,1,1024,1024,1024
+-1,1,mounted_at_zero,0,1024,1024,1024
+-1,1,mounted_at_zero,1,1024,1024,1024
+-1,0,before_motor,0,1024,0,0
+-1,0,before_motor,1,1024,0,0
+-1,0,mounted_at_zero,0,1024,1024,1024
+-1,0,mounted_at_zero,1,1024,1024,1024
+1,1,before_motor,0,1024,0,0
+1,1,before_motor,1,1024,0,0
+1,1,mounted_at_zero,0,1024,1024,1024
+1,1,mounted_at_zero,1,1024,1024,1024
+1,0,before_motor,0,1024,1024,1024
+1,0,before_motor,1,1024,1024,1024
+1,0,mounted_at_zero,0,1024,1024,1024
+1,0,mounted_at_zero,1,1024,1024,1024
