@@ -1,0 +1,2 @@
+p,period,cycles,start,cap,max_factor,variance,loss_to_cap_max,no_cap_extinction_max,private_lower,common_upper
+0.51,225,10,1000000,10000000,1.09445865091,20257.4715606,0.000305959051403,7.1054273576e-15,0.999694040949,5.83993622227e-11

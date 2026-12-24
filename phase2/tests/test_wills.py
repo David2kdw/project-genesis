@@ -9,7 +9,7 @@ from math import comb, exp, fsum, isclose, log, log2
 import numpy as np
 
 from phase2.models.wills import (B, M, W, LAMBDA, budget, chance, cost_gap, cover,
-                                 finite_weather, inverse_success, private_chances, sky)
+                                 finite_comparison, finite_weather, inverse_success, private_chances, sky)
 
 
 def partitions(n, largest):
@@ -127,3 +127,22 @@ class TestWills(unittest.TestCase):
         common = chance('.51', True)
         self.assertEqual(common.period, 22232)
         self.assertTrue(2.315e-8 < common.lower < common.upper < 2.363e-8)
+
+    def test_finite_comparison(self):
+        # Walk the whole schedule forwards, rather than use the series formulas.
+        c = finite_comparison()
+        v, ceiling, factor, moment = 0., 0., 1., (10**6)**.9
+        p = .51
+        u = p**10/(p**10+(1.-p)**10)
+        for j in range(2250):
+            b, q, rate = (24, p/M, 24/M) if j % 225 == 0 else (2, p, 2)
+            v = (b*q)**2*v + factor*b*q*(1.-q)
+            factor *= b*q
+            ceiling = max(ceiling, factor)
+            moment *= p*(rate*u)**.9 + (1-p)*(rate*(1.-u))**.9
+        self.assertTrue(isclose(factor, float(c.max_factor), rel_tol=1.e-12))
+        self.assertEqual(factor, ceiling)
+        self.assertTrue(isclose(v/factor**2, float(c.normalized_variance), rel_tol=1.e-12))
+        self.assertTrue(isclose(moment, float(c.shared_tenth_power)**.1, rel_tol=1.e-12))
+        self.assertTrue(c.shared_tenth_power < F(6, 10**11)**10)
+        self.assertTrue(1-c.cap_hit_upper-c.no_cap_extinction_upper > F(9996, 10000))

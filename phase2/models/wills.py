@@ -163,3 +163,32 @@ def finite_weather(p: float, n: int, horizon: int, phase: int = 0,
         else:
             u = h*u*(2.-h*u)
     return u
+
+
+@dataclass(frozen=True)
+class Finite:
+    max_factor: Fraction
+    normalized_variance: Fraction
+    no_cap_extinction_upper: Fraction
+    cap_hit_upper: Fraction
+    shared_tenth_power: Fraction
+
+
+def finite_comparison() -> Finite:
+    """Finite horizon, one million founders, ten million cap. Eq. 81-86, rational checks."""
+    p, n, cap, period, cycles = Fraction(51, 100), 10**6, 10**7, 225, 10
+    a, first = 2*p, B*p/M
+    repeat = first*a**(period-1)
+    peak = repeat**cycles
+    variance = (1-p/M+(1-p)*sum(a**(-j) for j in range(1, period)))/first
+    variance *= sum(repeat**(-j) for j in range(cycles))
+    if not (1 < peak < Fraction(11, 10) and variance < 21000):
+        raise AssertionError("Peak population or variance outside the claimed bound")
+    # The independent failure bound uses e > 2 and n/(1+variance) > 47.
+    failure = Fraction(1, 2**47)
+    hit = variance/n/(Fraction(cap, n)/peak-1)**2
+    # Tenth power of the fractional (9/10) moment bound. Exact integers, no logs.
+    shared = n**9 * (2**9*(p**10+(1-p)**10))**(period*cycles) * Fraction(W, M)**(9*cycles)
+    if not (shared < Fraction(6, 10**11)**10 and failure+hit < Fraction(4, 10**4)):
+        raise AssertionError("Finite comparison failed")
+    return Finite(peak, variance, failure, hit, shared)

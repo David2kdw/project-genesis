@@ -10,7 +10,7 @@ import numpy as np
 
 from phase2.experiments.tables import dump
 from phase2.models.wills import (B, M, W, LAMBDA, budget, chance, cost_gap, cover,
-                                 finite_weather, private_chances, sky)
+                                 finite_comparison, finite_weather, private_chances, sky)
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 220124081
@@ -67,6 +67,16 @@ def longrun():
     return rows
 
 
+def finite():
+    s = finite_comparison()
+    return [dict(p=.51, period=225, cycles=10, start=10**6, cap=10**7,
+                 max_factor=float(s.max_factor), variance=float(s.normalized_variance),
+                 loss_to_cap_max=float(s.cap_hit_upper),
+                 no_cap_extinction_max=float(s.no_cap_extinction_upper),
+                 private_lower=float(1-s.cap_hit_upper-s.no_cap_extinction_upper),
+                 common_upper=float(s.shared_tenth_power)**.1)]
+
+
 def temporary():
     """Finite survival, NOT the probability of permanent survival. Common weather only."""
     rows = []
@@ -88,7 +98,7 @@ def main():
     cli.add_argument("--out", type=Path, default=ROOT/"results"/"wills")
     args = cli.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    for exp in (hardware, menus, skies, longrun, temporary):
+    for exp in (hardware, menus, skies, longrun, finite, temporary):
         dump(args.out, exp.__name__, exp())
 
 
