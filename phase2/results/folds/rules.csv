@@ -1,0 +1,5 @@
+states,distinct_old_behaviors,labelled_devices,perfect_on_3,perfect_on_both,opposite_on_5
+1,2,2,0,0,0
+2,18,64,2,2,0
+3,196,5832,108,108,0
+4,256,1048576,12600,11040,36
