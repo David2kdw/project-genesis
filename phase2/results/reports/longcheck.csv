@@ -1,0 +1,2 @@
+rho,miss,pulses_each,trials,actual_total_shocks,stationary,finite,simulation,se,deviation_se,zero_rate_limit_after_steady
+1e-06,0.1,300000000,8000,2398418,0.0913283130626,0.0910238935113,0.0907147809855,0.000248076698591,-1.24603611558,0.0913261176794
