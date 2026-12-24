@@ -111,6 +111,19 @@ class Calibration(unittest.TestCase):
         pred = choose(st, pairs, 8, "islands", np.array([7, 3, 2, 5]))
         np.testing.assert_array_equal(pred.prediction, [6, 3, 2, 5])
 
+    def test_crossing_bounds(self):
+        from phase2.experiments.bounds import Q, exp_neg, rows
+        from decimal import Decimal, localcontext
+        for j in (0, 1, 22, 39, 40):
+            with localcontext(prec=128):
+                mid = Q((-Decimal(j)/10).exp())
+            self.assertLessEqual(exp_neg(Q(j, 10), False), mid)
+            self.assertGreaterEqual(exp_neg(Q(j, 10), True), mid)
+        report = rows()
+        self.assertEqual(report[-1]["route"], "islands-together")
+        self.assertGreater(Q(report[-1]["giant_low"]), Q(9, 10))
+        self.assertLess(Q(report[-1]["giant_high"]), Q(91, 100))
+
     def test_limit(self):
         from math import exp
         for x in np.linspace(0, 1, 51):
