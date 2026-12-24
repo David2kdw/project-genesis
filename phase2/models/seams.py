@@ -221,7 +221,7 @@ class School:
     cohort: int = 32
     parents: int = 8
     q: float = 0.5
-    fee: int = 3
+    fee: float = 3
     echo: bool = False
     allow: bool = True
     kind: str = "seam"
