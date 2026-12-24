@@ -227,6 +227,8 @@ class School:
     kind: str = "seam"
     linear: bool = False
     neutral: bool = False
+    relative: bool = False
+    linked: bool = False
 
     def __post_init__(self):
         if not 1 <= self.parents < self.cohort or self.cohort % self.parents:
@@ -254,6 +256,13 @@ def copies(rng, survivors, setting):
     if setting.linear:
         all_w[:, 5:WIDTH] = 0
         all_w[:, WIDTH+5:2*WIDTH] = 0
+    if setting.relative:
+        # Global reversal of the timing convention changes no local score.
+        all_w[:, 1:5] = 0
+        all_w[:, WIDTH+1:WIDTH+5] = 0
+    if setting.linked:
+        # Allow a different threshold but not a separate set of features.
+        all_w[:, WIDTH+1:2*WIDTH] = all_w[:, 1:WIDTH]
     # The inaudible variant retains its latent echo weight. We never evaluate
     # this weight in its competitions. Cost and efficacy are not written back.
     return np.clip(all_w, -LIMIT, LIMIT)
