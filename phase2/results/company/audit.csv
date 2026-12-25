@@ -1,0 +1,6 @@
+case,checked,low,high,total,different
+all7,4374,16,24,99144,0
+fixed,450,1,40,6080,0
+help10,2048,17,26,45724,0
+varied,256,4,88,11728,0
+varied_help,256,22,118,17080,0
