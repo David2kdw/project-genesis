@@ -12,4 +12,4 @@
 - Yixin Cao，[Recognizing (Unit) Interval Graphs by Zigzag Graph Searches](https://arxiv.org/abs/2010.03354v1)。摘要，选读引言、第三节关于次序及共同邻居、定理 3.3 和推论 3.4 附近段落。连通的单位区间图，除了整个翻转和**闭邻居完全相同**的点互换，次序固定。有一处要留心，v1 第三节定义 umbrella ordering 的一行写作 if and only if。对 $u<v<w$，两端相交会迫使中间那段和两端都相交，反向推回去不对。三段长一，起点 0、0.7、1.4，就是个反例。这里仅用前一方向和下列另一本的陈述。
 - Pavel Klavík、Jan Kratochvíl、Yota Otachi、Ignaz Rutter、Toshiki Saitoh、Maria Saumell、Tomáš Vyskočil，[Extending Partial Representations of Proper and Unit Interval Graphs](https://arxiv.org/abs/1207.6960v2)。DataCite 摘要，读第三节同邻居的定义，引理 3.1、3.2 及接下来的次序讨论。沿适当的全序，每个点连同它的邻居恰占一段。连通时上述自由度就是全部。Xiaotie Deng、Pavol Hell、Jing Huang，[Linear-time representation algorithms for proper circular-arc graphs and proper interval graphs](https://doi.org/10.1137/S0097539792269095)，经这两篇间接了解，未读原文。
 
-[推导四十](40-traces.md)另给只用一批等长时间段的证明。本文借来的是判定次序的原理。隔了漫长的年月，一份关于工作真正用过哪些先后的记录，怎样与另一份关于谁曾一同在场的记录合用，什么样的联系值得先安排，能不能用当时多留一阵来替将来省时间，是这里要研究的问题。
+[推导四十](../theory/40-traces.md)另给只用一批等长时间段的证明。本文借来的是判定次序的原理。隔了漫长的年月，一份关于工作真正用过哪些先后的记录，怎样与另一份关于谁曾一同在场的记录合用，什么样的联系值得先安排，能不能用当时多留一阵来替将来省时间，是这里要研究的问题。
