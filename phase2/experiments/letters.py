@@ -1,10 +1,11 @@
 """Witnesses with two receivers' clocks (derivations 59–62)."""
 import argparse
+from math import exp
 from fractions import Fraction
 from pathlib import Path
 
 from .tables import dump
-from ..models.letters import radial, retain
+from ..models.letters import atlas, radial, retain
 
 OUT = Path(__file__).resolve().parents[1]/"results"/"letters"
 
@@ -31,9 +32,17 @@ def receipts():
             yield dict(acceleration=a, stop=int(stop), **row)
 
 
+def maps():
+    for age in (6, 8, 10, 16, 20, 24, 30, 36, 40, 56):
+        for b in (-1.25, -.5, 0., .5, 1.):
+            a = 1+b*exp(-age/2)
+            yield dict(age=age, offset=b, acceleration=repr(a), **atlas(age, a))
+
+
 def run(out):
     out.mkdir(exist_ok=True, parents=True)
     dump(out, "counts", list(counts()))
+    dump(out, "atlas", list(maps()))
     dump(out, "receipts", list(receipts()))
 
 

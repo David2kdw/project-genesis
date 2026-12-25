@@ -58,3 +58,45 @@ def radial(a, turns, H=1, h=1, *, stop=False):
                    proper_duration=(log(elapsed.numerator)-log(elapsed.denominator))/float(a),
                    margin=float(high-low))
         z = q
+
+
+def atlas(age, a=1., density=.001):
+    """Visible volumes in note 63; one trajectory vs selecting from a prior map.
+
+    The coasting envelope is integrated using (376) with its limits computed
+    independently of (375). This implementation is for the near-threshold
+    regime, including (366), with both clocks set to one. Stop if no route.
+    """
+    from math import cosh, exp, expm1, pi, sinh
+    from scipy.integrate import quad
+    from scipy.optimize import brentq
+
+    if not (6 <= age <= 100 and .9 <= a <= 1.1 and density > 0):
+        raise ValueError
+    p0 = a*age/2
+    e = exp(-p0)
+    r = 2*(cosh(p0)-1)/a
+
+    def clearance(s):
+        return (a-1+(1-s)*exp(s-p0))/a
+
+    gap = clearance(0.)
+    if gap <= 0.:
+        return dict(margin=0., single=0., directions=0., timing=0., timing_hit=0.)
+    single = 2*pi*(1+(1-gap)/r)*gap**2*(1-gap/3)
+    directions = 8*pi*gap*((r+1-gap)**2+gap*gap/3)
+    end = brentq(clearance, 0., p0)
+
+    def area(s):
+        p = p0-s
+        radius = 2*(cosh(p)-1+s*sinh(p))/a
+        dr = 2*s*cosh(p)/a
+        w = clearance(s)
+        # Avoid cancellation in 1-z0^2 by using 1-z0 directly.
+        delta = 2*w*(1+(1-w)/radius)
+        assert 0 <= delta < 1
+        return pi*delta*(2-delta)*dr
+
+    timing = quad(area, 0., end, epsabs=0., epsrel=2e-12)[0]
+    return dict(margin=gap, single=single, directions=directions, timing=timing,
+                timing_hit=-expm1(-density*timing))

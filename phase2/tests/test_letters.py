@@ -127,3 +127,42 @@ class TestLetters(unittest.TestCase):
             self.assertLess(delta*(V[0]+V[1]), h)
             new = B+V/a
             self.assertLess(new[0]-mp.norm(new[1:]), K*(2*a*h+1)/(2*a*h-1))
+
+
+class TestMaps(unittest.TestCase):
+    @mp.workdps(60)
+    def test_sections(self):
+        from phase2.experiments.letters import maps
+        # Independent shell integral (375), including the end cap.
+        nodes, weights = mp.gauss_quadrature(32, "legendre")
+        for row in maps():
+            tau = mp.mpf(row["age"])
+            a = mp.mpf(float(row["acceleration"]))
+            p0 = a*tau/2
+            r0 = 2*(mp.cosh(p0)-1)/a
+            T0 = 2*mp.sinh(p0)/a
+            if T0-r0 >= 2:
+                self.assertEqual(row["timing"], 0.)
+                continue
+            total = 4*mp.pi/3*((r0+1)**3-(T0-1)**3)
+            self.assertLess(abs(total/row['directions']-1), 1e-11)
+            end = 1+mp.lambertw((a-1)*mp.exp(p0-1))
+            size = mp.quad(lambda z: mp.pi*(r0+z)*(1-z*z)/r0,
+                           [T0-1-r0, 1])
+            for x, w in zip(nodes, weights):
+                s = end*(1+x)/2
+                p = p0-s
+                T = 2*(mp.sinh(p)+s*mp.cosh(p))/a
+                r = 2*(mp.cosh(p)-1+s*mp.sinh(p))/a
+                rho = T-1
+                size += (w*end/2 * mp.pi*rho/r*(1-(rho-r)**2)
+                         * 2*s*mp.sinh(p)/a)
+            self.assertLess(abs(size/row["timing"]-1), 1e-11)
+
+    def test_sixty_five(self):
+        from math import expm1, pi
+        from phase2.models.letters import atlas
+        one = atlas(40)["single"]
+        self.assertLess(-expm1(-.001*2**64*pi*(2+2/38)*exp(-40)), .397)
+        self.assertGreater(-expm1(-.001*2**65*one), .6264)
+        self.assertGreater(exp(60)/36, 2**65)
