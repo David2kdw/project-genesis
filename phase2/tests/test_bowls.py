@@ -120,6 +120,16 @@ class Bowls(TestCase):
                     self.assertEqual(one[0].sum(), 2*comb(n+m-2, n-2))
                     self.assertEqual(one[1].sum(), 0)
 
+    def test_prices_for_both_days(self):
+        from phase2.experiments.verify_port import verify
+        audit = {}
+        verify(audit=audit)
+        for mode, bound, wrong in (("open", 84177870, 124932678), ("cap", 5329, 42818)):
+            row = audit[mode]
+            self.assertEqual((row["am"], row["pm"]), (bound, bound))
+            self.assertEqual(row["pm_sign_only"], wrong)
+            self.assertEqual(row["sent_pm"], row["sent_am"][::-1])
+
     def test_published_roster_and_tampering(self):
         from csv import DictReader
         from tempfile import TemporaryDirectory
