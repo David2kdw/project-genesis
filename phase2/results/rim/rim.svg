@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="606"
+ viewBox="0 0 640 606" role="img" aria-labelledby="rim-title rim-desc">
+<title id="rim-title">先试者停下，又在远处开始</title>
+<desc id="rim-desc">按到光源的距离分成四十段。当报告可读一百二十八光年，
+先试的比例在第一批以外又有三个高峰。每个峰后，做对的机会又升高。
+不限距离时，只有最初一小批肯试，后来者的成功率在四成多。</desc>
+<rect width="640" height="606" fill="white"/>
+<g font-family="'Noto Sans CJK SC','Source Han Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+<text x="14" y="28" font-weight="700" text-anchor="start" font-size="21" fill="#B64B28">先试的比例</text>
+<text x="608.0" y="28" font-weight="400" text-anchor="end" font-size="18" fill="#526273">报告能传 128 光年</text>
+<text x="14" y="276" font-weight="700" text-anchor="start" font-size="21" fill="#182F35">做对的机会</text>
+<path d="M248 269L278 269" fill="none" stroke="#00655C" stroke-width="3.5"/>
+<text x="288" y="276" font-weight="400" text-anchor="start" font-size="18" fill="#00655C">128 光年</text>
+<path d="M421 269L455 269" fill="none" stroke="#526273" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="465" y="276" font-weight="400" text-anchor="start" font-size="18" fill="#526273">不限距离</text>
+<path d="M64 70.4L608.0 70.4" fill="none" stroke="#C6CFCC" stroke-width="1.1"/>
+<text x="55" y="76.4" font-weight="400" text-anchor="end" font-size="17" fill="#526273">60%</text>
+<path d="M64 123.6L608.0 123.6" fill="none" stroke="#C6CFCC" stroke-width="1.1"/>
+<text x="55" y="129.6" font-weight="400" text-anchor="end" font-size="17" fill="#526273">40%</text>
+<path d="M64 176.8L608.0 176.8" fill="none" stroke="#C6CFCC" stroke-width="1.1"/>
+<text x="55" y="182.8" font-weight="400" text-anchor="end" font-size="17" fill="#526273">20%</text>
+<path d="M64 230.0L608.0 230.0" fill="none" stroke="#526273" stroke-width="1.1"/>
+<text x="55" y="236.0" font-weight="400" text-anchor="end" font-size="17" fill="#526273">0%</text>
+<path d="M200.0 70.4L200.0 230" fill="none" stroke="#8E9E99" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M336.0 70.4L336.0 230" fill="none" stroke="#8E9E99" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M472.0 70.4L472.0 230" fill="none" stroke="#8E9E99" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M64 316.0L608.0 316.0" fill="none" stroke="#C6CFCC" stroke-width="1.1"/>
+<text x="55" y="322.0" font-weight="400" text-anchor="end" font-size="17" fill="#526273">100%</text>
+<path d="M64 369.75L608.0 369.75" fill="none" stroke="#C6CFCC" stroke-width="1.1"/>
+<text x="55" y="375.75" font-weight="400" text-anchor="end" font-size="17" fill="#526273">75%</text>
+<path d="M64 423.5L608.0 423.5" fill="none" stroke="#C6CFCC" stroke-width="1.1"/>
+<text x="55" y="429.5" font-weight="400" text-anchor="end" font-size="17" fill="#526273">50%</text>
+<path d="M64 477.25L608.0 477.25" fill="none" stroke="#C6CFCC" stroke-width="1.1"/>
+<text x="55" y="483.25" font-weight="400" text-anchor="end" font-size="17" fill="#526273">25%</text>
+<path d="M64 531.0L608.0 531.0" fill="none" stroke="#526273" stroke-width="1.1"/>
+<text x="55" y="537.0" font-weight="400" text-anchor="end" font-size="17" fill="#526273">0%</text>
+<path d="M200.0 316.0L200.0 531" fill="none" stroke="#8E9E99" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M336.0 316.0L336.0 531" fill="none" stroke="#8E9E99" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M472.0 316.0L472.0 531" fill="none" stroke="#8E9E99" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="65.00" y="69.95" width="11.60" height="160.05" fill="#B64B28"><title>0 至 12.8 光年　先试 60.17%　做对 18.09%</title></rect>
+<rect x="78.60" y="196.90" width="11.60" height="33.10" fill="#B64B28"><title>12.8 至 25.6 光年　先试 12.44%　做对 28.09%</title></rect>
+<rect x="92.20" y="226.92" width="11.60" height="3.08" fill="#B64B28"><title>25.6 至 38.4 光年　先试 1.16%　做对 34.14%</title></rect>
+<rect x="105.80" y="229.88" width="11.60" height="0.12" fill="#B64B28"><title>38.4 至 51.2 光年　先试 0.05%　做对 37.04%</title></rect>
+<rect x="119.40" y="229.99" width="11.60" height="0.01" fill="#B64B28"><title>51.2 至 64 光年　先试 0.00%　做对 38.90%</title></rect>
+<rect x="133.00" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>64 至 76.8 光年　先试 0.00%　做对 39.84%</title></rect>
+<rect x="146.60" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>76.8 至 89.6 光年　先试 0.00%　做对 40.56%</title></rect>
+<rect x="160.20" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>89.6 至 102.4 光年　先试 0.00%　做对 41.01%</title></rect>
+<rect x="173.80" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>102.4 至 115.2 光年　先试 0.00%　做对 41.42%</title></rect>
+<rect x="187.40" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>115.2 至 128 光年　先试 0.00%　做对 41.72%</title></rect>
+<rect x="201.00" y="184.79" width="11.60" height="45.21" fill="#B64B28"><title>128 至 140.8 光年　先试 16.99%　做对 34.81%</title></rect>
+<rect x="214.60" y="159.96" width="11.60" height="70.04" fill="#B64B28"><title>140.8 至 153.6 光年　先试 26.33%　做对 28.57%</title></rect>
+<rect x="228.20" y="207.03" width="11.60" height="22.97" fill="#B64B28"><title>153.6 至 166.4 光年　先试 8.63%　做对 42.37%</title></rect>
+<rect x="241.80" y="227.51" width="11.60" height="2.49" fill="#B64B28"><title>166.4 至 179.2 光年　先试 0.94%　做对 58.23%</title></rect>
+<rect x="255.40" y="229.81" width="11.60" height="0.19" fill="#B64B28"><title>179.2 至 192 光年　先试 0.07%　做对 69.65%</title></rect>
+<rect x="269.00" y="229.98" width="11.60" height="0.02" fill="#B64B28"><title>192 至 204.8 光年　先试 0.01%　做对 77.51%</title></rect>
+<rect x="282.60" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>204.8 至 217.6 光年　先试 0.00%　做对 83.03%</title></rect>
+<rect x="296.20" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>217.6 至 230.4 光年　先试 0.00%　做对 86.95%</title></rect>
+<rect x="309.80" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>230.4 至 243.2 光年　先试 0.00%　做对 89.75%</title></rect>
+<rect x="323.40" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>243.2 至 256 光年　先试 0.00%　做对 91.82%</title></rect>
+<rect x="337.00" y="227.76" width="11.60" height="2.24" fill="#B64B28"><title>256 至 268.8 光年　先试 0.84%　做对 87.17%</title></rect>
+<rect x="350.60" y="182.24" width="11.60" height="47.76" fill="#B64B28"><title>268.8 至 281.6 光年　先试 17.95%　做对 53.74%</title></rect>
+<rect x="364.20" y="165.44" width="11.60" height="64.56" fill="#B64B28"><title>281.6 至 294.4 光年　先试 24.27%　做对 33.96%</title></rect>
+<rect x="377.80" y="208.32" width="11.60" height="21.68" fill="#B64B28"><title>294.4 至 307.2 光年　先试 8.15%　做对 45.06%</title></rect>
+<rect x="391.40" y="227.38" width="11.60" height="2.62" fill="#B64B28"><title>307.2 至 320 光年　先试 0.99%　做对 61.51%</title></rect>
+<rect x="405.00" y="229.77" width="11.60" height="0.23" fill="#B64B28"><title>320 至 332.8 光年　先试 0.08%　做对 73.83%</title></rect>
+<rect x="418.60" y="229.97" width="11.60" height="0.03" fill="#B64B28"><title>332.8 至 345.6 光年　先试 0.01%　做对 82.33%</title></rect>
+<rect x="432.20" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>345.6 至 358.4 光年　先试 0.00%　做对 88.08%</title></rect>
+<rect x="445.80" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>358.4 至 371.2 光年　先试 0.00%　做对 91.92%</title></rect>
+<rect x="459.40" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>371.2 至 384 光年　先试 0.00%　做对 94.48%</title></rect>
+<rect x="473.00" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>384 至 396.8 光年　先试 0.00%　做对 96.11%</title></rect>
+<rect x="486.60" y="226.06" width="11.60" height="3.94" fill="#B64B28"><title>396.8 至 409.6 光年　先试 1.48%　做对 89.32%</title></rect>
+<rect x="500.20" y="182.17" width="11.60" height="47.83" fill="#B64B28"><title>409.6 至 422.4 光年　先试 17.98%　做对 55.75%</title></rect>
+<rect x="513.80" y="168.05" width="11.60" height="61.95" fill="#B64B28"><title>422.4 至 435.2 光年　先试 23.29%　做对 35.52%</title></rect>
+<rect x="527.40" y="208.43" width="11.60" height="21.57" fill="#B64B28"><title>435.2 至 448 光年　先试 8.11%　做对 46.07%</title></rect>
+<rect x="541.00" y="227.21" width="11.60" height="2.79" fill="#B64B28"><title>448 至 460.8 光年　先试 1.05%　做对 62.67%</title></rect>
+<rect x="554.60" y="229.75" width="11.60" height="0.25" fill="#B64B28"><title>460.8 至 473.6 光年　先试 0.09%　做对 75.31%</title></rect>
+<rect x="568.20" y="229.97" width="11.60" height="0.03" fill="#B64B28"><title>473.6 至 486.4 光年　先试 0.01%　做对 83.98%</title></rect>
+<rect x="581.80" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>486.4 至 499.2 光年　先试 0.00%　做对 89.75%</title></rect>
+<rect x="595.40" y="230.00" width="11.60" height="0.00" fill="#B64B28"><title>499.2 至 512 光年　先试 0.00%　做对 93.48%</title></rect>
+<text x="220.4" y="147.95578327841875" font-weight="700" text-anchor="middle" font-size="17" fill="#B64B28">26.3%</text>
+<text x="370.0" y="153.43805334581188" font-weight="700" text-anchor="middle" font-size="17" fill="#B64B28">24.3%</text>
+<text x="519.5999999999999" y="156.04636960412927" font-weight="700" text-anchor="middle" font-size="17" fill="#B64B28">23.3%</text>
+<polyline points="70.80,492.10 84.40,470.60 98.00,457.60 111.60,451.37 125.20,447.37 138.80,445.34 152.40,443.80 166.00,442.83 179.60,441.94 193.20,441.30 206.80,440.75 220.40,440.39 234.00,439.99 247.60,439.61 261.20,439.37 274.80,439.11 288.40,438.97 302.00,438.83 315.60,438.70 329.20,438.50 342.80,438.36 356.40,438.27 370.00,438.13 383.60,438.01 397.20,437.95 410.80,437.85 424.40,437.75 438.00,437.74 451.60,437.64 465.20,437.59 478.80,437.55 492.40,437.47 506.00,437.42 519.60,437.36 533.20,437.32 546.80,437.29 560.40,437.25 574.00,437.23 587.60,437.17 601.20,437.15" fill="none" stroke="#526273" stroke-linejoin="round" stroke-width="3" stroke-dasharray="7 5"/>
+<polyline points="70.80,492.10 84.40,470.60 98.00,457.60 111.60,451.37 125.20,447.37 138.80,445.34 152.40,443.80 166.00,442.83 179.60,441.94 193.20,441.30 206.80,456.15 220.40,469.57 234.00,439.90 247.60,405.81 261.20,381.25 274.80,364.35 288.40,352.48 302.00,344.06 315.60,338.04 329.20,333.59 342.80,343.59 356.40,415.45 370.00,457.99 383.60,434.12 397.20,398.75 410.80,372.26 424.40,354.00 438.00,341.62 451.60,333.37 465.20,327.87 478.80,324.35 492.40,338.96 506.00,411.14 519.60,454.63 533.20,431.95 546.80,396.25 560.40,369.08 574.00,350.45 587.60,338.04 601.20,330.02" fill="none" stroke="#00655C" stroke-linejoin="round" stroke-width="3.5"/>
+<text x="64.0" y="558" font-weight="400" text-anchor="middle" font-size="18" fill="#182F35">0</text>
+<text x="200.0" y="558" font-weight="400" text-anchor="middle" font-size="18" fill="#182F35">128</text>
+<text x="336.0" y="558" font-weight="400" text-anchor="middle" font-size="18" fill="#182F35">256</text>
+<text x="472.0" y="558" font-weight="400" text-anchor="middle" font-size="18" fill="#182F35">384</text>
+<text x="608.0" y="558" font-weight="400" text-anchor="middle" font-size="18" fill="#182F35">512</text>
+<text x="336.0" y="594" font-weight="400" text-anchor="middle" font-size="18" fill="#526273">离光源的距离（光年）</text>
+</g>
+</svg>
