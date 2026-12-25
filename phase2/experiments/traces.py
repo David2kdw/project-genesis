@@ -64,6 +64,11 @@ def run(out, workers=1):
                 times.extend(rows)
             else:
                 budgets.extend(rows)
+        # Chosen after reading budgets.csv. Independent streams for the four
+        # central splits. Retain the original table and run numbers unchanged.
+        confirm = [(1000+T, (8191, float(T), (16-T,), 65536)) for T in (7, 8, 9, 10)]
+        extra = [r[0] for r in pool.map(sample, confirm)]
+    dump(out, "confirm", extra)
     dump(out, "times", times)
     dump(out, "budgets", budgets)
 
