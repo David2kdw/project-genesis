@@ -114,10 +114,42 @@ def rain(batch=4096):
                        finite_policy=expected, low=low, high=high, a=a+1, limit=limit)
 
 
+def wind():
+    # Verify the actual dispatch of individual pupils. Two extra pairs
+    # supply the final forecast. Every nine-letter period is considered.
+    for d in (5, 8, 14):
+        p = Port(d)
+        late = early = total = 0
+        for repeat in product((1, 2), repeat=9):
+            word = repeat*5
+            blind = list(p.guide(word, early=False))
+            signal = list(p.guide(word))
+            for t, (x, y) in enumerate(zip(blind, signal, strict=True)):
+                base = 4*p.size-2*min(p.b, t)
+                missed = sum(p.failure(word, s)
+                             for s in range(max(0, t-p.b-d), t-p.b))
+                if x != base-2*missed or y != p.aid(word[:t], [2]*t):
+                    raise AssertionError((d, repeat, t))
+                total += 1
+                late += x
+                early += y
+        yield dict(d=d, histories=512, observations=total, total_current=late,
+                   total_forecast=early, different=0)
+
+
+def one_miss():
+    p = Port(995)
+    word = (1, 2)+(1,)*(p.size+4)
+    current = list(p.guide(word, early=False))
+    forecast = list(p.guide(word))
+    for t, (x, y) in enumerate(zip(current, forecast, strict=True)):
+        yield dict(year=t, current=x, forecast=y, full=4*p.size)
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT)
     out = parser.parse_args().out
     out.mkdir(exist_ok=True, parents=True)
-    for task in (audit, histories, rain):
+    for task in (audit, histories, rain, wind, one_miss):
         dump(out, task.__name__, list(task()))

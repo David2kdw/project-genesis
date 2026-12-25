@@ -132,3 +132,50 @@ class Port:
         a = budget/4
         limit = 1-q*(-expm1(-a))/(a*(1-(1-q)*exp(-a)))
         return low, min(1., high), limit
+
+    def windows(self, rho=.5):
+        """T86 expected counts with two fixed zero-level windows.
+        Current only (sharp), next pair (upper), timely signal (sharp)."""
+        if self.u != (1, 2) or not 0 < rho < 1:
+            raise ValueError("requires consecutive windows 1, 2 and a mixture")
+        q = rho*(1-rho)
+        base = 4*self.size-2*self.b
+        return (base-2*self.d*q, base-2*self.d*(1-rho)*q, base-2*q)
+
+    def guide(self, word, early=True):
+        """Execute T86 using actual teacher and pupil IDs. The final two
+        pairs supply the last forecast and are not played. The short
+        memory rule jumps if the other ship has no teacher downstairs.
+        """
+        if self.u != (1, 2) or len(word) < 2 or not set(word) <= {1, 2}:
+            raise ValueError("T86, use A/B with two years of trailing pairs")
+        n = self.size
+        edges = {m: set(zip(*self.contacts(range(4), m))) for m in (1, 2)}
+        old = set(range(4*n))
+        previous = False
+        yield len(old)
+        for s in range(len(word)-2):
+            mask = word[s]
+            alert = early and self.failure(word, s)
+            new = {0, 3*n}  # exactly the same two pupils every year
+            for t in old:
+                ship, d = divmod(t, n)
+                peer = ship ^ mask
+                if d == n-1:
+                    continue
+                if d == 0:
+                    if alert:
+                        pupil = ship*n+1
+                    elif previous:
+                        pupil = peer*n
+                    else:
+                        pupil = ship*n+int(ship in (0, 3))
+                elif d == self.d+mask and peer*n+mask not in old:
+                    pupil = peer*n+mask+1
+                else:
+                    pupil = t+1
+                if (t, pupil) not in edges[mask] or pupil in new:
+                    raise AssertionError("impossible or repeated assignment")
+                new.add(pupil)
+            old, previous = new, alert
+            yield len(old)

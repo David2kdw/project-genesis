@@ -141,3 +141,24 @@ class Company(TestCase):
             Port(7).flow([2], gifts=(-1,))
         with self.assertRaises(ValueError):
             list(Port(7).track([0]))
+
+    def test_same_two_addresses(self):
+        p = Port(5)
+        for w in product((1, 2), repeat=6):
+            word = w*3
+            cold = list(p.guide(word, False))
+            alert = list(p.guide(word))
+            for t, value in enumerate(alert):
+                self.assertEqual(value, p.aid(word[:t], [2]*t))
+                self.assertGreaterEqual(value, cold[t])
+            self.assertEqual(alert[-1], p.flow(word[:-2], [2]*16))
+        self.assertEqual(Port(995).windows(), (3494.5, 3743.25, 3991.5))
+
+    def test_one_miss(self):
+        p = Port(5)
+        word = [1, 2]+[1]*20
+        cold = list(p.guide(word, False))
+        alert = list(p.guide(word))
+        self.assertEqual([i for i, (x, y) in enumerate(zip(cold, alert))
+                          if x != y], list(range(6, 10)))
+        self.assertEqual(sum(alert)-sum(cold), 2*(p.d-1))
