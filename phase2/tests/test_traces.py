@@ -132,3 +132,26 @@ class Traces(unittest.TestCase):
         self.assertEqual(limit(0., inf), 0.)
         self.assertEqual(limit(inf, inf), 1.)
         self.assertAlmostEqual(limit(inf, 1.), 1.-np.exp(-2))
+
+    def test_melting(self):
+        from phase2.experiments.melt import known_edges, schedules
+        from scipy.integrate import quad
+        rng = np.random.default_rng(105)
+        dates = np.r_[0., rng.exponential(size=99)].cumsum()
+        jobs = rng.permutation(100).reshape(-1, 2)
+        for key, levels, loss in schedules(100):
+            for span in levels:
+                neighbors = np.abs(dates[:, None]-dates) < span
+                same, works = known_edges(dates, span, jobs)
+                np.testing.assert_equal(same, (neighbors[:-1] == neighbors[1:]).all(axis=1))
+                cross = any(not np.array_equal(neighbors[u], neighbors[v]) for u, v in jobs)
+                self.assertEqual(works, all(np.diag(neighbors, 1)) and cross)
+            if key.startswith("part"):
+                continue
+            gaps = np.diff(levels)
+
+            def ambiguous(x):
+                return np.exp(-3*x-2*np.minimum(gaps, x).sum())
+
+            numeric = quad(ambiguous, 0, 30, points=np.unique(gaps), epsabs=1e-13)[0]
+            self.assertAlmostEqual(numeric, loss, places=11)
