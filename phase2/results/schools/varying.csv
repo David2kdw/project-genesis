@@ -1,0 +1,2 @@
+n,length,networks,cases,all_optimal,myopic_suboptimal,gap
+2,3,4096,110592,110592,1581,109011.1581.0
