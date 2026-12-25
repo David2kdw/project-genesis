@@ -19,8 +19,11 @@ def direct(n):
                 return answer[state] != (sum(word) % 2)
             code = sum(2**i*bit(w) for i, w in enumerate(f.OLD))
             old[code] += 1
+            misses = sum(map(bit, f.NEW))
             if code == 0:
-                new[sum(map(bit, f.NEW))] += 1
+                new[misses] += 1
+            elif misses == 0:
+                raise AssertionError('At most three states: perfect on five but not on three')
     return old, new
 
 
